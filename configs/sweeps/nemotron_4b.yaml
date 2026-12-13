@@ -1,6 +1,9 @@
-# Candidate design consumed by the later study controller.
-training_groups: 2048
+# Fixed settings queued by the Optuna study controller.
+training_samples: 50000
 max_tokens_per_sample: 16384
+registered_rosters:
+  tune: 2c32ddea3f1f6a7c76796e7e8c10e5836ba955e45785e9966a007122d95000e3
+  dev: e5578521f4db92b32d06094541a2695563adb823e67ba8b459d0fd0b06ef993c
 noise_schemes: [neftune, fixed_reference]
 ties: [raw_logit_l2, centered_logit_l2, centered_cosine, jsd]
 strengths:

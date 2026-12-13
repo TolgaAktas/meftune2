@@ -222,13 +222,11 @@ def freeze(source, protocol, out):
     )
     n_dev = round(len(group_ids) * cfg["holdout_fraction"])
     dev = set(group_ids[:n_dev])
-    tune = set(
-        sorted(group_ids[n_dev:], key=lambda g: rank(seed, "tune", g))[
-            : cfg["tuning_groups"]
-        ]
-    )
     ordered = sorted(rows, key=lambda r: rank(seed, "order", r["uuid"]))
     train = [r for r in ordered if r["group"] not in dev and r["group"] not in blocked]
+    if len(train) < cfg["tuning_samples"]:
+        raise ValueError("Insufficient eligible training samples")
+    tune = train[:cfg["tuning_samples"]]
     heldout = [r for r in ordered if r["group"] in dev]
     reps = {row["group"]: row for row in reversed(heldout)}
     panel = draw_panel(
@@ -240,8 +238,9 @@ def freeze(source, protocol, out):
         splits = {
             k: write_split(staging / (k + ".parquet"), data)
             for k, data in [
+                ("full_sft", ordered),
                 ("train", train),
-                ("tune", [r for r in train if r["group"] in tune]),
+                ("tune", tune),
                 ("holdout", heldout),
                 ("development", panel),
                 ("excluded_overlap", [r for r in rows if r["group"] in blocked]),

@@ -1,16 +1,17 @@
 # Frozen 4B study (EXP-01 and EXP-02)
 
-Each membership row records the UUID, source, length, group and zero-based physical row index in the SHA-256-pinned length-eligible Parquet. Train in file order for the registered comparison. A consumer can select the corresponding source row by index and verify the UUID before rendering. The tuning file is a subsequence of the full training order. Grade one demonstration per development group. The primary development denominator is the 287 parseable references among its 512 problems.
+Each membership row records the UUID, source, length, group and zero-based physical row index in the SHA-256-pinned length-eligible Parquet. Train in file order for the registered comparison. A consumer can select the corresponding source row by index and verify the UUID before rendering. The tuning file contains the first 50,000 distinct demonstrations in the seeded tuning-pool order. Grade one demonstration per development group. The primary development denominator is the 287 parseable references among its 512 problems.
 
 | Membership | Problems | Demonstrations |
 |---|---:|---:|
-| Full training | 54,707 | 187,297 |
-| Tuning within training | 2,048 | 6,981 |
+| Final SFT, all length-eligible data | 60,885 | 208,696 |
+| Tuning sampling pool | 54,707 | 187,297 |
+| Tuning within training | 32,748 | 50,000 |
 | Internal holdout | 6,078 | 20,489 |
 | Development within holdout | 512 | 512 |
-| Reserved external overlap | 100 | 910 |
+| External overlap excluded during tuning only | 100 | 910 |
 
-The overlap audit read 1,319 GSM8K test questions, 500 MATH-500 questions and 7,732 RL questions, including the bare source questions for 3,984 masked rows. It used no model responses or benchmark scores. Grouping links normalized text, repeated source post URLs and candidate five-token shingle sets retrieved by six bottom hashes at Jaccard similarity ≥0.85. Every linked component touching an external question is reserved. The algorithm can miss paraphrases or merge closely related variants. Unresolved semantic overlap and base-model pretraining contamination remain limitations. The RL reward audit is a separate ticket.
+The overlap audit read 1,319 GSM8K test questions, 500 MATH-500 questions and 7,732 RL questions, including the bare source questions for 3,984 masked rows. It used no model responses or benchmark scores. Grouping links normalized text, repeated source post URLs and candidate five-token shingle sets retrieved by six bottom hashes at Jaccard similarity ≥0.85. Every linked component touching an external question is reserved during tuning. Final SFT uses every length-eligible row, including the tuning data, development data and those overlaps. Report overlap-clean external scores for that model. Use `publish_inputs.py --include-full` to publish the final SFT input under the `train` binding. The algorithm can miss paraphrases or merge closely related variants. Unresolved semantic overlap and base-model pretraining contamination remain limitations. The RL reward audit is a separate ticket.
 
 The frozen protocol specifies the optimizer and decoding defaults. The sweep config fixes 40 paired-view candidates, three NEFTune strengths and one plain-SFT control. No candidate scores were used. To reproduce with the input and grading extras installed, run from the checkout:
 
@@ -38,3 +39,14 @@ meftune study --sweep nemotron_4b --candidate 11 --list
 ```
 
 On the configured training controller, add `--candidate 11` to the usual study invocation with its Slurm overrides. This runs one full tuning pass over the frozen tuning membership and scores its final checkpoint on the development panel. Repeating that index reads the recorded result. To continue the rest of the grid, use the same study root, bindings and overrides and omit `--candidate`. Selection runs once every registered candidate has an observation. A tuning trial exercises the GPUs and checkpoint handoff. The exact-length boundary and deliberate node-loss drill have separate acceptance criteria.
+
+The full campaign command runs candidate 11, resumes the remaining registered candidates, and starts one final MEFTune SFT from the original base weights with the selected recipe. Supply bindings from `--include-full`. Both fitting stages save resumable checkpoints every 100 optimizer steps. Repeat the command with the same paths and options to recover the same study and final run.
+
+```sh
+python research/nemotron_4b/campaign.py --bindings /fsx/study/bindings.json \
+  --study-root /var/lib/meftune/studies/nemotron-4b-50k \
+  --common run_root=/fsx/runs --common deployment.backend=slurm \
+  --common deployment.image_release=/fsx/releases/meftune.json \
+  --common artifact_root=s3://PROJECT_BUCKET/runs \
+  --common _prepare.workers=16 --trial-only _prepare_dev.workers=8
+```

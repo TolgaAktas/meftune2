@@ -3,7 +3,7 @@ seed: 17
 sft_source_digest: c19d004b093eba6d0e0ddaa7c516f21a6de494fa025362f77acfcecaedfba7f5
 length_limit: 16384
 holdout_fraction: 0.10
-tuning_groups: 2048
+tuning_samples: 50000
 panel_groups: 512
 minimum_gradeable: 256
 model: {source: Qwen/Qwen3.5-4B-Base, revision: 1001bb4d826a52d1f399e183466143f4da7b741b}

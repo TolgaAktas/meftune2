@@ -10,8 +10,8 @@
     "nemotron_rl_intact": 3748,
     "nemotron_rl_restored": 3984
   },
-  "protocol_sha256": "8625b95055c0d97c23ead453155c9f1890a8faefbb7a4c3555d0782fb74fa3fe",
-  "search_sha256": "b85d85b8dc95d3e1be401d9d991b11a13a32ea93993414d18799a4de204ba107",
+  "protocol_sha256": "15fa5c8372374bf26fad799a189fa1ed5a24ff06034a68b313412f18e385ec86",
+  "search_sha256": "57d838f94cecde54733361bb3f3f0525d5ca7617ef8825e7bd8b6d92a944a176",
   "source_sha256": "c19d004b093eba6d0e0ddaa7c516f21a6de494fa025362f77acfcecaedfba7f5",
   "splits": {
     "development": {
@@ -36,6 +36,17 @@
       },
       "tokens": 5429635
     },
+    "full_sft": {
+      "bytes": 2904032,
+      "groups": 60885,
+      "rows": 208696,
+      "sha256": "4c0e91cade85989cf87969f28fd6612e82f09710a341601ffa869e5f49f7cef4",
+      "sources": {
+        "AoPS": 27593,
+        "Math StackExchange": 181103
+      },
+      "tokens": 1020772993
+    },
     "holdout": {
       "bytes": 336801,
       "groups": 6078,
@@ -59,15 +70,15 @@
       "tokens": 914807780
     },
     "tune": {
-      "bytes": 112191,
-      "groups": 2048,
-      "rows": 6981,
-      "sha256": "a480ca240884dfa85dc39b7d89fc3ac1808b2619b6d2ee1891150bc0cbf28a31",
+      "bytes": 814015,
+      "groups": 32748,
+      "rows": 50000,
+      "sha256": "2c32ddea3f1f6a7c76796e7e8c10e5836ba955e45785e9966a007122d95000e3",
       "sources": {
-        "AoPS": 891,
-        "Math StackExchange": 6090
+        "AoPS": 6614,
+        "Math StackExchange": 43386
       },
-      "tokens": 34136879
+      "tokens": 243957025
     }
   }
 }

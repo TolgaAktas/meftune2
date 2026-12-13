@@ -123,7 +123,7 @@ if __name__ == "__main__":
             raise ValueError("Length inventory digest mismatch")
     memberships = [("tune", "tune", "train"), ("dev", "development", "validation")]
     if args.include_full:
-        memberships.append(("train", "train", "train"))
+        memberships.append(("train", "full_sft", "train"))
     write_json(
         args.bindings,
         {k: publish(args.source, args.store, v, s) for k, v, s in memberships},

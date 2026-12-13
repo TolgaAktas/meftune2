@@ -25,7 +25,8 @@ _fit:
     train_sampling_strategy: sequential
     gradient_accumulation_steps: 1
     seed: 17
-    save_strategy: 'no'
+    save_strategy: steps
+    save_steps: 100
 _decode: {inputs: {models: 'stage://fit/final_model', tasks: 'config://artifacts.dev'}}
 _score: {inputs: {predictions: 'stage://decode/predictions', tasks: 'config://artifacts.dev'}}
 stages: ['${_prepare}', '${_prepare_dev}', '${_fit}', '${_decode}', '${_score}']

@@ -188,6 +188,11 @@ def run_study(experiment, space, root, *, candidate_index=None):
     from meftune.orchestration.ledger import initialize, workspace
     from meftune.orchestration.plan import build_plan
 
+    for name, roster_hash in space.get("registered_rosters", {}).items():
+        ref = experiment.artifacts[name]
+        _, inventory = load_ref(ArtifactRef(**asdict(ref)))
+        if inventory.get("producer", {}).get("fence") != roster_hash:
+            raise ConfigError(f"Artifact {name!r} differs from the registered roster")
     scope = public_settings(asdict(experiment))
     ids = {s.kind: s.id for s in experiment.stages}
     for required in ("sft", "infer", "evaluate"):

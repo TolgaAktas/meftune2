@@ -1,0 +1,26 @@
+# @package _global_
+defaults:
+  - /base
+  - /models@model: qwen35_4b_base
+  - /stages@_prepare: prepare_sft
+  - /stages@_fit: sft
+  - _self_
+artifacts:
+  train: {kind: sft_data, manifest: '???', digest: '???'}
+_prepare: {inputs: {data: 'config://artifacts.train', model: 'config://model'}}
+_fit:
+  inputs: {data: 'stage://prepare/train', model: 'config://model'}
+  recipe_ref: '???'
+  sft_config:
+    num_train_epochs: 1
+    optim: adamw_torch
+    learning_rate: 0.00002
+    weight_decay: 0.01
+    lr_scheduler_type: cosine
+    warmup_ratio: 0.03
+    train_sampling_strategy: sequential
+    gradient_accumulation_steps: 1
+    seed: 17
+    save_strategy: steps
+    save_steps: 100
+stages: ['${_prepare}', '${_fit}']

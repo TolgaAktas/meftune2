@@ -46,7 +46,14 @@ class FreezeTests(unittest.TestCase):
             groups["train"].isdisjoint(groups["holdout"] | groups["excluded_overlap"])
         )
         self.assertTrue(groups["holdout"].isdisjoint(groups["excluded_overlap"]))
-        self.assertEqual(len(groups["tune"]), protocol["tuning_groups"])
+        self.assertEqual(rows["tune"], rows["train"][:protocol["tuning_samples"]])
+        self.assertEqual(len(rows["tune"]), yaml.safe_load(sweep.read_text())["training_samples"])
+        full = set(rows["full_sft"])
+        self.assertEqual(full, set(rows["train"]) | set(rows["holdout"]) | set(rows["excluded_overlap"]))
+        self.assertLessEqual(set(rows["tune"]) | set(rows["development"]), full)
+        for binding, roster in (("tune", "tune"), ("dev", "development")):
+            self.assertEqual(yaml.safe_load(sweep.read_text())["registered_rosters"][binding],
+                             report["splits"][roster]["sha256"])
         tune = set(rows["tune"])
         self.assertEqual([x for x in rows["train"] if x in tune], rows["tune"])
         self.assertLessEqual(set(rows["development"]), set(rows["holdout"]))
