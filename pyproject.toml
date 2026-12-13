@@ -22,7 +22,7 @@ meftune = "meftune.cli:main"
 [tool.setuptools]
 packages = [
   "meftune", "meftune.configuration", "meftune.orchestration", "meftune.models",
-  "meftune.data_mixture", "meftune.configs", "meftune.artifacts", "meftune.infrastructure", "meftune.stages", "meftune.training", "meftune.training.sft", "meftune.vendor_trl",
+  "meftune.data_mixture", "meftune.configs", "meftune.artifacts", "meftune.infrastructure", "meftune.stages", "meftune.objectives", "meftune.training", "meftune.training.sft", "meftune.vendor_trl",
 ]
 package-dir = {"" = "src", "meftune.configs" = "configs", "meftune.vendor_trl" = "vendor/trl"}
 

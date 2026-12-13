@@ -1,0 +1,2 @@
+defaults: [meftune, _self_]
+noise: {scheme: fixed_reference, reference_length: 1024}

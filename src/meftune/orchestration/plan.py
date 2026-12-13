@@ -98,6 +98,21 @@ def validate_stage(stage: StageConfig, models: list[ModelConfig]) -> None:
                 raise ConfigError(f"{path}.objective.{key}: expected a nonnegative finite value")
         if objective.tying.weight and objective.num_views != 2:
             raise ConfigError(f"{path}.objective.tying.weight: a positive tie requires two views")
+        if objective.noise.scheme not in {"none", "neftune", "fixed_reference"}:
+            raise ConfigError(f"{path}.objective.noise.scheme: unsupported scheme")
+        if objective.noise.scheme == "fixed_reference" and (objective.noise.reference_length or 0) < 1:
+            raise ConfigError(f"{path}.objective.noise.reference_length: expected a positive value")
+        ties = {"none", "raw_logit_l2", "centered_logit_l2", "centered_cosine", "jsd"}
+        if objective.tying.loss not in ties or (objective.tying.weight and objective.tying.loss == "none"):
+            raise ConfigError(f"{path}.objective.tying.loss: unsupported tie or inconsistent weight")
+        selectors = {"all", "assistant", "prompt"}
+        for field, region, choices in [
+            ("supervision", objective.supervision, selectors),
+            ("noise", objective.noise, selectors),
+            ("tying", objective.tying, selectors | {"supervised_predictions"}),
+        ]:
+            if region.tokens not in choices:
+                raise ConfigError(f"{path}.objective.{field}.tokens: unsupported token selector")
         limit = stage.sft_config.get("max_length")
         if limit is not None and (
             type(limit) is not int or limit <= 0 or any(limit > m.context_length for m in models)
