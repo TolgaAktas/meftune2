@@ -223,6 +223,7 @@ class TrainerTests(unittest.TestCase):
             exp.model.revision = None
             stage = exp.stages[-1]
             stage.attention_backend = "eager"
+            stage.wandb_enabled = False
             stage.sft_config = {
                 "use_cpu": True,
                 "bf16": False,
@@ -256,3 +257,11 @@ class TrainerTests(unittest.TestCase):
                 AutoModelForCausalLM.from_pretrained(final).config.vocab_size, 4
             )
             self.assertTrue((work / "metrics/metrics.json").is_file())
+            import json
+
+            metric = json.loads(
+                (work / "metrics/training.jsonl").read_text().splitlines()[-1]
+            )
+            self.assertEqual(metric["physical_tokens"], 2 * metric["input_tokens"])
+            self.assertGreater(metric["entropy_nats"], 0)
+            self.assertGreater(metric["embedding_noise_rms"], 0)

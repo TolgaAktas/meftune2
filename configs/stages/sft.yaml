@@ -31,3 +31,5 @@ sft_config:
 head_chunk_rows: 128
 attention_backend: flash_attention_3
 artifact_model_config: ${oc.select:model,null}
+tracking_project: ${tracking.project}
+wandb_enabled: true

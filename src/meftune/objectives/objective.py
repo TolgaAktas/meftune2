@@ -69,20 +69,28 @@ def bind_objective(model, settings, *, chunk_size, seed):
             return original(*args, **kwargs)
         batch = meftune_batch
         hidden = []
+        energy = torch.zeros((), device=batch["input_ids"].device)
+        coordinates = torch.zeros_like(energy)
         for view in range(settings.num_views):
             features = {"input_ids": batch["input_ids"]}
             if settings.noise.scheme != "none" and settings.noise.alpha:
                 emb = model.get_input_embeddings()(batch["input_ids"])
-                features = {
-                    "inputs_embeds": perturb(
-                        emb,
-                        batch["noise_mask"],
-                        batch["documents"],
-                        settings.noise,
-                        seed=seed,
-                        view=view,
+                augmented = perturb(
+                    emb,
+                    batch["noise_mask"],
+                    batch["documents"],
+                    settings.noise,
+                    seed=seed,
+                    view=view,
+                )
+                features = {"inputs_embeds": augmented}
+                with torch.no_grad():
+                    energy += (
+                        (augmented.detach().float() - emb.detach().float())
+                        .square()
+                        .sum()
                     )
-                }
+                    coordinates += batch["noise_mask"].sum() * emb.size(-1)
             result = backbone(
                 **features,
                 attention_mask=batch["attention_mask"],
@@ -90,8 +98,10 @@ def bind_objective(model, settings, *, chunk_size, seed):
                 return_dict=True,
             )
             hidden.append(result.last_hidden_state)
-        return head_terms(
+        terms = head_terms(
             head, hidden, batch["targets"], batch["tie_mask"], settings, chunk_size
         )
+
+        return torch.cat((terms, torch.stack((energy, coordinates))))
 
     model.forward = forward

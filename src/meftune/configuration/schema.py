@@ -154,6 +154,8 @@ class Objective:
 
 @dataclass
 class SFT(StageConfig):
+    tracking_project: str = "meftune2"
+    wandb_enabled: bool = True
     head_chunk_rows: int = 128
     attention_backend: str = "flash_attention_3"
     artifact_model_config: dict[str, Any] | None = None

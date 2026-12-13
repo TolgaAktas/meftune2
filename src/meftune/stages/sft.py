@@ -70,7 +70,18 @@ class SFTStageTrainer:
             objective=cfg.objective,
             chunk_size=cfg.head_chunk_rows,
         )
-        result = trainer.train()
+        from meftune.training.sft.metrics import Metrics
+
+        trainer.stage_metrics = Metrics(
+            trainer, context, cfg.tracking_project, cfg.wandb_enabled
+        )
+        try:
+            result = trainer.train()
+            trainer.stage_metrics.emit(trainer.state.global_step)
+        finally:
+            if trainer.stage_metrics.wandb:
+                trainer.stage_metrics.wandb.finish()
+
         final = workspace / "final_model"
         trainer.save_model(str(final))
         trainer.accelerator.wait_for_everyone()

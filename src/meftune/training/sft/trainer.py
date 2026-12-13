@@ -184,6 +184,8 @@ class ObjectiveSFTTrainer(ProjectSFTTrainer):
                 [inputs], inputs["input_ids"].device
             )
         sums = model(meftune_batch={**inputs, "documents": docs})
+        if getattr(self, "stage_metrics", None):
+            self.stage_metrics.add(sums, inputs, self.objective.num_views)
         ce_n, tie_n = num_items_in_batch.tolist()
         dp = self.accelerator.num_processes
         loss = global_mean(sums[0], ce_n, data_parallel_size=dp)
@@ -195,3 +197,48 @@ class ObjectiveSFTTrainer(ProjectSFTTrainer):
             if return_outputs
             else loss
         )
+
+    def get_batch_samples(self, *args, **kwargs):
+        from time import monotonic
+
+        start = monotonic()
+        batches = super().get_batch_samples(*args, **kwargs)
+        if getattr(self, "stage_metrics", None):
+            self.stage_metrics.seconds["data_wait"] += monotonic() - start
+        return batches
+
+    def training_step(self, *args, **kwargs):
+        from time import monotonic
+
+        import torch
+
+        metrics = getattr(self, "stage_metrics", None)
+        start = monotonic()
+        events = None
+        if metrics and self.args.device.type == "cuda":
+            events = (
+                torch.cuda.Event(enable_timing=True),
+                torch.cuda.Event(enable_timing=True),
+            )
+            events[0].record()
+        result = super().training_step(*args, **kwargs)
+        if metrics:
+            metrics.seconds["forward_backward"] += monotonic() - start
+            if events:
+                events[1].record()
+                metrics.device_events.append(events)
+        return result
+
+    def _save_checkpoint(self, *args, **kwargs):
+        from time import monotonic
+
+        start = monotonic()
+        result = super()._save_checkpoint(*args, **kwargs)
+        if getattr(self, "stage_metrics", None):
+            self.stage_metrics.seconds["checkpoint"] += monotonic() - start
+        return result
+
+    def log(self, logs, start_time=None):
+        if getattr(self, "stage_metrics", None):
+            self.stage_metrics.emit(self.state.global_step)
+        super().log(logs, start_time)
