@@ -153,6 +153,7 @@ class _Reference:
     producer: str | None = None
     model: ModelConfig | None = None
     mixture: MixtureConfig | None = None
+    dataset: DatasetConfig | None = None
 
 
 def external_bindings(config: ExperimentConfig) -> tuple[dict, dict[str, _Reference]]:
@@ -171,7 +172,7 @@ def external_bindings(config: ExperimentConfig) -> tuple[dict, dict[str, _Refere
         if isinstance(component, ModelConfig):
             ref = _Reference("model", model=component)
         elif isinstance(component, DatasetConfig):
-            ref = _Reference("dataset")
+            ref = _Reference("dataset", dataset=component)
         elif isinstance(component, MixtureConfig):
             ref = _Reference("mixture", mixture=component)
         else:
@@ -204,6 +205,16 @@ def resolve_inputs(stage: StageConfig, available: dict[str, _Reference]) -> list
             ref = available[uri]
             if ref.kind not in port.kinds:
                 raise ConfigError(f"{path}.{key}: {uri} has kind {ref.kind}, expected {port.kinds}")
+            if stage.kind == "evaluate" and ref.dataset and "evaluate" not in ref.dataset.supported_stages:
+                raise ConfigError(f"{path}.{key}: {uri} does not declare dataset evaluation")
+            if (
+                ref.producer is None
+                and ref.model
+                and ref.model.native
+                and stage.kind in {"sft", "rl"}
+                and stage.kind != ref.model.native.stage_kind
+            ):
+                raise ConfigError(f"{path}.{key}: native checkpoint stage kind must match {stage.kind}")
             resolved.append(ref)
     return resolved
 

@@ -28,6 +28,14 @@ def worker_request(plan, ledger, spec, attempt_id):
                 name = uri.removeprefix("config://")
                 config = plan["bindings"][name]
                 if not name.startswith("artifacts."):
+                    if config["kind"] == "model":
+                        settings = config["settings"]
+                        source = settings["source"]
+                        local = Path(ledger["submission_directory"]) / Path(source).expanduser()
+                        if not source.startswith("s3://") and (
+                            source.startswith((".", "~")) or local.exists()
+                        ):
+                            config = {**config, "settings": {**settings, "source": str(local)}}
                     bindings.setdefault(port, []).append(config)
                     input_digests[port].append(digest(encoded(config)))
                     continue
@@ -41,7 +49,7 @@ def worker_request(plan, ledger, spec, attempt_id):
                 ref = ArtifactRef(**manifest["outputs"][key])
             artifacts.setdefault(port, []).append(asdict(ref))
             input_digests[port].append(ref.digest)
-    return {
+    request = {
         "producer": {
             "run_id": ledger["run_id"],
             "stage_id": spec["id"],
@@ -55,6 +63,10 @@ def worker_request(plan, ledger, spec, attempt_id):
         "bindings": bindings,
         "artifacts": artifacts,
     }
+    if any(ref["kind"] == "model" for refs in artifacts.values() for ref in refs):
+        root = Path(ledger["submission_directory"]) / plan["run_root"]
+        request["model_cache"] = str(root / ".cache" / "models")
+    return request
 
 
 def _drive_stage(run, plan, ledger, spec, record, store, retry):

@@ -9,6 +9,7 @@ from pathlib import Path
 from hydra.utils import get_class
 
 from meftune.artifacts.manifest import ArtifactRef, capture_outputs, materialize
+from meftune.artifacts.models import cache_model_artifact
 from meftune.artifacts.store import write_json
 from meftune.configuration.compose import typed
 from meftune.orchestration.contracts import (
@@ -44,7 +45,12 @@ def execute(attempt: Path):
         for i, record in enumerate(entries):
             ref = ArtifactRef(**record)
             destination = attempt / "inputs" / port / str(i)
-            materialize(ref, destination)
+            if ref.kind == "model":
+                destination, _ = cache_model_artifact(
+                    ref, Path(request["model_cache"]), tokenizer_only=stage.kind in {"curate", "prepare_sft"}
+                )
+            else:
+                materialize(ref, destination)
             inputs.artifacts[port].append(ArtifactInput(ref.kind, ref.manifest, ref.digest, str(destination)))
     handler = get_class(contract.handler)()
     result = capture_outputs(attempt, spec["outputs"], handler.run(context, inputs))

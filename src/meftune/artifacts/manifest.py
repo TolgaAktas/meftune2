@@ -34,16 +34,21 @@ def materialize(ref: ArtifactRef, destination: Path):
     store, doc = load_ref(ref)
     if not doc.get("files"):
         raise ArtifactError(f"Missing file inventory: {ref.manifest}")
+    copy_verified_files(store, doc["files"], destination, prefix="files/")
+
+
+def copy_verified_files(store, inventory, destination: Path, *, prefix: str):
+    """Atomically materialize a selected inventory from a local or remote store."""
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
         staged = Path(tmp) / "files"
-        for entry in doc["files"]:
+        for entry in inventory:
             name = relative(entry["path"])
             target = staged / name
             target.parent.mkdir(parents=True, exist_ok=True)
-            with target.open("xb") as f, store.reader("files/" + name) as src:
+            with target.open("xb") as f, store.reader(prefix + name) as src:
                 if measure(src, f) != (entry["size"], entry["sha256"]):
-                    raise ArtifactError(f"Failed checksum verification: {ref.manifest}, {name}")
+                    raise ArtifactError(f"Failed checksum verification: {store.location(prefix + name)}")
         staged.rename(destination)
 
 

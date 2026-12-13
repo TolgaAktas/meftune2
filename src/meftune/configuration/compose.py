@@ -50,6 +50,25 @@ def adapter(value, base: type[T], path: str) -> T:
     settings = typed(schema, value, path)
     if isinstance(settings, ModelConfig) and (not settings.source.strip() or settings.context_length < 1):
         raise ConfigError(f"{path}: model.source must be nonempty and context_length positive")
+    if isinstance(settings, ModelConfig):
+        if settings.intent not in {"initialize", "branch", "resume"}:
+            raise ConfigError(f"{path}.intent: expected initialize, branch or resume")
+        if settings.intent == "resume" and settings.native is None:
+            raise ConfigError(f"{path}.native: exact resume requires a native checkpoint identity")
+        if settings.native is not None:
+            native = settings.native
+            if (
+                settings.intent == "initialize"
+                or native.stage_kind not in {"sft", "rl"}
+                or not native.run_id
+                or not native.stage_id
+                or not re.fullmatch(r"[a-f0-9]{64}", native.compatibility_digest)
+            ):
+                raise ConfigError(f"{path}.native: expected compatible SFT or RL parent and SHA-256")
+        if settings.manifest_digest is not None and not re.fullmatch(
+            r"[a-f0-9]{64}", settings.manifest_digest
+        ):
+            raise ConfigError(f"{path}.manifest_digest: expected SHA-256")
     return settings
 
 

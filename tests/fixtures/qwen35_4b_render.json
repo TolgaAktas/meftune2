@@ -1,0 +1,98 @@
+{
+  "repository": "Qwen/Qwen3.5-4B-Base",
+  "revision": "1001bb4d826a52d1f399e183466143f4da7b741b",
+  "transformers": "5.14.1",
+  "messages": [
+    {
+      "role": "system",
+      "content": "Speak plainly."
+    },
+    {
+      "role": "user",
+      "content": "What is 6 × 7?"
+    },
+    {
+      "role": "assistant",
+      "reasoning_content": "Six sevens sum to 42.",
+      "content": "42"
+    }
+  ],
+  "training": {
+    "text": "<|im_start|>system\nSpeak plainly.<|im_end|>\n<|im_start|>user\nWhat is 6 × 7?<|im_end|>\n<|im_start|>assistant\n<think>\nSix sevens sum to 42.\n</think>\n\n42<|im_end|>\n",
+    "input_ids": [
+      248045,
+      8678,
+      198,
+      92531,
+      62124,
+      13,
+      248046,
+      198,
+      248045,
+      846,
+      198,
+      3710,
+      369,
+      220,
+      21,
+      23985,
+      220,
+      22,
+      30,
+      248046,
+      198,
+      248045,
+      74455,
+      198,
+      248068,
+      198,
+      40087,
+      500,
+      20450,
+      2542,
+      310,
+      220,
+      19,
+      17,
+      13,
+      198,
+      248069,
+      271,
+      19,
+      17,
+      248046,
+      198
+    ]
+  },
+  "generation": {
+    "text": "<|im_start|>system\nSpeak plainly.<|im_end|>\n<|im_start|>user\nWhat is 6 × 7?<|im_end|>\n<|im_start|>assistant\n<think>\n",
+    "input_ids": [
+      248045,
+      8678,
+      198,
+      92531,
+      62124,
+      13,
+      248046,
+      198,
+      248045,
+      846,
+      198,
+      3710,
+      369,
+      220,
+      21,
+      23985,
+      220,
+      22,
+      30,
+      248046,
+      198,
+      248045,
+      74455,
+      198,
+      248068,
+      198
+    ]
+  }
+}

@@ -7,12 +7,24 @@ from omegaconf import MISSING
 
 
 @dataclass
+class NativeRequirement:
+    stage_kind: str = MISSING
+    run_id: str = MISSING
+    stage_id: str = MISSING
+    compatibility_digest: str = MISSING
+
+
+@dataclass
 class ModelConfig:
     _target_: str = MISSING
     source: str = MISSING
     revision: str | None = None
     context_length: int = MISSING
     supported_stages: list[str] = MISSING
+    intent: str = "initialize"
+    manifest_digest: str | None = None
+    local_files_only: bool = False
+    native: NativeRequirement | None = None
 
 
 @dataclass

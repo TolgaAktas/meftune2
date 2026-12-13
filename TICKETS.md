@@ -1,8 +1,8 @@
 # MEFTune implementation and experiment tickets
 
-**C01 and C02 are complete. C03 is next.** At EXP-06, decide whether the held-out 4B results against both SFT baselines justify spending compute on RLVR and replication.
+**C01 through C03 are complete. C04 is next.** At EXP-06, decide whether the held-out 4B results against both SFT baselines justify spending compute on RLVR and replication.
 
-Read the tables from top to bottom for the recommended execution order. **Needs** lists direct dependencies. Tickets with satisfied dependencies can proceed in parallel. `IMP` tickets deliver reusable software or qualify an execution environment. `EXP` tickets use those capabilities to publish a dataset manifest, recipe, result, or research decision. IDs are stable so future commits can reference them. IMP-01 through IMP-04 are implemented and tested.
+Read the tables from top to bottom for the recommended execution order. **Needs** lists direct dependencies. Tickets with satisfied dependencies can proceed in parallel. `IMP` tickets deliver reusable software or qualify an execution environment. `EXP` tickets use those capabilities to publish a dataset manifest, recipe, result, or research decision. IDs are stable so future commits can reference them. IMP-01 through IMP-06 are implemented and tested.
 
 The repository includes an installable CPU planner and a local length-filtered dataset. The existing curation manifest records **208,696** intact SFT rows at or below 16,384 tokens, before problem grouping, contamination checks and holdouts. EXP-01 starts from that evidence. For each experiment, retain the resolved config, input and checkpoint digests, per-item results where applicable, and the run manifest that supports the reported numbers.
 
@@ -25,6 +25,16 @@ meftune resume demo
 The producer writes a text artifact. The consumer checks its SHA-256 digest and records a receipt. Under `run_artifacts/demo/`, `ledger.json` lists stages, attempt IDs, worker PIDs and accepted manifests. Each stage publishes its public output map at `output/manifest.json` after its files are complete. After a controller interruption, `resume` reattaches to a live worker, finishes a pending publication, or retries a failed worker in a new attempt. Use the same installed code and run root for recovery.
 
 The default artifact store is the local run root. To publish to S3, install `.[s3]` and pass `-- artifact_root=s3://BUCKET/PREFIX` to `run`. Keep the local ledger and attempts for recovery. Install `.[test]` and run `python -m unittest discover -s tests -v` to include the emulated S3 contract tests.
+
+### Model and dataset inputs
+
+Install the CPU input libraries with `python -m pip install -e '.[inputs,test]'`. Run `MEFTUNE_TEST_HUB=1 python -m unittest discover -s tests -v` to acquire the pinned Qwen tokenizer and check the stored reference token IDs. Subsequent test runs use the cached assets offline. The reference fixture covers both the complete SFT demonstration and the generation prefix. [Qwen fixture](tests/fixtures/qwen35_4b_render.json)
+
+`model.source` accepts a Hub repository, an HF snapshot directory, or a local or S3 model artifact manifest. An S3 artifact directory resolves to its `artifact.json`. Set `model.manifest_digest` to verify a specific publication. `ModelAdapter.resolve(cache, tokenizer_only=True)` acquires the assets used by CPU preparation. Full resolution validates the HF configuration and weight shards or the requested native checkpoint. The result includes the backend-readable path, digest, selected capability and resolved Hub revision where applicable.
+
+`model.intent=initialize` loads portable weights. A `branch` records its parent location and digest for a new trajectory. A `resume` requires matching native state. For resume or a native-state branch, supply `model.native` with `run_id`, `stage_id`, `stage_kind` and `compatibility_digest`. The checkpoint's `meftune/checkpoint.json` records those values, `schema_version: 1`, the optimizer `step`, a `components` map of state names to relative filenames, and a `sha256` map covering those files. Required components are model, optimizer, scheduler, RNG, cursor and trainer state, plus rollout state for RL. C10 implements backend checkpoint production and restore. [Resolver](src/meftune/artifacts/models.py)
+
+The Nemotron adapter streams source rows and retains UUID, source attribution, reasoning, final answer and verifier reference. `prepare_sft_record` counts the complete templated demonstration before packing. `ExcludedRecord` identifies rejected rows by UUID and reason, with the measured length for over-limit rows. Generation receives only the initial question and optional system instruction. Mixture routing and math grading follow in C04. [Nemotron adapter](src/meftune/data_mixture/nemotron_sft_math_v4.py)
 
 ## Commit order
 
