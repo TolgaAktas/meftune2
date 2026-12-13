@@ -32,7 +32,11 @@ class StageContract:
 
 model = Port(("model",))
 tasks = Port(("dataset", "sft_data", "rl_data"), many=True)
-training_outputs = {"final_model": "model", "checkpoint_index": "checkpoint_index", "metrics": "metrics"}
+training_outputs = {
+    "final_model": "model",
+    "checkpoint_index": "checkpoint_index",
+    "metrics": "metrics",
+}
 
 STAGES = {
     "fixture_write": StageContract(
@@ -56,9 +60,18 @@ STAGES = {
         "cpu",
         "meftune.stages.curate.Curate",
     ),
-    "prepare_sft": StageContract(Preparation, {"model": model, "data": Port(("sft_data",))}, {}, "cpu"),
+    "prepare_sft": StageContract(
+        Preparation,
+        {"model": model, "data": Port(("sft_data",))},
+        {},
+        "cpu",
+        "meftune.stages.prepare_sft.PrepareSFT",
+    ),
     "sft": StageContract(
-        SFT, {"model": model, "data": Port(("prepared_sft",))}, training_outputs, "training"
+        SFT,
+        {"model": model, "data": Port(("prepared_sft",))},
+        training_outputs,
+        "training",
     ),
     "rl": StageContract(
         RL,

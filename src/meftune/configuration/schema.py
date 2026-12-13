@@ -120,6 +120,8 @@ class Curation(StageConfig):
 @dataclass
 class Preparation(StageConfig):
     split: str = MISSING
+    workers: int = 1
+    artifact_model_config: dict[str, Any] | None = None
 
 
 @dataclass

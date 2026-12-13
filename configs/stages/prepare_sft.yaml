@@ -3,3 +3,5 @@ kind: prepare_sft
 split: train
 inputs: {model: '???', data: '???'}
 resources: {queue: cpu, nodes: 1}
+workers: 1
+artifact_model_config: ${oc.select:model,null}

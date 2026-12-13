@@ -29,8 +29,12 @@ def code_fingerprint():
     for file in sorted(package.rglob("*.py")):
         name = file.relative_to(package)
         # Config presets are frozen in the plan and installed in a separate directory in editable mode.
-        if name.parts[0] != "configs":
+        if name.parts[0] not in {"configs", "vendor_trl"}:
             h.update(encoded([name.as_posix(), digest(file.read_bytes())]))
+    from importlib.resources import files
+
+    vendor = files("meftune.vendor_trl").joinpath("sft_trainer.py")
+    h.update(encoded(["vendor_trl/sft_trainer.py", digest(vendor.read_bytes())]))
     return h.hexdigest()
 
 
@@ -106,7 +110,9 @@ def read_plan(run, ledger):
     doc = json.loads((run / "plan.json").read_bytes())
     fingerprint = doc.pop("fingerprint")
     if doc.get("artifact_root") is None:
-        doc.pop("artifact_root", None)  # C01 omits the default root when computing its fingerprint.
+        doc.pop(
+            "artifact_root", None
+        )  # C01 omits the default root when computing its fingerprint.
     if fingerprint != ledger["plan_fingerprint"] or digest(encoded(doc)) != fingerprint:
         raise RunError(f"Frozen plan fingerprint mismatch for {run.name}")
     if ledger["code_fingerprint"] != code_fingerprint():
