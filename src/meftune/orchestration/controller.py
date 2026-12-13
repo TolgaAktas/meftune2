@@ -31,17 +31,25 @@ def worker_request(plan, ledger, spec, attempt_id):
                     if config["kind"] == "model":
                         settings = config["settings"]
                         source = settings["source"]
-                        local = Path(ledger["submission_directory"]) / Path(source).expanduser()
+                        local = (
+                            Path(ledger["submission_directory"])
+                            / Path(source).expanduser()
+                        )
                         if not source.startswith("s3://") and (
                             source.startswith((".", "~")) or local.exists()
                         ):
-                            config = {**config, "settings": {**settings, "source": str(local)}}
+                            config = {
+                                **config,
+                                "settings": {**settings, "source": str(local)},
+                            }
                     bindings.setdefault(port, []).append(config)
                     input_digests[port].append(digest(encoded(config)))
                     continue
                 settings = dict(config["settings"])
                 if not settings["manifest"].startswith("s3://"):
-                    settings["manifest"] = str(Path(ledger["submission_directory"]) / settings["manifest"])
+                    settings["manifest"] = str(
+                        Path(ledger["submission_directory"]) / settings["manifest"]
+                    )
                 ref = ArtifactRef(**settings)
             else:
                 producer, key = uri.removeprefix("stage://").split("/", 1)
@@ -59,6 +67,7 @@ def worker_request(plan, ledger, spec, attempt_id):
             "code_fingerprint": ledger["code_fingerprint"],
             "input_digests": input_digests,
         },
+        **({"store_root": ledger["store_root"]} if spec["kind"] == "sft" else {}),
         "stage": spec,
         "bindings": bindings,
         "artifacts": artifacts,
@@ -126,7 +135,9 @@ def _drive_stage(run, plan, ledger, spec, record, store, retry):
                 if state == "publishing":
                     save("publishing")
                     try:
-                        ref = publisher.publish(request["producer"], attempt, spec["outputs"], detail)
+                        ref = publisher.publish(
+                            request["producer"], attempt, spec["outputs"], detail
+                        )
                     except ArtifactError as exc:
                         # A broken closed inventory needs a new attempt. An I/O interruption can retry it.
                         attempt_record["error"] = str(exc)
@@ -153,7 +164,9 @@ def reconcile(run, *, retry_failed):
                 _drive_stage(run, plan, ledger, spec, record, store, retry_failed)
             except Exception as exc:
                 # A closed result in "publishing" remains eligible for publication on resume.
-                ledger.update(status="failed", error=f"{ledger['run_id']}/{spec['id']}: {exc}")
+                ledger.update(
+                    status="failed", error=f"{ledger['run_id']}/{spec['id']}: {exc}"
+                )
                 write_json(run / "ledger.json", ledger)
                 raise RunError(ledger["error"]) from exc
         ledger["status"] = "succeeded"

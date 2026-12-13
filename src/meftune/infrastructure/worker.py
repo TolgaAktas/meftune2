@@ -46,6 +46,7 @@ def execute(attempt: Path):
         owner["fence"],
         stage,
         tuple(request.get("required_outputs", [])),
+        request.get("store_root"),
     )
     inputs = StageInputs(request["bindings"], {})
     for port, entries in request["artifacts"].items():

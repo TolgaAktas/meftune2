@@ -1,9 +1,13 @@
 """SFT stage entry point. The launcher supplies rank information through torchrun."""
 
+import json
 import shutil
+from dataclasses import asdict
 from pathlib import Path
 
-from meftune.artifacts.store import write_json
+from meftune.artifacts.checkpoints import CheckpointQueue
+from meftune.artifacts.manifest import ArtifactRef
+from meftune.artifacts.store import digest, encoded, write_json
 from meftune.orchestration.contracts import StageResult
 
 
@@ -39,8 +43,7 @@ class SFTStageTrainer:
         cfg = context.stage
         workspace = Path(context.workspace)
         location, parent, capability = model_location(context, inputs)
-        if capability.endswith("_resume"):
-            raise ValueError("A native resume requires the checkpoint restore handler")
+        native_resume = capability.endswith("_resume")
         (ref,) = inputs.artifacts["data"]
         dataset = Dataset.from_parquet(str(Path(ref.local_path) / "documents.parquet"))
         options = {**cfg.sft_config, "output_dir": str(workspace / "training")}
@@ -75,40 +78,95 @@ class SFTStageTrainer:
         trainer.stage_metrics = Metrics(
             trainer, context, cfg.tracking_project, cfg.wandb_enabled
         )
+        compatibility = digest(
+            encoded(
+                {
+                    "data": ref.digest,
+                    "objective": asdict(cfg.objective),
+                    "world": trainer.accelerator.num_processes,
+                    "arguments": cfg.sft_config,
+                    "head_chunk_rows": cfg.head_chunk_rows,
+                    "attention_backend": cfg.attention_backend,
+                }
+            )
+        )
+        if native_resume:
+            native = json.loads((location / "meftune/checkpoint.json").read_bytes())
+            if native["compatibility_digest"] != compatibility:
+                raise ValueError(
+                    "Checkpoint does not match this training configuration"
+                )
+        owner = {
+            "stage_kind": "sft",
+            "run_id": context.run_id,
+            "stage_id": context.stage_id,
+            "compatibility_digest": compatibility,
+        }
+        queue = None
+        queue_base = workspace / "checkpoint_jobs"
+        if trainer.is_world_process_zero():
+            store_root = getattr(context, "store_root", None) or str(
+                workspace.parents[3]
+            )
+            queue = CheckpointQueue(
+                queue_base,
+                store_root,
+                f"{context.run_id}/{context.stage_id}/checkpoints/{context.attempt_id}",
+                owner,
+                cfg.checkpoints,
+                trainer.accelerator.num_processes,
+            )
+
+        def handoff(step):
+            folder = Path(trainer.args.output_dir) / f"checkpoint-{step}"
+            if (queue_base / f"{step:012d}" / "job.json").is_file():
+                return
+            tokenizer.save_pretrained(folder)
+            for file in location.glob("*processor_config.json"):
+                shutil.copyfile(file, folder / file.name)
+            write_json(folder / "meftune/stage_config.json", asdict(cfg))
+            resolved = workspace.parents[2] / "config/resolved.yaml"
+            if resolved.is_file():
+                shutil.copyfile(resolved, folder / "meftune/resolved.yaml")
+            queue.enqueue(
+                folder,
+                step,
+                trainer.state.save_steps
+                if trainer.args.save_strategy == "steps"
+                else 0,
+                step == trainer.state.max_steps,
+            )
+
+        trainer.checkpoint_handoff = handoff
+        entries = []
         try:
-            result = trainer.train()
-            trainer.stage_metrics.emit(trainer.state.global_step)
+            result = trainer.train(
+                resume_from_checkpoint=str(location) if native_resume else None
+            )
+            step = trainer.state.global_step
+            if not (queue_base / f"{step:012d}" / "job.json").exists():
+                trainer._save_checkpoint(trainer.model, trial=None)
+            trainer.stage_metrics.emit(step)
         finally:
+            if queue:
+                entries = queue.finish()
             if trainer.stage_metrics.wandb:
                 trainer.stage_metrics.wandb.finish()
-
-        final = workspace / "final_model"
-        trainer.save_model(str(final))
-        trainer.accelerator.wait_for_everyone()
+        final = None
         if trainer.is_world_process_zero():
-            tokenizer.save_pretrained(final)
-            for file in location.glob("*processor_config.json"):
-                shutil.copyfile(file, final / file.name)
+            final = ArtifactRef(**entries[-1]["model"])
             write_json(
                 workspace / "metrics/metrics.json",
-                {**result.metrics, "step": trainer.state.global_step, "parent": parent},
+                {**result.metrics, "step": step, "parent": parent},
             )
             write_json(
-                workspace / "checkpoint_index/index.json",
-                {
-                    "checkpoints": [
-                        {
-                            "step": trainer.state.global_step,
-                            "stage_output": "final_model",
-                        }
-                    ]
-                },
+                workspace / "checkpoint_index/index.json", {"checkpoints": entries}
             )
         return StageResult(
             {
-                "final_model": "final_model",
+                "final_model": final,
                 "metrics": "metrics",
                 "checkpoint_index": "checkpoint_index",
             },
-            {"step": trainer.state.global_step},
+            {"step": step},
         )

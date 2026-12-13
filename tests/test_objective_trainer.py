@@ -228,11 +228,13 @@ class TrainerTests(unittest.TestCase):
                 "use_cpu": True,
                 "bf16": False,
                 "report_to": "none",
-                "max_steps": 1,
+                "max_steps": 2,
                 "gradient_checkpointing": False,
-                "save_strategy": "no",
+                "save_strategy": "steps",
+                "save_steps": 1,
                 "disable_tqdm": True,
             }
+            stage.checkpoints["hf"]["pin_steps"] = [1]
             work = root / "run" / "02_fit" / "attempts" / "one"
             work.mkdir(parents=True)
             context = SimpleNamespace(
@@ -251,7 +253,10 @@ class TrainerTests(unittest.TestCase):
                 },
             )
             result = get_class(STAGES["sft"].handler)().run(context, inputs)
-            final = work / result.outputs["final_model"]
+            from meftune.artifacts.manifest import materialize
+
+            final = root / "reload"
+            materialize(result.outputs["final_model"], final)
             self.assertEqual(AutoTokenizer.from_pretrained(final).pad_token_id, 0)
             self.assertEqual(
                 AutoModelForCausalLM.from_pretrained(final).config.vocab_size, 4
@@ -265,3 +270,44 @@ class TrainerTests(unittest.TestCase):
             self.assertEqual(metric["physical_tokens"], 2 * metric["input_tokens"])
             self.assertGreater(metric["entropy_nats"], 0)
             self.assertGreater(metric["embedding_noise_rms"], 0)
+
+            import torch
+
+            from meftune.artifacts.manifest import ArtifactRef
+            from meftune.configuration.schema import NativeRequirement
+
+            entries = json.loads((work / "checkpoint_index/index.json").read_text())[
+                "checkpoints"
+            ]
+            self.assertEqual([e["step"] for e in entries], [1, 2])
+            previous = root / "hf1"
+            materialize(ArtifactRef(**entries[0]["model"]), previous)
+            first = AutoModelForCausalLM.from_pretrained(previous)
+            last = AutoModelForCausalLM.from_pretrained(final)
+            self.assertFalse(
+                all(
+                    torch.equal(a, b)
+                    for a, b in zip(first.parameters(), last.parameters(), strict=True)
+                )
+            )
+            native = root / "native"
+            materialize(ArtifactRef(**entries[0]["native"]), native)
+            meta = json.loads((native / "meftune/checkpoint.json").read_text())
+            exp.model.source = str(native)
+            exp.model.intent = "resume"
+            exp.model.native = NativeRequirement(
+                "sft", context.run_id, context.stage_id, meta["compatibility_digest"]
+            )
+            retry = work.parent / "two"
+            retry.mkdir()
+            context.workspace = str(retry)
+            context.attempt_id = "two"
+            inputs.bindings["model"][0]["settings"] = asdict(exp.model)
+            resumed = get_class(STAGES["sft"].handler)().run(context, inputs)
+            materialize(resumed.outputs["final_model"], root / "restored")
+            for a, b in zip(
+                last.parameters(),
+                AutoModelForCausalLM.from_pretrained(root / "restored").parameters(),
+                strict=True,
+            ):
+                torch.testing.assert_close(a, b, atol=0, rtol=0)

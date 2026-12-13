@@ -234,6 +234,11 @@ class ObjectiveSFTTrainer(ProjectSFTTrainer):
 
         start = monotonic()
         result = super()._save_checkpoint(*args, **kwargs)
+        if getattr(self, "checkpoint_handoff", None):
+            self.accelerator.wait_for_everyone()
+            if self.is_world_process_zero():
+                self.checkpoint_handoff(self.state.global_step)
+            self.accelerator.wait_for_everyone()
         if getattr(self, "stage_metrics", None):
             self.stage_metrics.seconds["checkpoint"] += monotonic() - start
         return result

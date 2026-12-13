@@ -7,3 +7,4 @@ hf:
   every_k_periodic_saves: 5
   include_unscheduled_saves: false
   pin_steps: []                  # evaluation, warm-start or downstream handoff
+max_staged_bytes: null           # optional shared-storage budget for uncommitted saves

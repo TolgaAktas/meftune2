@@ -118,6 +118,7 @@ class StageContext:
     publication_fence: str
     stage: StageConfig
     required_outputs: tuple[str, ...] = ()
+    store_root: str | None = None
 
 
 @dataclass(frozen=True)
