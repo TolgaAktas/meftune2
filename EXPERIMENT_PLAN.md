@@ -11,7 +11,7 @@ MEFTune aims to improve general-purpose supervised fine-tuning (SFT) and to prod
 | Question | Primary contrast | What supports the claim |
 |---|---|---|
 | Does MEFTune improve SFT in the pilot domain? | Frozen MEFTune recipe vs ordinary SFT, then separately vs tuned NEFTune | Higher held-out clean-decoding accuracy at matched data exposure. Report each contrast independently. |
-| Does the explicit tie contribute? | Winning tied arm vs independent noisy views with the same noise, exposure and two-branch CE, tying weight set to zero | A positive difference attributable to adding the tie under these conditions. |
+| Does tying the two outputs improve SFT accuracy? | Train the development-selected MEFTune recipe and its untied control (U) from the same starting checkpoint. Both average next-token cross-entropy over two noisy views. Only MEFTune adds the selected disagreement penalty. | Higher held-out accuracy for MEFTune across paired seeds supports a benefit from the penalty at the selected noise setting. |
 | Is it a better precursor to RLVR? | Identical RLVR applied after ordinary SFT, NEFTune SFT and MEFTune SFT | Sufficiently comparable SFT accuracy and superior held-out accuracy after the same rollout-token budget. Include starting accuracy, gains and the full trajectory. |
 | Does retained entropy help explain an RL result? | Common-prefix clean entropy, sampled verification success and RL learning curves for those initializations | Evidence that the candidate mechanism co-occurs with better exploration. Entropy alone cannot establish mediation. |
 | Is the method useful as a drop-in option? | Repeat core contrasts on a separate task family, an additional base model, and the eventual user-specified mixtures | Direction and uncertainty by domain and model, an explicit training-cost comparison and ordinary single-pass inference. |
@@ -50,7 +50,7 @@ Use 64 stratified examples, at least eight independent noise pairs per example, 
 | Base | Unmodified base model under the frozen prompt/decoder | Starting reference, no training. |
 | S | One clean view, full-sequence next-token CE | Standard SFT. |
 | N | One NEFTune-noised view, full-sequence next-token CE | Independently tune NEFTune scaling under the shared boundary-token exclusions. |
-| U | Two independent noisy views, mean CE, `λ=0` | Extra-view and two-pass control. Use the same noise scheme and dose as the tied arm being compared. |
+| U | Two independently perturbed copies of each example, mean CE, `λ=0` | Match the tied run’s data order, training budget, noise scheme and strength. Each copy gets its own noise draw and the same next-token targets. |
 | L | U plus raw vocabulary-mean logit MSE | All logit movements count. |
 | C | U plus centered vocabulary-mean logit MSE | Removes per-token common vocabulary shift. |
 | Cos | U plus centered-logit cosine distance | Tests agreement in direction while allowing the views to differ in confidence. |

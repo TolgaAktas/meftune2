@@ -63,6 +63,140 @@ Keep the seven config groups independently selectable. `base.yaml` is a root fil
 
 The controller uses dependency injection. Hydra selects an adapter class using `_target_`. Use OmegaConf structured dataclasses to validate the settings of that adapter. Choose one construction path per component: a component factory supplies the typed settings and its execution context to the selected adapter. Keep a small registry for public stage kinds and output capabilities. Adding a dataset source requires its adapter, config dataclass and YAML. It must not require changing a dispatch ladder in the pipeline. [Hydra object instantiation](https://hydra.cc/docs/advanced/instantiate_objects/overview/) · [Hydra Defaults List](https://hydra.cc/docs/advanced/defaults_list/)
 
+### Architecture diagrams
+
+**Who runs an experiment.** A stage allocation can finish while CPU workers are still publishing its outputs. The controller schedules a consumer once the required manifest is durable. On a local run the same interfaces use subprocesses and a local artifact store.
+
+```mermaid
+flowchart TD
+    cli["cli.py"]
+    study["tracking: Optuna study"]
+    config["configuration: compose and validate"]
+    plan["orchestration: build ordered plan"]
+    ctl["orchestration: CPU controller and run ledger"]
+    launch["infrastructure: local or Slurm launcher"]
+    stage["stages: one logical stage driver"]
+    work["Attempt workspace on shared FSx"]
+    pub["artifacts: CPU publisher"]
+    store["Durable manifests and objects in S3"]
+    metrics["tracking: attempt metrics and W&B"]
+
+    cli -->|plan, run or submit| config
+    study -->|trial overrides| config
+    config --> plan
+    plan -->|run or submit| ctl
+    cli -->|status or resume by run ID| ctl
+    ctl -->|stage spec and input references| launch
+    launch -->|allocate and start| stage
+    stage -->|ranks write disjoint shards| work
+    work -->|closed files and inventories| pub
+    pub -->|verify then commit| store
+    store -->|committed outputs| ctl
+    store -->|materialize inputs before launch| work
+    work -->|verified input files| stage
+    stage -.->|reduced metrics| metrics
+    store -.->|development result for trial| study
+```
+
+**What a stage calls.** Each stage kind has one handler. Arrows below denote calls within a stage allocation. Data that passes between allocations travels through the manifests in the first diagram. Both offline scoring and rollout rewards reach the same dataset method.
+
+```mermaid
+flowchart LR
+    curate["stages/curate"]
+    prep["stages/prepare_sft"]
+    sft["stages/sft"]
+    rl["stages/rl"]
+    infer["stages/infer"]
+    score["stages/evaluate"]
+    data["data_mixture: source and mixture adapters"]
+    model["models: tokenizer, template and weights"]
+    train["training/sft"]
+    trl["vendor/trl: SFTTrainer"]
+    obj["objectives: views, CE and tie"]
+    verl["training/rl: VerlTrainer and reward worker"]
+    engine["inference: model requests and output shards"]
+    grade["data_mixture: DatasetAdapter.evaluate"]
+
+    curate -->|normalize and route| data
+    curate -->|count rendered tokens| model
+    prep -->|render structured examples| data
+    prep -->|tokenize and mark spans| model
+    sft --> train --> trl
+    trl -->|configured loss hook| obj
+    obj -->|forward noisy views| model
+    rl --> verl
+    verl -->|load policy from resolved export| model
+    verl -->|grade rollout| grade
+    infer --> engine -->|load model and tokenizer| model
+    score -->|grade saved responses| grade
+```
+
+### Interfaces that cross a process boundary
+
+Use the following types in the project interfaces. Python objects such as a tokenizer, an OmegaConf resolver, or a live model are constructed in the process that uses them. The frozen plan and artifact records contain serializable values.
+
+| Type and owner | Required fields and boundary |
+|---|---|
+| `ExperimentConfig` in `configuration/schema.py` | Typed model/dataset/mixture bindings, shared defaults and the ordered list of fully composed stages. Each stage has an ID, kind, typed settings, input bindings, declared output names and a resource request. Keep component selections and versions in the resolved config. |
+| `RunPlan` and `StageSpec` in `orchestration/plan.py` | Store the plan fingerprint, ordered stage specs, resolved component identities, dependency edges and expected output kinds. Each input points to an external binding or an earlier stage ID and output key. The plan can describe a future artifact before its bytes exist. Scheduling state and attempt IDs live in the ledger. |
+| `StageContext` and `StageInputs` in `orchestration/contracts.py` | At launch, supply run, stage and attempt IDs, attempt workspace, frozen settings, allocation roles, publication fence and the input map keyed by the names in the stage contract below. Input entries carry pinned config bindings or verified manifest references and their materialized paths. Each distributed process derives its rank from its actual allocation. Workers also receive the stage spec and its named output contract. |
+| `ArtifactRef` and `ArtifactManifest` in `artifacts/manifest.py` | A reference identifies a kind, immutable manifest location and digest. The versioned manifest identifies the producer and accepted attempt, logical output key, input digests, config/code fingerprints, files with sizes and checksums, and applicable schema, row counts, model step or policy version. A stage manifest maps public output names to those references. |
+| `StageResult` in `orchestration/contracts.py` | The logical driver writes its result to `attempts/<attempt_id>/result.json` after closing its writers. It contains a closed file inventory or committed reference for each declared output, plus final counters. The publisher verifies or commits each entry and commits the stage manifest last. Missing required outputs fail the attempt. A worker exit code alone cannot advance the stage. |
+
+Implement a common `Stage.run(context: StageContext, inputs: StageInputs) -> StageResult` interface. The stage registry maps each `kind` to its typed settings, input/output contract and handler factory. Planning reads this metadata on CPU. At execution the factory injects the configured dataset and model adapters, store and metric sink needed by that stage. Import GPU libraries inside worker entry points. For distributed SFT all ranks enter trainer collectives, and only the global leader emits the logical stage result. For RL the verl driver emits it.
+
+Record a stage attempt as submitted, running, publishing, then succeeded when its stage manifest commits. Configuration and capability errors identify the field and stop the job. An interrupted worker group takes the §7 recovery path. A failed upload retries publication against the same closed inventory while it is available. Reconcile the attempt result, scheduler status and manifests on controller restart so an upload retry does not repeat a training run.
+
+### Module implementation contracts
+
+Paths in this section are relative to `src/meftune/` except where the repository root is identified. The method names describe interfaces to implement in this project.
+
+#### Configuration, scheduling and persistence
+
+| Module and entry points | Implementation and handoff | Acceptance check |
+|---|---|---|
+| `cli.py` · `main(argv) -> int` | Parse the commands in §3 and forward trailing overrides to configuration. `plan` prints the plan, `submit` returns a run ID after recording the controller submission, and `run` returns the terminal result. `status` and `resume` take a run ID and read durable state. Return a nonzero exit status and the offending config path or run/stage/attempt on failure. | From a CPU-only install, plan a multi-stage job and inspect its data and resource dependencies. A launcher spy records zero submissions during planning. |
+| `configuration/{schema,compose}.py` · `compose_experiment(name, overrides) -> ExperimentConfig` | Compose the seven Hydra groups in §2, resolve the ordered stage list and validate each item against its kind. Bind each selected adapter class to its config dataclass. Freeze a secret-redacted, canonical representation for hashing and worker startup. Report malformed fields with the stage or dataset ID. | A job using one inference preset twice can override only its second copy. An unknown kind, missing binding or invalid mixture ratio fails before submission. |
+| `orchestration/{plan,contracts,controller,ledger}.py` · `build_plan(config) -> RunPlan`, `reconcile(run_id)` | Derive dependencies and capability checks from output names and types. The CPU owner persists submission intent, scheduler handle, attempts, accepted commits and failure causes. On each reconciliation, observe existing jobs, and submit only the next eligible stage. Use a stable submission key and attempt fence. Locally use an atomic single-owner ledger. On AWS use a versioned durable ledger with conditional ownership updates. | Stop the controller between scheduler acceptance and recording the handle. A replacement finds the allocation by its submission key, reattaches and eventually commits the stage once. If scheduler state is ambiguous, keep reconciling under the same key. |
+| `infrastructure/{local,slurm,worker,interruptions}.py` · `submit(spec, inputs, attempt) -> JobHandle`, `inspect(handle) -> JobState` | Translate resources into a local subprocess or one Slurm allocation. Pass the frozen plan URI and IDs to the worker entry point. Start one torchrun agent per SFT host or one job-scoped Ray cluster with one verl driver. Bind instance/node IDs to attempts. Route a Spot warning to the live owner as a save request. Surface role placement, exit status and Slurm restart count to the controller. | Check process counts and placement. Deliver duplicate warnings and kill one rank without warning. Only one replacement attempt owns writes after Slurm requeues the full group (§7). |
+| `artifacts/{manifest,store,resolver,publisher}.py` · `resolve(ref, intent)`, `materialize(ref)`, `commit(inventory, fence) -> ArtifactRef` | Implement local and FSx/S3 stores behind the same interface. Resolve Hub, local and S3 model sources by capabilities and pin their content. Stage immutable input files once per shared cache miss. Verify closed inventories and publish manifests conditionally. A repeated commit with identical content returns the existing reference. A conflicting digest or expired fence cannot replace it. Keep native recovery and portable export commits separate. | Kill the publisher after uploading shards and again after native commit. The first partial upload is invisible to readers. A retry finishes any selected HF export from the same saved step. Offline-load its tokenizer and weights (§7). |
+| `tracking/{metrics,wandb,study}.py` · `record(event)`, `flush()`, `run_study(sweep)` | Collect attempt-tagged counters, durations and metric numerators/denominators. The logical writer emits reduced values to local artifacts and W&B project `meftune2`. The CPU study owner issues noise/tie overrides, launches trials via the ordinary experiment path, and reports a committed development result to Optuna once per trial. | Disconnect W&B and retain the local metrics. Replay a result after a controller restart and confirm one completed trial. Verify that per-rank token counts reproduce the serial metric. |
+
+#### Data, model and compute backends
+
+| Module and entry points | Implementation and handoff | Acceptance check |
+|---|---|---|
+| `data_mixture/{base,schema}.py` and dataset source files · `DatasetAdapter[Settings]` | Implement the §4 methods in each source class. Normalize each row to a stable sample/problem ID, structured prompt or messages, optional demonstration/reference, source revision and split. `render_inputs` returns the task’s structured messages or prescribed raw prompt. `evaluate(records)` returns keyed grades or native aggregation inputs with grading status. The dataset imports its chosen evaluation library. | Route two sources with different graders through one mixture, including identical row IDs in different sources. Scores must join to the correct source and draw. A training-only dataset is usable for SFT and rejected for a required verifier. |
+| `data_mixture/{mixture,splitting}.py` · `curate(mixtures, adapters, tokenizer, writer) -> split inventories` | Merge source settings with entry overrides, resolve problem overlap across all requested mixtures and holdouts, assign problem groups to stage/split, filter by rendered token counts and sample to the configured weights and caps. Stream structured rows to typed Parquet writers. Publish membership fingerprints and counts by source and destination. | The §4 routing fixture reproduces its four expected counts and disjoint problem memberships. Changing CPU worker count preserves the sampled IDs and routing. |
+| `models/{base,qwen35}.py` · `ModelAdapter` | Given a verified snapshot, expose tokenizer/template loading on CPU, `render` with role/control spans, embedding lookup, a forward accepting perturbed embeddings, and portable export from saved weights. Preserve normal backend hooks when forwarding a distributed model. Report the model’s text-only, packing, kernel and export capabilities to planning. Workers materialize weights only for the role that needs them. | Reload the same export on a fresh worker. Compare token IDs, control spans and fixed-prefix logits. Enable packed execution for a model only after the cross-document isolation check in §5. |
+| `objectives/{masks,noise,tying,objective}.py` · `Objective.compute(batch, model)` | Take the prepared IDs, labels, spans, real lengths, boundaries and view RNG state. For a padded batch, IDs, labels and masks have shape `[B,T]`. `NoiseStrategy.apply` takes floating embeddings `[B,T,d]`, a Boolean position mask and a per-view RNG, and returns embeddings of the same dtype and shape. Preserve the unperturbed values outside the mask. `TieStrategy.reduce` supplies a differentiable sum over selected rows and a count from two aligned logit tensors with the same vocabulary axis. Return a differentiable training loss plus detached term totals/counts. Normalize CE and tie over their respective global active tokens, accounting for accumulation and data-parallel gradient averaging exactly once (§5). | With two views, zero noise and zero tie weight, match clean CE gradients. With a nonzero tie, match a dense reference for each of the four losses including a rank with zero eligible ties. |
+| `training/sft/{trainer,callbacks}.py` and repository-root `vendor/trl/` · `SFTStageTrainer.run(context, inputs)` | Construct the pinned vendored trainer with typed SFT settings, prepared records, model adapter and objective. Keep TRL label construction, collation, optimizer and DeepSpeed save/restore paths. The patched loss path calls the objective for configured research arms. Save callbacks enqueue the step, expected shard inventory and backend completion information for the CPU publisher (§7). | Run a clean fixture through upstream and vendored trainers, compare labels, gradients and the resumed next update. Replaying a save callback produces one native commit and one selected portable export. |
+| `training/rl/{trainer,rewards,rollouts}.py` · `VerlTrainer.run(context, inputs)` | Map curated prompts and a portable starting policy to verl. One driver manages learner and rollout roles. Reward workers call the source dataset’s `evaluate` and return scalar rewards under the configured mapping. Write bounded rollout shards in the RL stage’s `output/rollouts/` with original batch/group/draw IDs before reward or staleness filtering. Preserve native learner and sampler state at checkpoints. | Run a mixed-verdict group, grade its saved completions again offline and compare per-draw outcomes. After interruption a replayed group is identifiable and counted once in the reported token budget and pass@k. |
+| `inference/{engine,shards}.py` · `generate(model, requests, decoding) -> iterator of predictions` | Partition by model/export, task, decoding profile and sample shard. Each logical request includes the dataset revision, sample/draw ID and seed. Emit token IDs as available, completion or task-required likelihood, stop reason and timing. Store committed shards under the inference stage. When the dataset selects native harness execution, persist its keyed results for reporting. | Restart with one missing shard. Produce exactly the expected logical request keys, retain distinct draws with identical text, and consume native scores without another model call. |
+
+#### Stage handlers and artifact names
+
+Implement `stages/{curate,prepare_sft,sft,rl,infer,evaluate}.py` against the common stage interface. Handlers bind settings to their backend and name their outputs. A logical name such as `scores` can point to a directory such as `output/item_scores/` through its manifest. The contracts below govern `config://` and `stage://` validation regardless of the stage ID a job chooses.
+
+| Kind and execution owner | Named inputs and implementation | Public outputs and completion check |
+|---|---|---|
+| `curate` · CPU workers | `mixtures` contains one or more dataset mixtures. Require a named `model` input whenever filtering or sampling uses rendered token counts, so its tokenizer and template enter the curation fingerprint. Call the mixture builder once across the requested destinations. | One key per populated destination, e.g. `sft/train`, `sft/validation`, `rl/train`. The manifest includes membership, provenance and exclusion counts. Fail if a downstream required split is empty. |
+| `prepare_sft` · CPU workers | `data` is a curated SFT split and `model` supplies the tokenizer/template. Run the SFT preprocessing path, preserving TRL labels, spans, original lengths, document boundaries and sample IDs. Key its cache by the §4 fingerprint. | Prepared records keyed by split, e.g. `train`. Verify row-to-token mapping and cache fingerprint. The SFT collator owns any enabled packing and uses identical boundaries for both views. |
+| `sft` · training ranks and one leader | `model` supplies initial weights and `data` supplies prepared SFT records. Bind objective, optimizer and checkpoint settings, then invoke `SFTStageTrainer`. A resumed attempt also receives a verified compatible native checkpoint. | `final_model` (full HF export), `checkpoint_index`, `metrics`. Index entries distinguish native and portable capabilities and identify selected steps. Stage success waits for the required commits. |
+| `rl` · one verl driver per allocation | `model` supplies the initial policy and `data` a curated RL prompt split with verification metadata. Bind resource roles, rollout settings and reward mapping, then invoke `VerlTrainer`. Restore native state on a same-stage resume. | `final_model`, `checkpoint_index`, `rollouts`, `metrics`. The rollout manifest inventories all completed groups, including those excluded from updates, with policy version and attempt lineage. |
+| `infer` · allocated inference workers | `models` selects a model binding, portable export or retained exports from a checkpoint index. `tasks` selects pinned dataset protocols and prompt rows. Materialize inputs, enumerate the expected draw keys and dispatch to the inference backend. | `predictions` indexes keyed model outputs or keyed native harness results, tagged by response kind. Record requested and completed counts per profile. Retry missing required shards before completion. |
+| `evaluate` · CPU scoring workers for saved responses | `predictions` accepts inference results or a compatible rollout manifest. `tasks` supplies matching protocols and reference rows. Join references by dataset revision and sample ID, preserve each draw’s ID, then grade or consume compatible committed scores and apply the task reducer. | `scores` contains keyed outcomes and grading status. `metrics` contains aggregates, coverage and denominators including pass@k where applicable. Flag missing or ambiguous joins and preserve the protocol’s parse-failure policy. |
+
+For example, an RL stage named `policy` can appear after post-SFT inference and still read `stage://fit/final_model` and `stage://curate/rl/train`. The controller resolves each key through the producing stage’s committed manifest. The RL workers consume verified files on FSx, and the driver exposes its new rollout inventory as `stage://policy/rollouts`. Post-RL inference can read `stage://policy/checkpoint_index`. An offline pass@k job can read the rollout manifest directly and use the recorded rewards or regrade the saved completions.
+
+#### Build sequence and integration checks
+
+1. **Wire a local job before adding GPU dependencies.** Implement configuration, artifact references, the stage registry, controller ledger, local launcher and the stage worker entry point. Drive two fixture handlers through the real CLI. The second reads a committed output from the first. Interrupt between file creation and manifest publication, restart the controller, and verify the consumer sees precisely one accepted result. Exercise missing input, forward reference, wrong artifact kind and stale-attempt writes.
+2. **Deliver the CPU data path.** Implement the initial dataset classes, mixture builder, model tokenizer/template interface, curation, SFT preparation and evaluation handlers. Use small pinned rows to prove routing, label alignment and grader dispatch. Package the console entry point in `pyproject.toml` and verify a CPU environment can import and execute these stages with just its declared extras.
+3. **Deliver one real checkpoint handoff.** Implement objectives, SFT integration and checkpoint publication. Run plain SFT and a two-view tie on the same small model. Start a fresh inference process from the committed HF export and score its predictions through its dataset class. Test exact SFT resume separately from inference load. Add RL only after the model and data artifacts it consumes pass this handoff.
+4. **Commission distributed execution.** Bind the same worker interfaces to Slurm, DeepSpeed and verl. The version locks in `requirements/`, image builds in `containers/` and `infra/aws/images/`, and cluster definition in `infra/aws/` produce the release manifest consumed by preflight (§9). Keep GPU kernel and multi-node tests in the relevant stage images. Exercise rollout persistence, node failure, fenced recovery and checkpoint export with the §7 drills.
+5. **Verify the experiment path.** Wire `tracking/study.py` to real development metrics and submit the ordered example jobs in §3. Check W&B attempt lineage, retained checkpoints, inference coverage, rollouts and eval metrics from one run directory. Put repeatable checks in `tests/` and expose the target-stack preflight, trainer parity and restore drills through `scripts/`. The milestone table in §10 specifies the evidence required before research runs.
+
 ## 3. CLI, job composition and validation
 
 Implement `meftune plan --experiment NAME`, `meftune run --experiment NAME`, `meftune submit --experiment NAME`, `meftune status RUN_ID`, `meftune resume RUN_ID` and `meftune study --sweep NAME`. Accept trailing Hydra overrides after `--`. `plan` composes `configs/experiments/NAME.yaml`, resolves types, prints the ordered dependency graph, the artifacts it expects and the node roles it will request. It contacts no training scheduler. `run` executes against the configured launcher, and `submit` detaches exactly one controller job. `resume` reconciles scheduler and artifact state before making a new attempt. A launcher dry run prints commands, image digests, required capabilities, and paths.
@@ -98,7 +232,7 @@ defaults:
   - /stages@_prepare: prepare_sft
   - /stages@_fit: sft
   - _self_
-_curate: {inputs: {mixtures: ['config://mixtures.sft']}}
+_curate: {inputs: {mixtures: ['config://mixtures.sft'], model: 'config://model'}}
 _prepare: {inputs: {data: 'stage://curate/sft/train', model: 'config://model'}}
 _fit: {inputs: {data: 'stage://prepare/train', model: 'config://model'}}
 stages: ['${_curate}', '${_prepare}', '${_fit}']
@@ -114,7 +248,7 @@ defaults:
   - /stages@_curate: curate
   - /stages@_policy: rl
   - _self_
-_curate: {inputs: {mixtures: ['config://mixtures.rl']}}
+_curate: {inputs: {mixtures: ['config://mixtures.rl'], model: 'config://model'}}
 _policy: {inputs: {model: 'config://model', data: 'stage://curate/rl/train'}}
 stages: ['${_curate}', '${_policy}']
 ```
