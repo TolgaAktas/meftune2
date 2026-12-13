@@ -1,0 +1,22 @@
+# Frozen 4B study (EXP-01 and EXP-02)
+
+Each membership row records the UUID, source, length, group and zero-based physical row index in the SHA-256-pinned length-eligible Parquet. Train in file order for the registered comparison. A consumer can select the corresponding source row by index and verify the UUID before rendering. The tuning file is a subsequence of the full training order. Grade one demonstration per development group. The primary development denominator is the 287 parseable references among its 512 problems.
+
+| Membership | Problems | Demonstrations |
+|---|---:|---:|
+| Full training | 54,707 | 187,297 |
+| Tuning within training | 2,048 | 6,981 |
+| Internal holdout | 6,078 | 20,489 |
+| Development within holdout | 512 | 512 |
+| Reserved external overlap | 100 | 910 |
+
+The overlap audit read 1,319 GSM8K test questions, 500 MATH-500 questions and 7,732 RL questions, including the bare source questions for 3,984 masked rows. It used no model responses or benchmark scores. Grouping links normalized text, repeated source post URLs and candidate five-token shingle sets retrieved by six bottom hashes at Jaccard similarity ≥0.85. Every linked component touching an external question is reserved. The algorithm can miss paraphrases or merge closely related variants. Unresolved semantic overlap and base-model pretraining contamination remain limitations. The RL reward audit is a separate ticket.
+
+The frozen protocol specifies the optimizer and decoding defaults. The sweep config fixes 40 paired-view candidates, three NEFTune strengths and one plain-SFT control. No candidate scores were used. To reproduce with the input and grading extras installed, run from the checkout:
+
+```sh
+python research/nemotron_4b/freeze.py \
+  --source run_artifacts/nemotron-sft-math-v4-qwen35-4b-16k/00_curate/output/sft/length_eligible.parquet \
+  --output run_artifacts/nemotron-4b-freeze
+python -m unittest discover -s tests -p test_frozen_membership.py
+```

@@ -1,0 +1,46 @@
+schema_version: 1
+seed: 17
+sft_source_digest: c19d004b093eba6d0e0ddaa7c516f21a6de494fa025362f77acfcecaedfba7f5
+length_limit: 16384
+holdout_fraction: 0.10
+tuning_groups: 2048
+panel_groups: 512
+minimum_gradeable: 256
+model: {source: Qwen/Qwen3.5-4B-Base, revision: 1001bb4d826a52d1f399e183466143f4da7b741b}
+search_config: configs/sweeps/nemotron_4b.yaml
+training:
+  epochs: 1
+  optimizer: adamw_torch
+  learning_rate: 0.00002
+  weight_decay: 0.01
+  betas: [0.9, 0.999]
+  epsilon: 1.0e-8
+  gradient_clip_norm: 1.0
+  schedule: cosine
+  warmup_ratio: 0.03
+  effective_batch_examples: 24
+  dropout: 0
+  precision: bfloat16
+  fixed_reference_length: 1024
+  calibration_batches: 8
+  noise_scope: all_real_except_bos_eos
+  tie_scope: all_real_logits
+  ce_scope: all_real_same_document_next_tokens
+development:
+  checkpoint: final
+  decoder: {do_sample: false, draws: 1, max_new_tokens: 16384, tools: false}
+  scorer: final_math_v1
+  invalid_reference: exclude_from_denominator
+  unparseable_prediction: zero
+  selection_order: [highest_verified_accuracy, lowest_validation_nll, lowest_gpu_hours]
+confirmation:
+  seeds: [11, 23, 47]
+  primary: {dataset: gsm8k, task: gsm8k, shots: 5, filter: strict-match, checkpoint: final}
+  transfer: {dataset: math500, shots: 0, scorer: final_math_v1, checkpoint: final}
+  locked_during_search: true
+overlap_sources:
+  gsm8k: [openai/gsm8k, 740312add88f781978c0658806c59bc2815b9866, main/test-00000-of-00001.parquet]
+  math500: [HuggingFaceH4/MATH-500, 6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be, test.jsonl]
+  nemotron_rl: [nvidia/Nemotron-RL-Math-v2, bef4ee9a513461127229e951ba110c10eb318a0f, data/train.jsonl]
+  dapo: [BytedTsinghua-SIA/DAPO-Math-17k, 65877096c24ffa7abc4e4fa5edb95cf3413a5674, data/dapo-math-17k.parquet]
+  skywork: [Skywork/Skywork-OR1-RL-Data, 1cdedc52e0e2db85fdf252f9be682e63a5a38c33, data/math-00000-of-00001.parquet]

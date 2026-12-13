@@ -1,0 +1,73 @@
+{
+  "development_eligible": 287,
+  "merged_groups": {
+    "shingle_jaccard_0.85": 175,
+    "source_url": 6755
+  },
+  "overlap_sources": {
+    "gsm8k": 1319,
+    "math500": 500,
+    "nemotron_rl_intact": 3748,
+    "nemotron_rl_restored": 3984
+  },
+  "protocol_sha256": "8625b95055c0d97c23ead453155c9f1890a8faefbb7a4c3555d0782fb74fa3fe",
+  "search_sha256": "b85d85b8dc95d3e1be401d9d991b11a13a32ea93993414d18799a4de204ba107",
+  "source_sha256": "c19d004b093eba6d0e0ddaa7c516f21a6de494fa025362f77acfcecaedfba7f5",
+  "splits": {
+    "development": {
+      "bytes": 11407,
+      "groups": 512,
+      "rows": 512,
+      "sha256": "e5578521f4db92b32d06094541a2695563adb823e67ba8b459d0fd0b06ef993c",
+      "sources": {
+        "AoPS": 106,
+        "Math StackExchange": 406
+      },
+      "tokens": 4141195
+    },
+    "excluded_overlap": {
+      "bytes": 12058,
+      "groups": 100,
+      "rows": 910,
+      "sha256": "0d99134e9aadb56496ad330a331ef0dd571abdc374dbed422fe8e5ea74cbd15b",
+      "sources": {
+        "AoPS": 83,
+        "Math StackExchange": 827
+      },
+      "tokens": 5429635
+    },
+    "holdout": {
+      "bytes": 336801,
+      "groups": 6078,
+      "rows": 20489,
+      "sha256": "78aaf85ba3bf4c7391852d0527f33e6ba9bf80fa092503ddb9fabea6a44ee393",
+      "sources": {
+        "AoPS": 2770,
+        "Math StackExchange": 17719
+      },
+      "tokens": 100535578
+    },
+    "train": {
+      "bytes": 2639030,
+      "groups": 54707,
+      "rows": 187297,
+      "sha256": "b49adb65f479e08c976798a0fed5fe417bfe78c30e9601197d140354ccb72dbb",
+      "sources": {
+        "AoPS": 24740,
+        "Math StackExchange": 162557
+      },
+      "tokens": 914807780
+    },
+    "tune": {
+      "bytes": 112191,
+      "groups": 2048,
+      "rows": 6981,
+      "sha256": "a480ca240884dfa85dc39b7d89fc3ac1808b2619b6d2ee1891150bc0cbf28a31",
+      "sources": {
+        "AoPS": 891,
+        "Math StackExchange": 6090
+      },
+      "tokens": 34136879
+    }
+  }
+}

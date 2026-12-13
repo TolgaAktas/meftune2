@@ -1,10 +1,10 @@
 # MEFTune implementation and experiment tickets
 
-**C01 through C04 are complete. C05 is next.** At EXP-06, decide whether the held-out 4B results against both SFT baselines justify spending compute on RLVR and replication.
+**C01 through C05 are complete. C06 is next.** At EXP-06, decide whether the held-out 4B results against both SFT baselines justify spending compute on RLVR and replication.
 
 Read the tables from top to bottom for the recommended execution order. **Needs** lists direct dependencies. Tickets with satisfied dependencies can proceed in parallel. `IMP` tickets deliver reusable software or qualify an execution environment. `EXP` tickets use those capabilities to publish a dataset manifest, recipe, result, or research decision. IDs are stable so future commits can reference them. IMP-01 through IMP-08 are implemented and tested.
 
-The repository includes an installable CPU planner and a local length-filtered dataset. The existing curation manifest records **208,696** intact SFT rows at or below 16,384 tokens, before problem grouping, contamination checks and holdouts. EXP-01 starts from that evidence. For each experiment, retain the resolved config, input and checkpoint digests, per-item results where applicable, and the run manifest that supports the reported numbers.
+The repository includes an installable CPU planner and a local length-filtered dataset. The existing curation manifest records **208,696** intact SFT rows at or below 16,384 tokens, before problem grouping, contamination checks and holdouts. EXP-01 freezes 187,297 training demonstrations after grouping and holdouts. [Registered memberships and protocol](research/nemotron_4b/README.md) For each experiment, retain the resolved config, input and checkpoint digests, per-item results where applicable, and the run manifest that supports the reported numbers.
 
 From the checkout, install with `python -m pip install -e .` in a virtual environment. To inspect the ordered stages, artifact bindings and node roles, run:
 
