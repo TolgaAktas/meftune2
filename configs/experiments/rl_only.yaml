@@ -1,0 +1,12 @@
+# @package _global_
+# configs/experiments/rl_only.yaml
+defaults:
+  - /base
+  - /models@model: qwen35_4b_base
+  - /data_mixtures@mixtures.rl: nemotron_rl
+  - /stages@_curate: curate
+  - /stages@_policy: rl
+  - _self_
+_curate: {inputs: {mixtures: ['config://mixtures.rl'], model: 'config://model'}}
+_policy: {inputs: {model: 'config://model', data: 'stage://curate/rl/train'}}
+stages: ['${_curate}', '${_policy}']

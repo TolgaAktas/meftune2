@@ -1,0 +1,12 @@
+defaults:
+  - /datasets@members.nemotron: nemotron_rl_math_v2
+  - _self_
+seed: 17
+max_tokens_per_sample: 16384
+sampling: {unit: examples, replacement: false}
+sources:
+  - member: nemotron
+    weight: 1.0
+    split: [train, validation]
+    split_ratios: [0.90, 0.10]
+    stages: rl

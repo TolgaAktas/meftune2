@@ -1,0 +1,14 @@
+# @package _global_
+# configs/experiments/sft_only.yaml
+defaults:
+  - /base
+  - /models@model: qwen35_4b_base
+  - /data_mixtures@mixtures.sft: nemotron_sft
+  - /stages@_curate: curate
+  - /stages@_prepare: prepare_sft
+  - /stages@_fit: sft
+  - _self_
+_curate: {inputs: {mixtures: ['config://mixtures.sft'], model: 'config://model'}}
+_prepare: {inputs: {data: 'stage://curate/sft/train', model: 'config://model'}}
+_fit: {inputs: {data: 'stage://prepare/train', model: 'config://model'}}
+stages: ['${_curate}', '${_prepare}', '${_fit}']

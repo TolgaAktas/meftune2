@@ -1,0 +1,9 @@
+num_views: 1
+supervision: {tokens: all}
+noise:
+  scheme: none
+  alpha: 0
+  tokens: all
+  exclude_special_tokens: [bos, eos]
+  exclude_template_controls: false
+tying: {loss: none, weight: 0, tokens: all}

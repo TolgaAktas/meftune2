@@ -1,0 +1,12 @@
+# Candidate design consumed by the later study controller.
+training_groups: 2048
+max_tokens_per_sample: 16384
+noise_schemes: [neftune, fixed_reference]
+ties: [raw_logit_l2, centered_logit_l2, centered_cosine, jsd]
+strengths:
+  - {alpha: 2.5, gradient_ratio: 0.01}
+  - {alpha: 2.5, gradient_ratio: 1.0}
+  - {alpha: 5.0, gradient_ratio: 0.1}
+  - {alpha: 10.0, gradient_ratio: 0.01}
+  - {alpha: 10.0, gradient_ratio: 1.0}
+neftune_alphas: [2.5, 5.0, 10.0]

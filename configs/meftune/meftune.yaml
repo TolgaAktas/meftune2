@@ -1,0 +1,4 @@
+defaults: [neftune_sft, _self_]
+num_views: 2
+# Illustrative inline settings; real study jobs supply the calibrated coefficient.
+tying: {loss: centered_logit_l2, weight: 0.1}

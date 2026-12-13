@@ -1,0 +1,91 @@
+"""Stage metadata for offline planning. Worker implementations can load backends lazily."""
+
+from dataclasses import dataclass
+from typing import Protocol
+
+from meftune.configuration.schema import RL, SFT, Inference, Preparation, StageConfig
+
+
+@dataclass(frozen=True)
+class Port:
+    kinds: tuple[str, ...]
+    many: bool = False
+    optional: bool = False
+
+
+@dataclass(frozen=True)
+class StageContract:
+    schema: type[StageConfig]
+    inputs: dict[str, Port]
+    outputs: dict[str, str]
+    role: str
+
+
+model = Port(("model",))
+tasks = Port(("dataset", "sft_data", "rl_data"), many=True)
+training_outputs = {"final_model": "model", "checkpoint_index": "checkpoint_index", "metrics": "metrics"}
+
+STAGES = {
+    "curate": StageContract(
+        StageConfig,
+        {"model": Port(("model",), optional=True), "mixtures": Port(("mixture",), many=True)},
+        {},
+        "cpu",
+    ),
+    "prepare_sft": StageContract(Preparation, {"model": model, "data": Port(("sft_data",))}, {}, "cpu"),
+    "sft": StageContract(
+        SFT, {"model": model, "data": Port(("prepared_sft",))}, training_outputs, "training"
+    ),
+    "rl": StageContract(
+        RL,
+        {"model": model, "data": Port(("rl_data",))},
+        {**training_outputs, "rollouts": "rollouts"},
+        "learner",
+    ),
+    "infer": StageContract(
+        Inference,
+        {"models": Port(("model", "checkpoint_index"), many=True), "tasks": tasks},
+        {"predictions": "predictions"},
+        "inference",
+    ),
+    "evaluate": StageContract(
+        StageConfig,
+        {"predictions": Port(("predictions", "rollouts")), "tasks": tasks},
+        {"scores": "scores", "metrics": "metrics"},
+        "cpu",
+    ),
+}
+
+
+@dataclass(frozen=True)
+class ArtifactInput:
+    kind: str
+    manifest: str
+    digest: str
+    local_path: str
+
+
+@dataclass(frozen=True)
+class StageInputs:
+    bindings: dict
+    artifacts: dict[str, list[ArtifactInput]]
+
+
+@dataclass(frozen=True)
+class StageContext:
+    run_id: str
+    stage_id: str
+    attempt_id: str
+    workspace: str
+    publication_fence: str
+    stage: StageConfig
+
+
+@dataclass(frozen=True)
+class StageResult:
+    outputs: dict
+    counters: dict[str, float]
+
+
+class Stage(Protocol):
+    def run(self, context: StageContext, inputs: StageInputs) -> StageResult: ...

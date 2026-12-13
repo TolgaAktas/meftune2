@@ -1,0 +1,4 @@
+id: curate
+kind: curate
+inputs: {model: '???', mixtures: '???'}
+resources: {queue: cpu, nodes: 1}

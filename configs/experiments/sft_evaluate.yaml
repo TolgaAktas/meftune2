@@ -1,0 +1,14 @@
+# @package _global_
+# configs/experiments/sft_evaluate.yaml
+defaults:
+  - sft_only
+  - /stages@_decode_sft: infer
+  - /stages@_score_sft: evaluate
+  - _self_
+_decode_sft:
+  id: decode_sft
+  inputs: {models: 'stage://fit/checkpoint_index', tasks: 'stage://curate/sft/validation'}
+_score_sft:
+  id: score_sft
+  inputs: {predictions: 'stage://decode_sft/predictions', tasks: 'stage://curate/sft/validation'}
+stages: ['${_curate}', '${_prepare}', '${_fit}', '${_decode_sft}', '${_score_sft}']

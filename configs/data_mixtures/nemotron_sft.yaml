@@ -1,0 +1,20 @@
+# configs/data_mixtures/nemotron_sft.yaml
+defaults:
+  - /datasets@members.nemotron: nemotron_sft_math_v4
+  - _self_
+seed: 17
+max_samples: null
+max_total_tokens: null
+max_tokens_per_sample: 16384    # inclusive, full rendered SFT example
+sampling: {unit: examples, replacement: false}
+sources:
+  - member: nemotron
+    weight: 1.0
+    dataset_path: nvidia/Nemotron-SFT-Math-v4
+    hf_split: train
+    hf_subset: null
+    hf_kwargs: {}
+    selector: {subset: cot}
+    split: [train, validation]
+    split_ratios: [0.90, 0.10]
+    stages: sft

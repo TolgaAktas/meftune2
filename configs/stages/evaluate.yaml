@@ -1,0 +1,4 @@
+id: score
+kind: evaluate
+inputs: {predictions: '???', tasks: '???'}
+resources: {queue: cpu, nodes: 1}

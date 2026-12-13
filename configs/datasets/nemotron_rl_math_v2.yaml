@@ -1,0 +1,5 @@
+_target_: meftune.data_mixture.nemotron_rl_math_v2.NemotronRLMath
+dataset_path: nvidia/Nemotron-RL-Math-v2
+revision: bef4ee9a513461127229e951ba110c10eb318a0f
+hf_split: train
+supported_stages: [rl]

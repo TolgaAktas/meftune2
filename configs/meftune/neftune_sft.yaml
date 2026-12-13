@@ -1,0 +1,2 @@
+defaults: [plain_sft, _self_]
+noise: {scheme: neftune, alpha: 5}

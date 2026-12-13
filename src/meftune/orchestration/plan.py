@@ -1,0 +1,258 @@
+"""Build a serializable run plan from declared capabilities without accessing artifacts."""
+
+import hashlib
+import json
+import re
+from dataclasses import asdict, dataclass, fields
+from math import isfinite
+
+from meftune.configuration.compose import ConfigError
+from meftune.configuration.schema import (
+    RL,
+    SFT,
+    DatasetConfig,
+    ExperimentConfig,
+    Inference,
+    MixtureConfig,
+    ModelConfig,
+    Preparation,
+    StageConfig,
+)
+from meftune.orchestration.contracts import STAGES
+
+
+@dataclass(frozen=True)
+class StageSpec:
+    id: str
+    kind: str
+    dependencies: list[str]
+    inputs: dict
+    outputs: dict[str, str]
+    resources: dict
+    settings: dict
+
+
+@dataclass(frozen=True)
+class RunPlan:
+    schema_version: int
+    fingerprint: str
+    run_root: str
+    tracking: dict
+    bindings: dict
+    stages: list[StageSpec]
+
+
+def public_settings(value):
+    """Keep credential values out of printed plans and their fingerprints."""
+    if isinstance(value, list):
+        return [public_settings(item) for item in value]
+    if isinstance(value, dict):
+        sensitive = {
+            "token",
+            "access_token",
+            "use_auth_token",
+            "hf_token",
+            "api_key",
+            "password",
+            "secret_access_key",
+            "aws_secret_access_key",
+            "aws_session_token",
+            "authorization",
+        }
+        return {
+            key: "<redacted>" if key.lower() in sensitive else public_settings(item)
+            for key, item in value.items()
+        }
+    return value
+
+
+def resource_request(stage: StageConfig) -> dict:
+    request = stage.resources
+    path = f"stages.{stage.id}.resources"
+    if not request.queue.strip() or request.nodes < 1:
+        raise ConfigError(f"{path}: expected a queue and at least one node")
+    roles = request.roles or {STAGES[stage.kind].role: request.nodes}
+    if any(n <= 0 for n in roles.values()) or sum(roles.values()) != request.nodes:
+        raise ConfigError(f"{path}.roles: positive role counts must sum to nodes")
+    expected = {"learner", "rollout"} if isinstance(stage, RL) else {STAGES[stage.kind].role}
+    if set(roles) != expected:
+        raise ConfigError(f"{path}.roles: expected {sorted(expected)}")
+    return {"queue": request.queue, "nodes": request.nodes, "roles": roles}
+
+
+def validate_stage(stage: StageConfig, models: list[ModelConfig]) -> None:
+    path = f"stages.{stage.id}"
+    for model in models:
+        if stage.kind in {"sft", "rl", "infer"} and stage.kind not in model.supported_stages:
+            raise ConfigError(f"{path}.inputs: model '{model.source}' does not support {stage.kind}")
+    if isinstance(stage, SFT):
+        objective = stage.objective
+        if objective.num_views not in (1, 2):
+            raise ConfigError(f"{path}.objective.num_views: expected 1 or 2")
+        for key, val in (("noise.alpha", objective.noise.alpha), ("tying.weight", objective.tying.weight)):
+            if not isfinite(val) or val < 0:
+                raise ConfigError(f"{path}.objective.{key}: expected a nonnegative finite value")
+        if objective.tying.weight and objective.num_views != 2:
+            raise ConfigError(f"{path}.objective.tying.weight: a positive tie requires two views")
+        limit = stage.sft_config.get("max_length")
+        if limit is not None and (
+            type(limit) is not int or limit <= 0 or any(limit > m.context_length for m in models)
+        ):
+            raise ConfigError(f"{path}.sft_config.max_length: invalid or beyond model context")
+    if isinstance(stage, RL):
+        if min(stage.max_prompt_length, stage.max_response_length) <= 0:
+            raise ConfigError(f"{path}: max_prompt_length and max_response_length must be positive")
+        required = stage.max_prompt_length + stage.max_response_length
+        if min(stage.learner_context_length, stage.rollout_context_length) < required:
+            raise ConfigError(
+                f"{path}: learner_context_length and rollout_context_length must support {required} tokens"
+            )
+        if any(m.context_length < required for m in models):
+            raise ConfigError(f"{path}.inputs.model: context must support {required} tokens")
+    if isinstance(stage, Inference):
+        greedy, sampled = stage.decoding.greedy, stage.decoding.sampled
+        if not (greedy.enabled or sampled.enabled):
+            raise ConfigError(f"{path}.decoding: enable a decoding profile")
+        if greedy.enabled and greedy.draws_per_prompt != 1:
+            raise ConfigError(f"{path}.decoding.greedy.draws_per_prompt: greedy decoding uses one draw")
+        if sampled.enabled:
+            if not sampled.temperatures or any(not isfinite(t) or t <= 0 for t in sampled.temperatures):
+                raise ConfigError(f"{path}.decoding.sampled.temperatures: expected positive temperatures")
+            if not 0 < sampled.top_p <= 1 or sampled.draws_per_prompt < 1:
+                raise ConfigError(f"{path}.decoding.sampled: invalid top_p or draws_per_prompt")
+            if any(k < 1 or k > sampled.draws_per_prompt for k in sampled.pass_at_k):
+                raise ConfigError(f"{path}.decoding.sampled.pass_at_k: k must fit the number of draws")
+
+
+def stage_outputs(stage: StageConfig, mixtures: list[MixtureConfig]) -> dict[str, str]:
+    if stage.kind == "curate":
+        outputs = {
+            f"{dest}/{split}": f"{dest}_data"
+            for mixture in mixtures
+            for source in mixture.sources
+            for dest in source.stages
+            for split in source.split
+        }
+    elif isinstance(stage, Preparation):
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", stage.split):
+            raise ConfigError(f"stages.{stage.id}.split: expected a split name")
+        outputs = {stage.split: "prepared_sft"}
+    else:
+        outputs = dict(STAGES[stage.kind].outputs)
+    if stage.outputs is not None and (
+        len(stage.outputs) != len(outputs) or set(stage.outputs) != set(outputs)
+    ):
+        raise ConfigError(f"stages.{stage.id}.outputs: expected {sorted(outputs)}")
+    return outputs
+
+
+@dataclass(frozen=True)
+class _Reference:
+    kind: str
+    producer: str | None = None
+    model: ModelConfig | None = None
+    mixture: MixtureConfig | None = None
+
+
+def external_bindings(config: ExperimentConfig) -> tuple[dict, dict[str, _Reference]]:
+    components = {f"mixtures.{name}": mixture for name, mixture in config.mixtures.items()}
+    components.update({f"models.{k}": v for k, v in config.models.items()})
+    components.update({f"datasets.{k}": v for k, v in config.datasets.items()})
+    if config.model is not None:
+        components["model"] = config.model
+    if config.panel is not None:
+        components["panel"] = config.panel
+    components.update({f"artifacts.{name}": artifact for name, artifact in config.artifacts.items()})
+
+    bindings = {}
+    available = {}
+    for name, component in components.items():
+        if isinstance(component, ModelConfig):
+            ref = _Reference("model", model=component)
+        elif isinstance(component, DatasetConfig):
+            ref = _Reference("dataset")
+        elif isinstance(component, MixtureConfig):
+            ref = _Reference("mixture", mixture=component)
+        else:
+            if component.kind == "mixture" or not (
+                component.kind and component.manifest and component.digest
+            ):
+                raise ConfigError(f"{name}: expected a typed artifact with an immutable manifest and digest")
+            ref = _Reference(component.kind)
+        available[f"config://{name}"] = ref
+        bindings[name] = {"kind": ref.kind, "settings": public_settings(asdict(component))}
+    return bindings, available
+
+
+def resolve_inputs(stage: StageConfig, available: dict[str, _Reference]) -> list[_Reference]:
+    ports = STAGES[stage.kind].inputs
+    path = f"stages.{stage.id}.inputs"
+    missing = {key for key, port in ports.items() if not port.optional} - stage.inputs.keys()
+    extra = stage.inputs.keys() - ports.keys()
+    if missing or extra:
+        raise ConfigError(f"{path}: missing {sorted(missing)}, unexpected {sorted(extra)}")
+    resolved = []
+    for key, value in stage.inputs.items():
+        port = ports[key]
+        uris = value if port.many and isinstance(value, list) else [value]
+        if not uris:
+            raise ConfigError(f"{path}.{key}: expected at least one binding")
+        for uri in uris:
+            if not isinstance(uri, str) or uri not in available:
+                raise ConfigError(f"{path}.{key}: unknown binding or non-earlier output {uri!r}")
+            ref = available[uri]
+            if ref.kind not in port.kinds:
+                raise ConfigError(f"{path}.{key}: {uri} has kind {ref.kind}, expected {port.kinds}")
+            resolved.append(ref)
+    return resolved
+
+
+def build_plan(config: ExperimentConfig) -> RunPlan:
+    bindings, available = external_bindings(config)
+    ids = set()
+    stages = []
+    common = {f.name for f in fields(StageConfig)}
+    for stage in config.stages:
+        if not re.fullmatch(r"[a-zA-Z0-9_-]+", stage.id) or stage.id in ids:
+            raise ConfigError(f"stages.{stage.id}.id: invalid or duplicate stage ID")
+        ids.add(stage.id)
+        refs = resolve_inputs(stage, available)
+        dependencies = list(dict.fromkeys(ref.producer for ref in refs if ref.producer is not None))
+        models = [ref.model for ref in refs if ref.model is not None]
+        mixtures = [ref.mixture for ref in refs if ref.mixture is not None]
+        if mixtures and "model" not in stage.inputs:
+            needs_lengths = any(
+                m.max_total_tokens is not None
+                or m.max_tokens_per_sample is not None
+                or any(src.max_tokens_per_sample is not None for src in m.sources)
+                for m in mixtures
+            )
+            if needs_lengths:
+                raise ConfigError(
+                    f"stages.{stage.id}.inputs.model: token-based curation requires a tokenizer binding"
+                )
+        validate_stage(stage, models)
+        outputs = stage_outputs(stage, mixtures)
+        resources = resource_request(stage)
+        settings = public_settings({k: v for k, v in asdict(stage).items() if k not in common})
+        stages.append(
+            StageSpec(stage.id, stage.kind, dependencies, stage.inputs, outputs, resources, settings)
+        )
+        for name, kind in outputs.items():
+            origin = models[0] if models and kind in {"model", "checkpoint_index"} else None
+            available[f"stage://{stage.id}/{name}"] = _Reference(kind, stage.id, model=origin)
+
+    payload = {
+        "schema_version": 1,
+        "run_root": config.run_root,
+        "tracking": asdict(config.tracking),
+        "bindings": bindings,
+        "stages": stages,
+    }
+    encoded = json.dumps(
+        {**payload, "stages": [asdict(s) for s in stages]},
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    ).encode()
+    return RunPlan(fingerprint=hashlib.sha256(encoded).hexdigest(), **payload)

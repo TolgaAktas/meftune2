@@ -1,0 +1,5 @@
+_target_: meftune.data_mixture.nemotron_sft_math_v4.NemotronSFTMath
+dataset_path: nvidia/Nemotron-SFT-Math-v4
+revision: 6ff59db36a066c3382c1febb8d0b4a87d14320c6
+hf_split: train
+supported_stages: [sft]

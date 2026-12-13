@@ -1,0 +1,8 @@
+id: policy
+kind: rl
+inputs: {model: '???', data: '???'}
+resources: {queue: gpu, nodes: 3, roles: {learner: 1, rollout: 2}}
+max_prompt_length: 16384
+max_response_length: 16384
+learner_context_length: 32768
+rollout_context_length: 32768

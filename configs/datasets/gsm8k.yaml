@@ -1,0 +1,6 @@
+_target_: meftune.data_mixture.gsm8k.GSM8K
+dataset_path: openai/gsm8k
+hf_subset: main
+hf_split: test
+harness_task: gsm8k
+supported_stages: [evaluate]

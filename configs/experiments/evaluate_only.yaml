@@ -1,0 +1,12 @@
+# @package _global_
+# configs/experiments/evaluate_only.yaml
+defaults:
+  - /base
+  - /models@model: qwen35_4b_base
+  - /datasets@panel: gsm8k
+  - /stages@_decode: infer
+  - /stages@_score: evaluate
+  - _self_
+_decode: {inputs: {models: 'config://model', tasks: 'config://panel'}}
+_score: {inputs: {predictions: 'stage://decode/predictions', tasks: 'config://panel'}}
+stages: ['${_decode}', '${_score}']

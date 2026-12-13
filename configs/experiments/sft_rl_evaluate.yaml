@@ -1,0 +1,26 @@
+# @package _global_
+# configs/experiments/sft_rl_evaluate.yaml
+defaults:
+  - sft_evaluate
+  - /data_mixtures@mixtures.rl: nemotron_rl
+  - /stages@_policy: rl
+  - /stages@_decode_rl: infer
+  - _self_
+_curate: {inputs: {mixtures: ['config://mixtures.sft', 'config://mixtures.rl']}}
+_policy: {inputs: {model: 'stage://fit/final_model', data: 'stage://curate/rl/train'}}
+_decode_rl:
+  id: decode_rl
+  inputs: {models: 'stage://policy/checkpoint_index', tasks: 'stage://curate/sft/validation'}
+stages:
+  - ${_curate}
+  - ${_prepare}
+  - ${_fit}
+  - ${_decode_sft}
+  - ${_score_sft}
+  - ${_policy}
+  - ${_decode_rl}
+  - id: score_rl                    # a complete inline stage uses the same contract
+    kind: evaluate
+    inputs: {predictions: 'stage://decode_rl/predictions', tasks: 'stage://curate/sft/validation'}
+    outputs: [scores, metrics]
+    resources: {queue: cpu, nodes: 1}

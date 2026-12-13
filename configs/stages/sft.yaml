@@ -1,0 +1,12 @@
+# configs/stages/sft.yaml
+defaults:
+  - /meftune@objective: meftune
+  - /stages@checkpoints: checkpoint_sweep
+  - _self_
+id: fit
+kind: sft
+recipe_ref: null
+inputs: {model: '???', data: '???'}
+outputs: [final_model, checkpoint_index, metrics]
+resources: {queue: gpu, nodes: 3}
+sft_config: {max_length: 16384, assistant_only_loss: false, completion_only_loss: false}

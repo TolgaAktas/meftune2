@@ -1,0 +1,9 @@
+# configs/stages/checkpoint_sweep.yaml (imported into the training stage’s checkpoints field)
+native:
+  s3_every_k_periodic_saves: 1
+  s3_keep_last: 2
+  pin_steps: []                  # exact-resume or optimizer-preserving branches
+hf:
+  every_k_periodic_saves: 5
+  include_unscheduled_saves: false
+  pin_steps: []                  # evaluation, warm-start or downstream handoff

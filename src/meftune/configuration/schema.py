@@ -1,0 +1,186 @@
+"""Structured settings shared by config composition, planning and future workers."""
+
+from dataclasses import dataclass, field
+from typing import Any
+
+from omegaconf import MISSING
+
+
+@dataclass
+class ModelConfig:
+    _target_: str = MISSING
+    source: str = MISSING
+    revision: str | None = None
+    context_length: int = MISSING
+    supported_stages: list[str] = MISSING
+
+
+@dataclass
+class DatasetConfig:
+    _target_: str = MISSING
+    dataset_path: str = MISSING
+    revision: str | None = None
+    hf_split: str = MISSING
+    hf_subset: str | None = None
+    hf_kwargs: dict[str, Any] = field(default_factory=dict)
+    supported_stages: list[str] = MISSING
+
+
+class ConfiguredAdapter:
+    """Adapters declare their settings on the CPU and receive execution context on a worker."""
+
+    settings_type: type
+
+    def __init__(self, settings, context):
+        self.settings = settings
+        self.context = context
+
+
+@dataclass
+class SourceConfig:
+    member: str = MISSING
+    weight: float = MISSING
+    stages: list[str] = MISSING
+    split: list[str] = MISSING
+    stage_ratios: list[float] | None = None
+    split_ratios: list[float] | None = None
+    max_tokens_per_sample: int | None = None
+    dataset_path: str | None = None
+    hf_split: str | None = None
+    hf_subset: str | None = None
+    hf_kwargs: dict[str, Any] = field(default_factory=dict)
+    selector: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class SamplingConfig:
+    unit: str = MISSING
+    replacement: bool = MISSING
+
+
+@dataclass
+class MixtureConfig:
+    members: dict[str, Any] = MISSING
+    sources: list[SourceConfig] = MISSING
+    seed: int = MISSING
+    sampling: SamplingConfig = MISSING
+    max_tokens_per_sample: int | None = None
+    max_samples: int | None = None
+    max_total_tokens: int | None = None
+
+
+@dataclass
+class ExternalArtifact:
+    kind: str = MISSING
+    manifest: str = MISSING
+    digest: str = MISSING
+
+
+@dataclass
+class Resources:
+    queue: str = MISSING
+    nodes: int = MISSING
+    roles: dict[str, int] = field(default_factory=dict)
+
+
+@dataclass
+class StageConfig:
+    id: str = MISSING
+    kind: str = MISSING
+    inputs: dict[str, Any] = MISSING
+    resources: Resources = MISSING
+    outputs: list[str] | None = None
+
+
+@dataclass
+class Preparation(StageConfig):
+    split: str = MISSING
+
+
+@dataclass
+class Region:
+    tokens: str = MISSING
+
+
+@dataclass
+class Noise(Region):
+    scheme: str = MISSING
+    alpha: float = MISSING
+    reference_length: int | None = None
+    exclude_special_tokens: list[str] = MISSING
+    exclude_template_controls: bool = MISSING
+
+
+@dataclass
+class Tying(Region):
+    loss: str = MISSING
+    weight: float = MISSING
+
+
+@dataclass
+class Objective:
+    num_views: int = MISSING
+    supervision: Region = MISSING
+    noise: Noise = MISSING
+    tying: Tying = MISSING
+
+
+@dataclass
+class SFT(StageConfig):
+    objective: Objective = MISSING
+    # Passed through to the pinned backend when the SFT worker is built.
+    sft_config: dict[str, Any] = MISSING
+    checkpoints: dict[str, Any] = MISSING
+    recipe_ref: str | None = None
+
+
+@dataclass
+class RL(StageConfig):
+    max_prompt_length: int = MISSING
+    max_response_length: int = MISSING
+    learner_context_length: int = MISSING
+    rollout_context_length: int = MISSING
+
+
+@dataclass
+class Greedy:
+    enabled: bool = MISSING
+    draws_per_prompt: int = MISSING
+
+
+@dataclass
+class Sampled:
+    enabled: bool = MISSING
+    temperatures: list[float] = MISSING
+    top_p: float = MISSING
+    draws_per_prompt: int = MISSING
+    pass_at_k: list[int] = MISSING
+
+
+@dataclass
+class Decoding:
+    greedy: Greedy = MISSING
+    sampled: Sampled = MISSING
+
+
+@dataclass
+class Inference(StageConfig):
+    decoding: Decoding = MISSING
+
+
+@dataclass
+class Tracking:
+    project: str = MISSING
+
+
+@dataclass
+class ExperimentConfig:
+    run_root: str = MISSING
+    tracking: Tracking = MISSING
+    model: ModelConfig | None = None
+    panel: DatasetConfig | None = None
+    models: dict[str, ModelConfig] = field(default_factory=dict)
+    datasets: dict[str, DatasetConfig] = field(default_factory=dict)
+    mixtures: dict[str, MixtureConfig] = field(default_factory=dict)
+    artifacts: dict[str, ExternalArtifact] = field(default_factory=dict)
+    stages: list[StageConfig] = MISSING

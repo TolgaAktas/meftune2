@@ -1,10 +1,18 @@
 # MEFTune implementation and experiment tickets
 
-**Start with IMP-01.** At EXP-06, decide whether the held-out 4B results against both SFT baselines justify spending compute on RLVR and replication.
+**C01 is complete. C02 is next.** At EXP-06, decide whether the held-out 4B results against both SFT baselines justify spending compute on RLVR and replication.
 
-Read the tables from top to bottom for the recommended execution order. **Needs** lists direct dependencies. Tickets with satisfied dependencies can proceed in parallel. `IMP` tickets deliver reusable software or qualify an execution environment. `EXP` tickets use those capabilities to publish a dataset manifest, recipe, result, or research decision. IDs are stable so future commits can reference them. All tickets are open.
+Read the tables from top to bottom for the recommended execution order. **Needs** lists direct dependencies. Tickets with satisfied dependencies can proceed in parallel. `IMP` tickets deliver reusable software or qualify an execution environment. `EXP` tickets use those capabilities to publish a dataset manifest, recipe, result, or research decision. IDs are stable so future commits can reference them. IMP-01 and IMP-02 are implemented and tested. The remaining tickets are open.
 
-The repository currently contains plans and a local length-filtered dataset. The existing curation manifest records **208,696** intact SFT rows at or below 16,384 tokens, before problem grouping, contamination checks and holdouts. EXP-01 starts from that evidence. For each experiment, retain the resolved config, input and checkpoint digests, per-item results where applicable, and the run manifest that supports the reported numbers.
+The repository includes an installable CPU planner and a local length-filtered dataset. The existing curation manifest records **208,696** intact SFT rows at or below 16,384 tokens, before problem grouping, contamination checks and holdouts. EXP-01 starts from that evidence. For each experiment, retain the resolved config, input and checkpoint digests, per-item results where applicable, and the run manifest that supports the reported numbers.
+
+From the checkout, install with `python -m pip install -e .` in a virtual environment. To inspect the ordered stages, artifact bindings and node roles, run:
+
+```sh
+meftune plan --experiment sft_rl_evaluate -- _decode_rl.resources.nodes=2
+```
+
+Run the planner checks with `python -m unittest discover -s tests`. The `stages` array gives execution order. Each stage’s `dependencies` lists the earlier stages whose artifacts it reads.
 
 ## Commit order
 
