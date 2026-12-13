@@ -3,11 +3,13 @@
 import fcntl
 import json
 import math
+from contextlib import ExitStack
 from dataclasses import asdict
 from pathlib import Path
 
 from meftune.artifacts.manifest import ArtifactRef, load_ref
 from meftune.artifacts.store import digest, encoded, write_json
+from meftune.configuration.compose import ConfigError
 from meftune.orchestration.plan import public_settings
 
 
@@ -35,18 +37,27 @@ def score_key(row):
     return -row["accuracy"], row["validation_nll"], row["gpu_hours"], row["trial"]
 
 
-def study(root, scope, arms, run):
+def check_candidate(arms, index):
+    if index is not None and not 0 <= index < len(arms):
+        raise ConfigError(f"Candidate index must be in [0, {len(arms) - 1}]")
+
+
+def study(root, scope, arms, run, *, candidate_index=None):
     import optuna
     from optuna.trial import TrialState
 
+    check_candidate(arms, candidate_index)
     root = Path(root).resolve()
     root.mkdir(parents=True, exist_ok=True)
     scope_id = digest(encoded([scope, arms]))
-    with (root / "owner.lock").open("ab") as lock:
+    with (root / "owner.lock").open("ab") as lock, ExitStack() as resources:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        storage = optuna.storages.RDBStorage("sqlite:///" + str(root / "study.sqlite3"))
+        resources.callback(storage.engine.dispose)
+        resources.callback(storage.remove_session)
         registry = optuna.create_study(
             study_name="meftune",
-            storage="sqlite:///" + str(root / "study.sqlite3"),
+            storage=storage,
             direction="maximize",
             load_if_exists=True,
         )
@@ -60,18 +71,44 @@ def study(root, scope, arms, run):
             raise ValueError("Duplicate study candidate")
         for label in labels:
             registry.enqueue_trial({"candidate": label}, skip_if_exists=True)
-        for _ in arms:
-            waiting = registry.get_trials(deepcopy=False, states=(TrialState.WAITING,))
-            active = registry.get_trials(deepcopy=False, states=(TrialState.RUNNING,))
-            if not active and not waiting:
-                break
-            trial = (
-                optuna.trial.Trial(registry, active[0]._trial_id)
-                if active
-                else registry.ask()
+        if candidate_index is None:
+            pending = registry.get_trials(
+                deepcopy=False, states=(TrialState.RUNNING, TrialState.WAITING)
             )
+            pending.sort(key=lambda t: (t.state != TrialState.RUNNING, t.number))
+        else:
+            pending = [registry.trials[candidate_index]]
+            active = registry.get_trials(deepcopy=False, states=(TrialState.RUNNING,))
+            if pending[0].state == TrialState.WAITING and any(
+                t.number != candidate_index for t in active
+            ):
+                raise ConfigError(
+                    f"Resume interrupted candidate {active[0].number} before starting another"
+                )
+        study_id = storage.get_study_id_from_name(registry.study_name)
+        for item in pending:
+            if item.state == TrialState.COMPLETE:
+                continue
+            if candidate_index is None and item.state == TrialState.WAITING:
+                trial = registry.ask()
+            else:
+                trial_id = storage.get_trial_id_from_study_id_trial_number(
+                    study_id, item.number
+                )
+                if item.state == TrialState.WAITING:
+                    if not storage.set_trial_state_values(trial_id, TrialState.RUNNING):
+                        raise ValueError(f"Could not claim candidate {item.number}")
+                elif item.state != TrialState.RUNNING:
+                    raise ValueError(
+                        f"Unexpected state for candidate {item.number}: {item.state}"
+                    )
+                trial = optuna.trial.Trial(registry, trial_id)
             label = trial.suggest_categorical("candidate", labels)
-            candidate = arms[labels.index(label)]
+            if trial.number != item.number or label != labels[item.number]:
+                raise ValueError(
+                    "Stored Optuna trial differs from its registered candidate"
+                )
+            candidate = arms[item.number]
             trial_dir = root / f"trial-{trial.number:03d}"
             trial_dir.mkdir(exist_ok=True)
             path = trial_dir / "result.json"
@@ -108,6 +145,10 @@ def study(root, scope, arms, run):
             for t in registry.trials
             if t.state == TrialState.COMPLETE
         ]
+        if candidate_index is not None:
+            selected = next(r for r in rows if r["trial"] == candidate_index)
+            if len(rows) < len(arms):
+                return selected
         if len(rows) != len(arms):
             raise ValueError("Incomplete trial accounting")
         groups = {}
@@ -125,7 +166,7 @@ def study(root, scope, arms, run):
             write_json(root / "recipes" / (fingerprint + ".json"), content)
             recipes[name] = fingerprint
         write_json(root / "selection.json", recipes)
-        return recipes
+        return recipes if candidate_index is None else selected
 
 
 def read_output(ledger, kind, name, filename):
@@ -140,7 +181,7 @@ def read_output(ledger, kind, name, filename):
     return json.loads(payload)
 
 
-def run_study(experiment, space, root):
+def run_study(experiment, space, root, *, candidate_index=None):
     from copy import deepcopy
 
     from meftune.orchestration.controller import reconcile
@@ -192,7 +233,7 @@ def run_study(experiment, space, root):
             "weight": metrics["tie_weight"],
         }
 
-    return study(root, scope, candidates(space), run)
+    return study(root, scope, candidates(space), run, candidate_index=candidate_index)
 
 
 def configure(stage, candidate):

@@ -69,6 +69,8 @@ def main(argv=None) -> int:
     study.add_argument("--experiment", default="registered_trial")
     study.add_argument("--config-dir", type=Path)
     study.add_argument("--root", type=Path)
+    study.add_argument("--candidate", type=int, metavar="INDEX",
+                       help="Execute or inspect only this zero-based candidate in the registered design")
     study.add_argument(
         "--bindings", type=Path, default=Path("run_artifacts/nemotron-4b-bindings.json")
     )
@@ -111,7 +113,7 @@ def main(argv=None) -> int:
 
             from omegaconf import OmegaConf
 
-            from meftune.studies.optimize import candidates, run_study
+            from meftune.studies.optimize import candidates, check_candidate, run_study
 
             config_dir = args.config_dir or Path(str(files("meftune.configs")))
             space = OmegaConf.to_container(
@@ -119,7 +121,9 @@ def main(argv=None) -> int:
                 resolve=True,
             )
             if args.list:
-                result = candidates(space)
+                design = candidates(space)
+                check_candidate(design, args.candidate)
+                result = design if args.candidate is None else design[args.candidate]
             else:
                 overrides = list(args.overrides)
                 if args.experiment == "registered_trial" and args.bindings.is_file():
@@ -131,7 +135,8 @@ def main(argv=None) -> int:
                     ] + overrides
                 cfg = compose_experiment(args.experiment, overrides, config_dir)
                 result = run_study(
-                    cfg, space, args.root or Path(cfg.run_root) / "studies" / args.sweep
+                    cfg, space, args.root or Path(cfg.run_root) / "studies" / args.sweep,
+                    candidate_index=args.candidate,
                 )
         elif args.command == "report":
             from meftune.stages.report import paired_report

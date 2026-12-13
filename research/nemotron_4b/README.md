@@ -30,3 +30,11 @@ meftune study --sweep nemotron_4b --list
 ```
 
 On the configured training controller, `meftune study --sweep nemotron_4b` reads `run_artifacts/nemotron-4b-bindings.json`. Stage allocations and all referenced artifacts must be accessible from the controller and workers. Use `--bindings` to select a different publication. Keep the SQLite database on a controller-local durable filesystem with a single writer.
+
+The first funded GPU job can be a registered MEFTune trial. For example, candidate 11 uses NEFTune-scaled embedding noise with α = 5, centered-logit L2, and a target tie-to-CE gradient ratio of 0.1. Preview the candidate locally:
+
+```sh
+meftune study --sweep nemotron_4b --candidate 11 --list
+```
+
+On the configured training controller, add `--candidate 11` to the usual study invocation with its Slurm overrides. This runs one full tuning pass over the frozen tuning membership and scores its final checkpoint on the development panel. Repeating that index reads the recorded result. To continue the rest of the grid, use the same study root, bindings and overrides and omit `--candidate`. Selection runs once every registered candidate has an observation. A tuning trial exercises the GPUs and checkpoint handoff. The exact-length boundary and deliberate node-loss drill have separate acceptance criteria.

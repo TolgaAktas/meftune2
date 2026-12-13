@@ -44,6 +44,8 @@ The dataset adapters grade saved responses. Nemotron and MATH-500 use the pinned
 
 ## Commit order
 
+The first paid GPU run may execute one registered EXP-03 MEFTune candidate directly. Its completed development score counts toward the 44-trial study. Use its logs and exports as evidence for the parts of IMP-22 it exercises. Record the exact 16,384-token check and live recovery drill separately before closing those tickets.
+
 Each row is one reviewable commit. Implement tickets within a row from left to right. For experiment tickets, commit the reproducible config and evidence summary with references to durable run artifacts. C17–C29 and C31 follow a positive EXP-06 funding decision. C30 can be cut at the submission deadline with the results available then.
 
 | Commit | Tickets | Subject |

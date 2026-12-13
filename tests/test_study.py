@@ -10,6 +10,42 @@ from meftune.studies.optimize import apply_recipe, candidates, study
 
 @unittest.skipUnless(find_spec("optuna"), "install meftune[study]")
 class StudyTests(unittest.TestCase):
+    def test_selected_candidate_counts_once_toward_the_full_study(self):
+        arms = candidates(
+            {
+                "noise_schemes": ["neftune"],
+                "ties": ["centered_logit_l2"],
+                "neftune_alphas": [5],
+                "strengths": [{"alpha": 5, "gradient_ratio": 0.1}],
+            }
+        )
+        calls = []
+
+        def execute(n, candidate):
+            self.assertEqual(candidate, arms[n])
+            calls.append(n)
+            return {
+                "accuracy": 0.5,
+                "validation_nll": 1.0,
+                "gpu_hours": 1.0,
+                "eligible": 10,
+                "weight": 0.2 if candidate["ratio"] else 0,
+            }
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            result = study(root, {}, arms, execute, candidate_index=2)
+            self.assertEqual(result["candidate"], arms[2])
+            self.assertFalse((root / "selection.json").exists())
+            self.assertEqual(study(root, {}, arms, execute, candidate_index=2), result)
+            winners = study(root, {}, arms, execute)
+            self.assertIn("meftune", winners)
+            self.assertEqual(study(root, {}, arms, execute, candidate_index=2), result)
+            self.assertEqual(calls, [2, 0, 1])
+            self.assertEqual(
+                json.loads((root / "selection.json").read_bytes()), winners
+            )
+
     def test_interrupt_resume_selection_and_recipe_reuse(self):
         grid = {
             "noise_schemes": ["neftune"],
