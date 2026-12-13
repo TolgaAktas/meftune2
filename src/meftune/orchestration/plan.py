@@ -42,6 +42,7 @@ class RunPlan:
     bindings: dict
     stages: list[StageSpec]
     artifact_root: str | None = None
+    deployment: dict | None = None
 
 
 def public_settings(value):
@@ -200,7 +201,9 @@ def external_bindings(config: ExperimentConfig) -> tuple[dict, dict[str, _Refere
             if component.kind == "mixture" or not (
                 component.kind and component.manifest and component.digest
             ):
-                raise ConfigError(f"{name}: expected a typed artifact with an immutable manifest and digest")
+                raise ConfigError(
+                    f"{name}: expected a typed artifact with an immutable manifest and digest"
+                )
             ref = _Reference(component.kind)
         available[f"config://{name}"] = ref
         bindings[name] = {"kind": ref.kind, "settings": public_settings(asdict(component))}
@@ -282,6 +285,15 @@ def build_plan(config: ExperimentConfig) -> RunPlan:
         "bindings": bindings,
         "stages": stages,
     }
+    deployment = config.deployment
+    if deployment.backend not in {"local", "slurm"}:
+        raise ConfigError("deployment.backend: expected local or slurm")
+    if deployment.backend == "slurm":
+        if not deployment.image_release or deployment.gpus_per_node < 1 or deployment.poll_seconds <= 0:
+            raise ConfigError(
+                "deployment: Slurm needs an image release, positive GPU count and poll interval"
+            )
+        payload["deployment"] = asdict(deployment)
     if config.artifact_root is not None:
         payload["artifact_root"] = config.artifact_root
     encoded = json.dumps(

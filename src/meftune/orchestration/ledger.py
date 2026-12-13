@@ -42,14 +42,16 @@ def initialize(plan, config, run_id=None):
     run_id = run_id or uuid.uuid4().hex
     run = workspace(plan.run_root, run_id)
     for stage in plan.stages:
-        if (
-            STAGES[stage.kind].handler is None
-            or stage.resources["nodes"] != 1
-            or (
-                stage.resources["roles"] != {"cpu": 1}
-                and not (
-                    (stage.kind == "sft" and stage.settings["sft_config"].get("use_cpu"))
-                    or (stage.kind == "infer" and stage.settings.get("use_cpu"))
+        if STAGES[stage.kind].handler is None or (
+            not plan.deployment
+            and (
+                stage.resources["nodes"] != 1
+                or (
+                    stage.resources["roles"] != {"cpu": 1}
+                    and not (
+                        (stage.kind == "sft" and stage.settings["sft_config"].get("use_cpu"))
+                        or (stage.kind == "infer" and stage.settings.get("use_cpu"))
+                    )
                 )
             )
         ):
@@ -116,9 +118,7 @@ def read_plan(run, ledger):
     doc = json.loads((run / "plan.json").read_bytes())
     fingerprint = doc.pop("fingerprint")
     if doc.get("artifact_root") is None:
-        doc.pop(
-            "artifact_root", None
-        )  # C01 omits the default root when computing its fingerprint.
+        doc.pop("artifact_root", None)  # C01 omits the default root when computing its fingerprint.
     if fingerprint != ledger["plan_fingerprint"] or digest(encoded(doc)) != fingerprint:
         raise RunError(f"Frozen plan fingerprint mismatch for {run.name}")
     if ledger["code_fingerprint"] != code_fingerprint():

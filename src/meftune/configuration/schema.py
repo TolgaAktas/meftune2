@@ -214,10 +214,20 @@ class Tracking:
 
 
 @dataclass
+class Deployment:
+    backend: str = "local"
+    shared_root: str = "/fsx"
+    image_release: str | None = None
+    gpus_per_node: int = 8
+    poll_seconds: float = 5.0
+
+
+@dataclass
 class ExperimentConfig:
     run_root: str = MISSING
     artifact_root: str | None = None
     tracking: Tracking = MISSING
+    deployment: Deployment = field(default_factory=Deployment)
     model: ModelConfig | None = None
     panel: DatasetConfig | None = None
     models: dict[str, ModelConfig] = field(default_factory=dict)

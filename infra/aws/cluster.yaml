@@ -1,0 +1,34 @@
+# Resolve with OmegaConf after a regional image release has finished.
+Region: '${oc.env:AWS_REGION}'
+Image: {Os: ubuntu2404}
+HeadNode:
+  InstanceType: m7i.2xlarge
+  Image: {CustomAmi: '${oc.env:MEFTUNE_CPU_AMI}'}
+  Networking: {SubnetId: '${oc.env:MEFTUNE_SUBNET}'}
+  Ssh: {KeyName: '${oc.env:MEFTUNE_KEY_PAIR}'}
+  Iam: {S3Access: [{BucketName: '${oc.env:MEFTUNE_ARTIFACT_BUCKET}'}]}
+Scheduling:
+  Scheduler: slurm
+  SlurmQueues:
+    - Name: cpu
+      CapacityType: ONDEMAND
+      Image: {CustomAmi: '${oc.env:MEFTUNE_CPU_AMI}'}
+      Networking: {SubnetIds: ['${oc.env:MEFTUNE_SUBNET}']}
+      ComputeResources: [{Name: prep, Instances: [{InstanceType: m7i.4xlarge}], MinCount: 0, MaxCount: 2}]
+      Iam: {S3Access: [{BucketName: '${oc.env:MEFTUNE_ARTIFACT_BUCKET}'}]}
+    - Name: gpu
+      CapacityType: SPOT
+      Image: {CustomAmi: '${oc.env:MEFTUNE_GPU_AMI}'}
+      Networking: {SubnetIds: ['${oc.env:MEFTUNE_SUBNET}'], PlacementGroup: {Enabled: true}}
+      ComputeResources:
+        - Name: hopper
+          Instances: [{InstanceType: p5.48xlarge}]
+          MinCount: 0
+          MaxCount: 3
+          Efa: {Enabled: true}
+      Iam: {S3Access: [{BucketName: '${oc.env:MEFTUNE_ARTIFACT_BUCKET}'}]}
+SharedStorage:
+  - Name: workspace
+    StorageType: FsxLustre
+    MountDir: /fsx
+    FsxLustreSettings: {FileSystemId: '${oc.env:MEFTUNE_FSX_ID}'}

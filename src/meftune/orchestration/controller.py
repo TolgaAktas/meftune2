@@ -31,10 +31,7 @@ def worker_request(plan, ledger, spec, attempt_id):
                     if config["kind"] == "model":
                         settings = config["settings"]
                         source = settings["source"]
-                        local = (
-                            Path(ledger["submission_directory"])
-                            / Path(source).expanduser()
-                        )
+                        local = Path(ledger["submission_directory"]) / Path(source).expanduser()
                         if not source.startswith("s3://") and (
                             source.startswith((".", "~")) or local.exists()
                         ):
@@ -47,9 +44,7 @@ def worker_request(plan, ledger, spec, attempt_id):
                     continue
                 settings = dict(config["settings"])
                 if not settings["manifest"].startswith("s3://"):
-                    settings["manifest"] = str(
-                        Path(ledger["submission_directory"]) / settings["manifest"]
-                    )
+                    settings["manifest"] = str(Path(ledger["submission_directory"]) / settings["manifest"])
                 ref = ArtifactRef(**settings)
             else:
                 producer, key = uri.removeprefix("stage://").split("/", 1)
@@ -86,6 +81,8 @@ def worker_request(plan, ledger, spec, attempt_id):
                 if uri.startswith(prefix)
             }
         )
+        request["working_directory"] = ledger["submission_directory"]
+    if plan.get("deployment"):
         request["working_directory"] = ledger["submission_directory"]
     return request
 
@@ -131,13 +128,17 @@ def _drive_stage(run, plan, ledger, spec, record, store, retry):
                     raise RunError(f"{attempt}: frozen worker request changed")
             else:
                 write_json(request_path, request)
-            for state, detail in observe_worker(attempt):
+            if deploy := plan.get("deployment"):
+                from meftune.infrastructure.slurm import observe_slurm
+
+                events = observe_slurm(attempt, deploy)
+            else:
+                events = observe_worker(attempt)
+            for state, detail in events:
                 if state == "publishing":
                     save("publishing")
                     try:
-                        ref = publisher.publish(
-                            request["producer"], attempt, spec["outputs"], detail
-                        )
+                        ref = publisher.publish(request["producer"], attempt, spec["outputs"], detail)
                     except ArtifactError as exc:
                         # A broken closed inventory needs a new attempt. An I/O interruption can retry it.
                         attempt_record["error"] = str(exc)
@@ -164,9 +165,7 @@ def reconcile(run, *, retry_failed):
                 _drive_stage(run, plan, ledger, spec, record, store, retry_failed)
             except Exception as exc:
                 # A closed result in "publishing" remains eligible for publication on resume.
-                ledger.update(
-                    status="failed", error=f"{ledger['run_id']}/{spec['id']}: {exc}"
-                )
+                ledger.update(status="failed", error=f"{ledger['run_id']}/{spec['id']}: {exc}")
                 write_json(run / "ledger.json", ledger)
                 raise RunError(ledger["error"]) from exc
         ledger["status"] = "succeeded"

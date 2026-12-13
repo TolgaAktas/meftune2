@@ -17,7 +17,8 @@ def main(argv=None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     for name, help_text in (
         ("plan", "Print the ordered run plan"),
-        ("run", "Execute a new local run"),
+        ("run", "Execute a new run"),
+        ("submit", "Detach one controller for a Slurm run"),
     ):
         cmd = commands.add_parser(name, help=help_text)
         cmd.add_argument(
@@ -26,7 +27,7 @@ def main(argv=None) -> int:
         cmd.add_argument(
             "--config-dir", type=Path, help="Use a custom Hydra configuration root"
         )
-        if name == "run":
+        if name in ("run", "submit"):
             cmd.add_argument(
                 "--run-id", help="Name the new run (default: generated UUID)"
             )
@@ -75,9 +76,28 @@ def main(argv=None) -> int:
         "--list", action="store_true", help="List the trial design without executing it"
     )
     study.add_argument("overrides", nargs="*")
+    image = commands.add_parser(
+        "image", help="Build digest-pinned runtime container and AMI releases"
+    )
+    build = image.add_subparsers(dest="image_command", required=True).add_parser(
+        "build"
+    )
+    build.add_argument("--spec", type=Path, required=True)
+    build.add_argument(
+        "--output", type=Path, default=Path("run_artifacts/images/release.json")
+    )
+    build.add_argument(
+        "--plan",
+        action="store_true",
+        help="Inspect build inputs without allocating resources",
+    )
     args = parser.parse_args(argv)
     try:
-        if args.command == "study":
+        if args.command == "image":
+            from meftune.infrastructure.images import image_build
+
+            result = image_build(args.spec, args.output, preview=args.plan)
+        elif args.command == "study":
             from importlib.resources import files
 
             from omegaconf import OmegaConf
@@ -123,7 +143,7 @@ def main(argv=None) -> int:
                 replicates=args.replicates,
                 margin_pp=args.margin_pp,
             )
-        elif args.command in ("plan", "run"):
+        elif args.command in ("plan", "run", "submit"):
             config = compose_experiment(
                 args.experiment, args.overrides, args.config_dir
             )
@@ -131,9 +151,36 @@ def main(argv=None) -> int:
             if args.command == "plan":
                 result = asdict(plan)
             else:
+                if args.command == "submit" and config.deployment.backend != "slurm":
+                    raise RunError("submit requires deployment.backend=slurm")
                 run = initialize(plan, config, args.run_id)
                 print(f"Run {run.name} at {run}", file=sys.stderr, flush=True)
-                result = reconcile(run, retry_failed=False)
+                if args.command == "submit":
+                    import subprocess
+
+                    with (run / "controller.log").open("ab") as log:
+                        proc = subprocess.Popen(
+                            [
+                                sys.executable,
+                                "-m",
+                                "meftune.cli",
+                                "resume",
+                                run.name,
+                                "--run-root",
+                                str(run.parent),
+                            ],
+                            stdin=subprocess.DEVNULL,
+                            stdout=log,
+                            stderr=log,
+                            start_new_session=True,
+                        )
+                    result = {
+                        "run_id": run.name,
+                        "controller_pid": proc.pid,
+                        "workspace": str(run),
+                    }
+                else:
+                    result = reconcile(run, retry_failed=False)
         else:
             run = workspace(args.run_root, args.run_id)
             result = (
