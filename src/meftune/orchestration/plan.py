@@ -91,6 +91,9 @@ def validate_stage(stage: StageConfig, models: list[ModelConfig]) -> None:
         if stage.kind in {"sft", "rl", "infer"} and stage.kind not in model.supported_stages:
             raise ConfigError(f"{path}.inputs: model '{model.source}' does not support {stage.kind}")
     if isinstance(stage, SFT):
+        keep = stage.checkpoints.get("native", {}).get("s3_keep_last")
+        if keep is not None and (type(keep) is not int or keep < 1):
+            raise ConfigError(f"{path}.checkpoints.native.s3_keep_last: expected a positive integer or null")
         objective = stage.objective
         if objective.num_views not in (1, 2):
             raise ConfigError(f"{path}.objective.num_views: expected 1 or 2")

@@ -5,6 +5,7 @@ import tempfile
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from meftune.artifacts.retention import native_reader
 from meftune.artifacts.store import ArtifactError, digest, measure, open_store, relative
 
 
@@ -34,7 +35,8 @@ def materialize(ref: ArtifactRef, destination: Path):
     store, doc = load_ref(ref)
     if not doc.get("files"):
         raise ArtifactError(f"Missing file inventory: {ref.manifest}")
-    copy_verified_files(store, doc["files"], destination, prefix="files/")
+    with native_reader(store, doc):
+        copy_verified_files(store, doc["files"], destination, prefix="files/")
 
 
 def copy_verified_files(store, inventory, destination: Path, *, prefix: str):

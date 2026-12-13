@@ -127,6 +127,11 @@ class LocalStore:
                 verify_file(self, key, size, sha256)
             sync_dir(path.parent)
 
+    def remove_file(self, key):
+        path = Path(self.location(key))
+        path.unlink(missing_ok=True)
+        sync_dir(path.parent)
+
     def publish_copy(self, source, target, size, sha256):
         path = Path(self.location(target))
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -249,6 +254,9 @@ class S3Store:
             with suppress(Exception):
                 self.client.abort_multipart_upload(**args)
             raise
+
+    def remove_file(self, key):
+        self.client.delete_object(**self._object(key))
 
     def publish_copy(self, source, target, size, sha256):
         # Copy ranges within S3 and conditionally commit. No training data passes through the controller.

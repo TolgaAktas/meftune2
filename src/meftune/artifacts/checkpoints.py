@@ -12,8 +12,9 @@ from tempfile import TemporaryDirectory
 from threading import Event
 from time import sleep
 
-from meftune.artifacts.manifest import ArtifactRef
+from meftune.artifacts.manifest import ArtifactRef, load_ref
 from meftune.artifacts.models import local_inventory, tokenizer_asset
+from meftune.artifacts.retention import retire
 from meftune.artifacts.store import (
     ArtifactError,
     create_json,
@@ -83,7 +84,7 @@ def native_components(folder, world):
     return components
 
 
-def publish_directory(store, key, path, owner):
+def publish_directory(store, key, path, owner, *, managed_native=False):
     inventory = local_inventory(path, False)
     for entry in inventory:
         name = entry["path"]
@@ -91,6 +92,8 @@ def publish_directory(store, key, path, owner):
             f"{key}/files/{name}", path / name, entry["size"], entry["sha256"]
         )
     doc = {"schema_version": 1, "kind": "model", "producer": owner, "files": inventory}
+    if managed_native:
+        doc["managed_native"] = True
     address = key + "/artifact.json"
     return asdict(
         ArtifactRef("model", store.location(address), create_json(store, address, doc))
@@ -179,6 +182,8 @@ class CheckpointQueue:
                         "store_root": self.store_root,
                         "key": self.key,
                         "components": components,
+                        "native_keep": self.policy["native"].get("s3_keep_last"),
+                        "pinned": step in self.policy["native"]["pin_steps"],
                         **selection(self.policy, step, interval, final),
                     },
                 )
@@ -196,6 +201,8 @@ class CheckpointQueue:
         self.pool.shutdown(wait=True)
         for future in self.futures:
             future.result()
+        if not self.controller_owned:
+            rotate_native(self.root)
         return [
             self.publish(path)
             for path in sorted(self.root.iterdir())
@@ -203,7 +210,7 @@ class CheckpointQueue:
         ]
 
 
-def publish_job(path):
+def _publish_job(path):
     """Safe to replay from another CPU process after an interrupted upload."""
     with (path / "publisher.lock").open("ab") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -236,7 +243,13 @@ def publish_job(path):
         result = {
             "step": step,
             "final": job["final"],
-            "native": publish_directory(store, key + "/native", native, owner),
+            "native": publish_directory(
+                store,
+                key + "/native",
+                native,
+                owner,
+                managed_native="native_keep" in job,
+            ),
         }
         if job["export"]:
             with TemporaryDirectory(dir=path) as tmp:
@@ -273,11 +286,84 @@ def publish_job(path):
         return result
 
 
+def rotate_native(queue):
+    allocations = queue.parent.parent
+    multi = allocations.name == "allocations" and queue.parent.name.isdigit()
+    scope = allocations if multi else queue
+    pattern = "*/checkpoint_jobs/*/committed.json" if multi else "*/committed.json"
+    with (scope / "retention.lock").open("ab") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        records = []
+        for receipt in scope.glob(pattern):
+            folder = receipt.parent
+            job = json.loads((folder / "job.json").read_bytes())
+            if "native_keep" in job and not (folder / "native_retired.json").exists():
+                rank = int(folder.parents[1].name) if multi else 0
+                records.append((job["step"], rank, folder, job))
+        records.sort(reverse=True)
+        durable = [r for r in records if r[3]["upload"]]
+        if not durable:
+            return
+        latest, _, _, current = durable[0]
+        keep = current["native_keep"]
+        if keep is not None and (type(keep) is not int or keep < 1):
+            raise ArtifactError("native.s3_keep_last must be positive or null")
+        protected = {r[2] for r in durable[:keep]}
+        for step, _, folder, job in records:
+            if folder in protected or job["pinned"] or job["final"] or step >= latest:
+                continue
+            result = json.loads((folder / "committed.json").read_bytes())
+            ref = ArtifactRef(**result["native"])
+            expected_store = open_store(
+                job["store_root"] if job["upload"] else str(folder / "local_store")
+            )
+            expected_key = f"{job['key']}/{step:012d}/native/artifact.json"
+            if ref.manifest != expected_store.location(expected_key):
+                raise ArtifactError(
+                    "Native archive path does not belong to its checkpoint job"
+                )
+            store, inventory = load_ref(ref)
+            if inventory["producer"] != job["owner"]:
+                raise ArtifactError("Native archive producer mismatch")
+            if retire(store, inventory):
+                write_json(
+                    folder / "native_retired.json",
+                    {
+                        "manifest": ref.manifest,
+                        "digest": ref.digest,
+                        "superseded_by_step": latest,
+                        "bytes": sum(f["size"] for f in inventory["files"]),
+                    },
+                )
+                (folder / "native_deferred.json").unlink(missing_ok=True)
+            elif inventory.get("managed_native"):
+                write_json(
+                    folder / "native_deferred.json", {"superseded_by_step": latest}
+                )
+
+
+def receipt_entry(path):
+    entry = json.loads((path / "committed.json").read_bytes())
+    retired = path / "native_retired.json"
+    if retired.is_file():
+        entry["native_retired"] = json.loads(retired.read_bytes())
+    return entry
+
+
+def publish_job(path):
+    _publish_job(path)
+    marker = path / "rotation_done.json"
+    if not marker.exists():
+        rotate_native(path.parent)
+        write_json(marker, True)
+    return receipt_entry(path)
+
+
 def await_publication(path):
     while True:
         receipt = path / "committed.json"
-        if receipt.is_file():
-            return json.loads(receipt.read_bytes())
+        if receipt.is_file() and (path / "rotation_done.json").is_file():
+            return receipt_entry(path)
         failure = path / "publication_error.json"
         if failure.is_file():
             raise ArtifactError(json.loads(failure.read_bytes())["error"])
@@ -295,7 +381,7 @@ def controller_publisher(attempt, interval):
                 attempt.glob("allocations/*/checkpoint_jobs/*/job.json")
             ):
                 job = sealed.parent
-                if (job / "committed.json").exists() or (
+                if (job / "rotation_done.json").exists() or (
                     job / "publication_error.json"
                 ).exists():
                     continue
@@ -306,6 +392,12 @@ def controller_publisher(attempt, interval):
                         job / "publication_error.json",
                         {"error": str(exc), "type": type(exc).__name__},
                     )
+            deferred = next(
+                attempt.glob("allocations/*/checkpoint_jobs/*/native_deferred.json"),
+                None,
+            )
+            if deferred is not None:
+                rotate_native(deferred.parents[1])
             if stop.wait(interval):
                 return
 

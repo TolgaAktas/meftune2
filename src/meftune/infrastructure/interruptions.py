@@ -115,6 +115,8 @@ def recovery_checkpoint(attempt, generation, *, controller_owned=False):
             if not (path / "job.json").is_file():
                 continue
             entry = await_publication(path) if controller_owned else publish_job(path)
+            if "native_retired" in entry:
+                continue
             ref = ArtifactRef(**entry["native"])
             load_ref(ref)
             if best is None or (entry["step"], epoch) > best[:2]:

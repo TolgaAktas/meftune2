@@ -8,6 +8,7 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 
 from meftune.artifacts.manifest import ArtifactRef, copy_verified_files, load_ref
+from meftune.artifacts.retention import native_reader
 from meftune.artifacts.store import (
     ArtifactError,
     LocalStore,
@@ -171,7 +172,8 @@ def cache_model_artifact(ref, cache, *, tokenizer_only, require_native=False):
         entries = [f for f in entries if tokenizer_asset(f["path"])]
     elif require_native and NATIVE not in {f["path"] for f in entries}:
         raise ArtifactError("Weights-only artifact cannot supply native checkpoint state")
-    path, _ = cached_files(cache, store, entries, "files/")
+    with native_reader(store, doc):
+        path, _ = cached_files(cache, store, entries, "files/")
     return path, entries
 
 

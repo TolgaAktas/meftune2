@@ -91,9 +91,18 @@ def main(argv=None) -> int:
         action="store_true",
         help="Inspect build inputs without allocating resources",
     )
+    rotate = commands.add_parser("reconcile-checkpoints", help="Reapply the recorded native retention policy")
+    rotate.add_argument("--queue", required=True, type=Path, help="Checkpoint jobs directory on shared storage")
     args = parser.parse_args(argv)
     try:
-        if args.command == "image":
+        if args.command == "reconcile-checkpoints":
+            from meftune.artifacts.checkpoints import rotate_native
+
+            if not args.queue.is_dir():
+                raise ArtifactError("Checkpoint queue directory is missing")
+            rotate_native(args.queue)
+            result = {"queue": str(args.queue.resolve()), "status": "reconciled"}
+        elif args.command == "image":
             from meftune.infrastructure.images import image_build
 
             result = image_build(args.spec, args.output, preview=args.plan)
