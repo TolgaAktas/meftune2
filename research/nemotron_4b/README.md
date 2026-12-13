@@ -50,3 +50,5 @@ python research/nemotron_4b/campaign.py --bindings /fsx/study/bindings.json \
   --common artifact_root=s3://PROJECT_BUCKET/runs \
   --common _prepare.workers=16 --trial-only _prepare_dev.workers=8
 ```
+
+If CPU preparation has already published the tokenized train and validation artifacts, copy their binding file to the controller and run `python research/nemotron_4b/warm_cache.py --bindings /fsx/study/prepared-s3.json --run-root /fsx/runs` before starting the campaign. The command verifies both artifacts and installs them under the content-based keys used by the preparation stages. A change to the tokenizer, template, library versions or source produces a different cache key.

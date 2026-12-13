@@ -34,3 +34,31 @@ class CampaignTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Wrong registered input for train"):
                     campaign.campaign(binding_file, root / "study", [], [])
                 self.assertEqual(run.call_count, 4)
+
+
+class PreparedCacheTests(unittest.TestCase):
+    def test_checks_content_before_reusing_cache(self):
+        from research.nemotron_4b.warm_cache import warm
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src = root / "files"
+            src.mkdir()
+            key = "b" * 64
+            payloads = {"preparation.json": encoded({"cache_key": key}), "documents.parquet": b"prepared"}
+            files = []
+            for name, content in payloads.items():
+                (src / name).write_bytes(content)
+                files.append({"path": name, "sha256": digest(content), "size": len(content)})
+            manifest = root / "artifact.json"
+            content = encoded({"schema_version": 1, "kind": "prepared_sft", "files": files})
+            manifest.write_bytes(content)
+            bindings = root / "prepared.json"
+            bindings.write_bytes(encoded({"prepared_train": {
+                "kind": "prepared_sft", "manifest": str(manifest), "digest": digest(content)
+            }}))
+            warm(bindings, root)
+            warm(bindings, root)
+            (root / ".cache/prepared_sft" / key / "documents.parquet").write_bytes(b"corrupt")
+            with self.assertRaisesRegex(ValueError, "Existing cache entry differs"):
+                warm(bindings, root)
