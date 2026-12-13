@@ -51,6 +51,11 @@ class DatasetAdapter(ConfiguredAdapter, ABC, Generic[Settings]):
     @abstractmethod
     def render_inputs(self, record: NormalizedRecord, *, training: bool) -> list[dict[str, str]] | str: ...
 
+    def evaluation_examples(self, seed):
+        for raw in self.load_source():
+            record = self.normalize(raw)
+            yield record, self.render_inputs(record, training=False), []
+
     def reference_valid(self, verifier: dict) -> bool:
         raise ValueError("This dataset has no verification protocol")
 

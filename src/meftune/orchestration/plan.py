@@ -129,6 +129,8 @@ def validate_stage(stage: StageConfig, models: list[ModelConfig]) -> None:
         if any(m.context_length < required for m in models):
             raise ConfigError(f"{path}.inputs.model: context must support {required} tokens")
     if isinstance(stage, Inference):
+        if min(stage.max_new_tokens, stage.shard_size) < 1:
+            raise ConfigError(f"{path}: max_new_tokens and shard_size must be positive")
         greedy, sampled = stage.decoding.greedy, stage.decoding.sampled
         if not (greedy.enabled or sampled.enabled):
             raise ConfigError(f"{path}.decoding: enable a decoding profile")

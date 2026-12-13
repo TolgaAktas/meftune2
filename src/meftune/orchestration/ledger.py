@@ -48,7 +48,8 @@ def initialize(plan, config, run_id=None):
             or (
                 stage.resources["roles"] != {"cpu": 1}
                 and not (
-                    stage.kind == "sft" and stage.settings["sft_config"].get("use_cpu")
+                    (stage.kind == "sft" and stage.settings["sft_config"].get("use_cpu"))
+                    or (stage.kind == "infer" and stage.settings.get("use_cpu"))
                 )
             )
         ):

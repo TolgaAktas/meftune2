@@ -15,21 +15,77 @@ from meftune.orchestration.plan import build_plan
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="meftune")
     commands = parser.add_subparsers(dest="command", required=True)
-    for name, help_text in (("plan", "Print the ordered run plan"), ("run", "Execute a new local run")):
+    for name, help_text in (
+        ("plan", "Print the ordered run plan"),
+        ("run", "Execute a new local run"),
+    ):
         cmd = commands.add_parser(name, help=help_text)
-        cmd.add_argument("--experiment", required=True, help="Preset under configs/experiments/")
-        cmd.add_argument("--config-dir", type=Path, help="Use a custom Hydra configuration root")
+        cmd.add_argument(
+            "--experiment", required=True, help="Preset under configs/experiments/"
+        )
+        cmd.add_argument(
+            "--config-dir", type=Path, help="Use a custom Hydra configuration root"
+        )
         if name == "run":
-            cmd.add_argument("--run-id", help="Name the new run (default: generated UUID)")
+            cmd.add_argument(
+                "--run-id", help="Name the new run (default: generated UUID)"
+            )
         cmd.add_argument("overrides", nargs="*", help="Hydra overrides after --")
-    for name, help_text in (("status", "Read the durable run ledger"), ("resume", "Reconcile a local run")):
+    for name, help_text in (
+        ("status", "Read the durable run ledger"),
+        ("resume", "Reconcile a local run"),
+    ):
         cmd = commands.add_parser(name, help=help_text)
         cmd.add_argument("run_id")
         cmd.add_argument("--run-root", type=Path, default=Path("run_artifacts"))
+    report = commands.add_parser(
+        "report", help="Paired contrasts on one registered endpoint"
+    )
+    sources = report.add_mutually_exclusive_group(required=True)
+    sources.add_argument(
+        "--items", type=Path, help="JSONL with arm, seed, problem_id and accuracy"
+    )
+    sources.add_argument(
+        "--cohort",
+        nargs=4,
+        action="append",
+        metavar=("ARM", "SEED", "ITEM_SCORES", "CHECKPOINT"),
+        help="Use a committed evaluation scores/items.jsonl and one checkpoint",
+    )
+    report.add_argument(
+        "--endpoint", help="Dataset source ID when reading stage scores"
+    )
+    report.add_argument("--profile", default="greedy")
+    report.add_argument("--candidate", required=True)
+    report.add_argument("--baseline", dest="baselines", action="append", required=True)
+    report.add_argument("--bootstrap-seed", type=int, default=17)
+    report.add_argument("--replicates", type=int, default=10000)
+    report.add_argument("--margin-pp", type=float)
     args = parser.parse_args(argv)
     try:
-        if args.command in ("plan", "run"):
-            config = compose_experiment(args.experiment, args.overrides, args.config_dir)
+        if args.command == "report":
+            from meftune.stages.report import paired_report
+
+            if args.items:
+                rows = [
+                    json.loads(line) for line in args.items.read_text().splitlines()
+                ]
+            else:
+                from meftune.stages.report import joined_scores
+
+                rows = joined_scores(args.cohort, args.endpoint, args.profile)
+            result = paired_report(
+                rows,
+                args.candidate,
+                args.baselines,
+                seed=args.bootstrap_seed,
+                replicates=args.replicates,
+                margin_pp=args.margin_pp,
+            )
+        elif args.command in ("plan", "run"):
+            config = compose_experiment(
+                args.experiment, args.overrides, args.config_dir
+            )
             plan = build_plan(config)
             if args.command == "plan":
                 result = asdict(plan)
@@ -39,7 +95,11 @@ def main(argv=None) -> int:
                 result = reconcile(run, retry_failed=False)
         else:
             run = workspace(args.run_root, args.run_id)
-            result = status(run) if args.command == "status" else reconcile(run, retry_failed=True)
+            result = (
+                status(run)
+                if args.command == "status"
+                else reconcile(run, retry_failed=True)
+            )
     except (ConfigError, RunError, ArtifactError, OSError) as exc:
         print(f"meftune: {exc}", file=sys.stderr)
         return 2

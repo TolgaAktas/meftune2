@@ -44,6 +44,25 @@ class GSM8K(QuestionDataset):
             raise ValueError("GSM8K benchmark has no SFT demonstration")
         return apply_template(self.task_config["doc_to_text"], {"question": record.problem})
 
+    def evaluation_examples(self, seed):
+        from lm_eval.api.task import ConfigurableTask
+
+        s = self.settings
+        task = ConfigurableTask(
+            config={
+                **self.task_config,
+                "dataset_path": s.dataset_path,
+                "dataset_name": s.hf_subset,
+                "test_split": s.hf_split,
+                "dataset_kwargs": {**s.hf_kwargs, "revision": s.revision},
+            }
+        )
+        task.set_fewshot_seed(seed)
+        task.build_all_requests(rank=0, world_size=1)
+        for instance in task.instances:
+            prompt, options = instance.args
+            yield self.normalize(instance.doc), prompt, options["until"]
+
     def reference_valid(self, verifier):
         doc = verifier.get("document") or {}
         answer = doc.get("answer")

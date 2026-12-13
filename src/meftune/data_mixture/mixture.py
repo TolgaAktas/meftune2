@@ -379,6 +379,9 @@ def curate(
             write_mixture(name, mix, sources[name], writers, spool)
         for writer in writers.values():
             writer.flush()
+            (writer.path.parent / "sources.json").write_bytes(
+                encoded({k: v["settings"] for k, v in report["sources"].items()})
+            )
         report["destinations"] = {"/".join(dest): writer.summary() for dest, writer in writers.items()}
     write_json(report_dir / "curation.json", report)
     return {"/".join(dest): writer.path for dest, writer in writers.items()}, report

@@ -197,6 +197,12 @@ class Decoding:
 
 @dataclass
 class Inference(StageConfig):
+    max_new_tokens: int = 16384
+    seed: int = 17
+    fewshot_seed: int = 1234
+    shard_size: int = 32
+    attention_backend: str = "sdpa"
+    use_cpu: bool = False
     decoding: Decoding = MISSING
 
 

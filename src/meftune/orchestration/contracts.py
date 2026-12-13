@@ -85,12 +85,14 @@ STAGES = {
         {"models": Port(("model", "checkpoint_index"), many=True), "tasks": tasks},
         {"predictions": "predictions"},
         "inference",
+        "meftune.stages.infer.Infer",
     ),
     "evaluate": StageContract(
         StageConfig,
         {"predictions": Port(("predictions", "rollouts")), "tasks": tasks},
         {"scores": "scores", "metrics": "metrics"},
         "cpu",
+        "meftune.stages.evaluate.Evaluate",
     ),
 }
 
