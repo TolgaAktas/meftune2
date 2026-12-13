@@ -9,4 +9,25 @@ recipe_ref: null
 inputs: {model: '???', data: '???'}
 outputs: [final_model, checkpoint_index, metrics]
 resources: {queue: gpu, nodes: 3}
-sft_config: {max_length: 16384, assistant_only_loss: false, completion_only_loss: false}
+sft_config:
+  max_length: 16384
+  assistant_only_loss: false
+  completion_only_loss: false
+  per_device_train_batch_size: 1
+  train_sampling_strategy: group_by_length
+  length_column_name: length
+  dataloader_num_workers: 2
+  dataloader_persistent_workers: true
+  dataloader_prefetch_factor: 2
+  report_to: none
+  bf16: true
+  deepspeed:
+    zero_optimization: {stage: 2}
+    train_micro_batch_size_per_gpu: auto
+    gradient_accumulation_steps: auto
+    train_batch_size: auto
+    bf16: {enabled: auto}
+
+head_chunk_rows: 128
+attention_backend: flash_attention_3
+artifact_model_config: ${oc.select:model,null}

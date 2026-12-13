@@ -45,7 +45,12 @@ def initialize(plan, config, run_id=None):
         if (
             STAGES[stage.kind].handler is None
             or stage.resources["nodes"] != 1
-            or stage.resources["roles"] != {"cpu": 1}
+            or (
+                stage.resources["roles"] != {"cpu": 1}
+                and not (
+                    stage.kind == "sft" and stage.settings["sft_config"].get("use_cpu")
+                )
+            )
         ):
             raise RunError(
                 f"{stage.id}: no local CPU execution backend for {stage.kind} on {stage.resources}"

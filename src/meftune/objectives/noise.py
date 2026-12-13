@@ -14,7 +14,7 @@ class Document:
     start: int
     length: int
     sample_id: str
-    occurrence: int
+    occurrence: int | tuple[int, ...]
 
 
 def perturb(embeddings, mask, documents, settings, *, seed, view):

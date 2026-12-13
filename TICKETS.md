@@ -1,6 +1,6 @@
 # MEFTune implementation and experiment tickets
 
-**C01 through C07 are complete. C08 is next.** At EXP-06, decide whether the held-out 4B results against both SFT baselines justify spending compute on RLVR and replication.
+**C01 through C07 are complete. C08 has passed CPU integration tests. Distributed 4B qualification is pending. C09 follows.** At EXP-06, decide whether the held-out 4B results against both SFT baselines justify spending compute on RLVR and replication.
 
 Read the tables from top to bottom for the recommended execution order. **Needs** lists direct dependencies. Tickets with satisfied dependencies can proceed in parallel. `IMP` tickets deliver reusable software or qualify an execution environment. `EXP` tickets use those capabilities to publish a dataset manifest, recipe, result, or research decision. IDs are stable so future commits can reference them. IMP-01 through IMP-11 are implemented and tested.
 

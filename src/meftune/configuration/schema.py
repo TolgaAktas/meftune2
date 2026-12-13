@@ -154,6 +154,9 @@ class Objective:
 
 @dataclass
 class SFT(StageConfig):
+    head_chunk_rows: int = 128
+    attention_backend: str = "flash_attention_3"
+    artifact_model_config: dict[str, Any] | None = None
     objective: Objective = MISSING
     # Passed through to the pinned backend when the SFT worker is built.
     sft_config: dict[str, Any] = MISSING

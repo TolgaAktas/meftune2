@@ -72,6 +72,7 @@ STAGES = {
         {"model": model, "data": Port(("prepared_sft",))},
         training_outputs,
         "training",
+        "meftune.stages.sft.SFTStageTrainer",
     ),
     "rl": StageContract(
         RL,

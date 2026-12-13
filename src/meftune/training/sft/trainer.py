@@ -65,3 +65,133 @@ class ProjectSFTTrainer(SFTTrainer):
             data_collator=collator,
             **kwargs,
         )
+
+
+class ResearchCollator(PreparedCollator):
+    def __init__(self, tokenizer, objective, eos_ids, **kwargs):
+        from meftune.objectives.masks import special_ids
+
+        super().__init__(tokenizer.pad_token_id, **kwargs)
+        self.objective = objective
+        self.special = special_ids(
+            tokenizer, objective.noise.exclude_special_tokens, eos_ids=eos_ids
+        )
+
+    def __call__(self, examples):
+        import torch
+
+        from meftune.objectives.masks import selectors
+
+        batch = super().__call__(examples)
+        ids = batch["input_ids"]
+        valid = batch["attention_mask"].bool()
+        assistant = torch.zeros_like(valid)
+        controls = torch.zeros_like(valid)
+        for i, r in enumerate(examples):
+            if r.get("assistant_masks") is not None:
+                assistant[i, : len(r["input_ids"])] = torch.tensor(
+                    r["assistant_masks"], dtype=torch.bool
+                )
+            elif any(
+                selector.tokens in ("assistant", "prompt")
+                for selector in (
+                    self.objective.supervision,
+                    self.objective.noise,
+                    self.objective.tying,
+                )
+            ):
+                raise ValueError(f"No aligned assistant region for {r['sample_id']}")
+            for span in r["spans"]:
+                if span["section"] == "control":
+                    controls[i, span["start"] : span["end"]] = True
+        masks = selectors(
+            ids,
+            batch["labels"],
+            torch.where(valid, 0, -1),
+            assistant,
+            controls,
+            self.objective,
+            self.special,
+        )
+        batch.update(
+            targets=masks.targets,
+            tie_mask=masks.tie,
+            noise_mask=masks.noise,
+            sample_ids=[r["sample_id"] for r in examples],
+            lengths=[len(r["input_ids"]) for r in examples],
+        )
+        return batch
+
+
+class ObjectiveSFTTrainer(ProjectSFTTrainer):
+    def __init__(self, *args, objective, chunk_size=128, **kwargs):
+        from meftune.objectives.objective import bind_objective
+
+        super().__init__(*args, **kwargs)
+        if self.args.neftune_noise_alpha is not None:
+            raise ValueError(
+                "Use the project noise configuration to select a single perturbation hook"
+            )
+        self.objective = objective
+        self.model_accepts_loss_kwargs = True
+        generation_eos = self.model.generation_config.eos_token_id
+        eos_ids = (
+            [generation_eos]
+            if isinstance(generation_eos, int)
+            else generation_eos or []
+        )
+        self.data_collator = ResearchCollator(
+            self._tokenizer,
+            objective,
+            eos_ids,
+            assistant_only_loss=self.args.assistant_only_loss,
+            completion_only_loss=self.completion_only_loss,
+        )
+        bind_objective(
+            self.model, objective, chunk_size=chunk_size, seed=self.args.seed
+        )
+
+    def _get_num_items_in_batch(self, batch_samples, device):
+        import torch
+
+        counts = torch.zeros(2, device=device, dtype=torch.long)
+        for i, batch in enumerate(batch_samples):
+            batch["microbatch_index"] = i
+            counts += torch.stack(
+                ((batch["targets"] != -100).sum(), batch["tie_mask"].sum())
+            ).to(device)
+        return self.accelerator.reduce(counts, reduction="sum")
+
+    def compute_loss(
+        self, model, inputs, return_outputs=False, num_items_in_batch=None
+    ):
+        from meftune.objectives.noise import Document
+        from meftune.objectives.tying import global_mean
+
+        docs = []
+        for i, (sample, length) in enumerate(
+            zip(inputs["sample_ids"], inputs["lengths"], strict=True)
+        ):
+            occurrence = (
+                self.state.global_step,
+                self.accelerator.process_index,
+                inputs.get("microbatch_index", 0),
+                i,
+            )
+            docs.append(Document(i, 0, int(length), sample, occurrence))
+        if num_items_in_batch is None:
+            num_items_in_batch = self._get_num_items_in_batch(
+                [inputs], inputs["input_ids"].device
+            )
+        sums = model(meftune_batch={**inputs, "documents": docs})
+        ce_n, tie_n = num_items_in_batch.tolist()
+        dp = self.accelerator.num_processes
+        loss = global_mean(sums[0], ce_n, data_parallel_size=dp)
+        loss += self.objective.tying.weight * global_mean(
+            sums[1], tie_n, data_parallel_size=dp
+        )
+        return (
+            (loss, {"loss": loss, "term_sums": sums.detach()})
+            if return_outputs
+            else loss
+        )
