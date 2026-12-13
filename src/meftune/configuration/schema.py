@@ -154,6 +154,8 @@ class Objective:
 
 @dataclass
 class SFT(StageConfig):
+    gradient_ratio: float | None = None
+    calibration_batches: int = 8
     tracking_project: str = "meftune2"
     wandb_enabled: bool = True
     head_chunk_rows: int = 128

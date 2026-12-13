@@ -20,3 +20,13 @@ python research/nemotron_4b/freeze.py \
   --output run_artifacts/nemotron-4b-freeze
 python -m unittest discover -s tests -p test_frozen_membership.py
 ```
+
+The study CLI consumes ordinary published SFT artifacts. Materialize the ordered tuning and development rows once. Repeating publication reuses verified manifests. The study locks candidate order and scope in SQLite, calibrates a fixed tying coefficient before each paired trial, and selects using greedy accuracy, validation NLL and measured GPU-hours. A confirmation job can pass the hashed winning JSON path as its SFT stage's `recipe_ref`.
+
+```sh
+python research/nemotron_4b/publish_inputs.py \
+  --source run_artifacts/nemotron-sft-math-v4-qwen35-4b-16k/00_curate/output/sft/length_eligible.parquet
+meftune study --sweep nemotron_4b --list
+```
+
+On the configured training controller, `meftune study --sweep nemotron_4b` reads `run_artifacts/nemotron-4b-bindings.json`. Stage allocations and all referenced artifacts must be accessible from the controller and workers. Use `--bindings` to select a different publication. Keep the SQLite database on a controller-local durable filesystem with a single writer.

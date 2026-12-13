@@ -95,6 +95,8 @@ def decode(model, tokenizer, item, temp, top_p, seed, maximum):
 
 class Infer:
     def run(self, context, inputs):
+        from time import monotonic
+
         import torch
         from accelerate import PartialState
         from transformers import (
@@ -104,6 +106,7 @@ class Infer:
             AutoTokenizer,
         )
 
+        started = monotonic()
         cfg = context.stage
         state = PartialState(cpu=cfg.use_cpu)
         work = Path(context.workspace)
@@ -228,6 +231,9 @@ class Infer:
                     "rows": items_count,
                     "prompt_digest": prompt_digest,
                     "fewshot_seed": cfg.fewshot_seed,
+                    "gpu_hours": (monotonic() - started) * state.num_processes / 3600
+                    if state.device.type == "cuda"
+                    else 0.0,
                     "models": model_ids,
                     "draws": [[p, str(i)] for p, i, _, _ in draws(cfg.decoding)],
                 },

@@ -28,6 +28,8 @@ def model_location(context, inputs):
 
 class SFTStageTrainer:
     def run(self, context, inputs):
+        from time import monotonic
+
         import torch
         from datasets import Dataset
         from transformers import (
@@ -38,9 +40,14 @@ class SFTStageTrainer:
         )
         from trl import SFTConfig
 
+        from meftune.studies.optimize import apply_recipe
+        from meftune.training.sft.calibration import calibrate, validation_nll
         from meftune.training.sft.trainer import ObjectiveSFTTrainer
 
+        started = monotonic()
         cfg = context.stage
+        if cfg.recipe_ref:
+            apply_recipe(cfg)
         workspace = Path(context.workspace)
         location, parent, capability = model_location(context, inputs)
         native_resume = capability.endswith("_resume")
@@ -78,6 +85,19 @@ class SFTStageTrainer:
         trainer.stage_metrics = Metrics(
             trainer, context, cfg.tracking_project, cfg.wandb_enabled
         )
+        if cfg.gradient_ratio is not None:
+            if native_resume:
+                saved = json.loads(
+                    (location / "meftune/stage_config.json").read_bytes()
+                )
+                cfg.objective.tying.weight = saved["objective"]["tying"]["weight"]
+            else:
+                calibrated = calibrate(
+                    trainer, dataset, cfg.gradient_ratio, cfg.calibration_batches
+                )
+                cfg.objective.tying.weight = calibrated["weight"]
+                if trainer.is_world_process_zero():
+                    write_json(workspace / "metrics/calibration.json", calibrated)
         compatibility = digest(
             encoded(
                 {
@@ -152,12 +172,29 @@ class SFTStageTrainer:
                 entries = queue.finish()
             if trainer.stage_metrics.wandb:
                 trainer.stage_metrics.wandb.finish()
+        nll = None
+        if validation := inputs.artifacts.get("validation"):
+            (val,) = validation
+            dev = Dataset.from_parquet(str(Path(val.local_path) / "documents.parquet"))
+            nll = validation_nll(trainer, dev)
+        hours = (
+            (monotonic() - started) * trainer.accelerator.num_processes / 3600
+            if trainer.args.device.type == "cuda"
+            else 0.0
+        )
         final = None
         if trainer.is_world_process_zero():
             final = ArtifactRef(**entries[-1]["model"])
             write_json(
                 workspace / "metrics/metrics.json",
-                {**result.metrics, "step": step, "parent": parent},
+                {
+                    **result.metrics,
+                    "step": step,
+                    "parent": parent,
+                    "validation_nll": nll,
+                    "gpu_hours": hours,
+                    "tie_weight": cfg.objective.tying.weight,
+                },
             )
             write_json(
                 workspace / "checkpoint_index/index.json", {"checkpoints": entries}

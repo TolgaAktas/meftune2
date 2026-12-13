@@ -1,0 +1,31 @@
+# @package _global_
+defaults:
+  - /base
+  - /models@model: qwen35_4b_base
+  - /stages@_prepare: prepare_sft
+  - /stages@_prepare_dev: prepare_sft
+  - /stages@_fit: sft
+  - /stages@_decode: infer
+  - /stages@_score: evaluate
+  - _self_
+artifacts:
+  tune: {kind: sft_data, manifest: '???', digest: '???'}
+  dev: {kind: sft_data, manifest: '???', digest: '???'}
+_prepare: {inputs: {data: 'config://artifacts.tune', model: 'config://model'}}
+_prepare_dev: {id: prepare_dev, split: validation, inputs: {data: 'config://artifacts.dev', model: 'config://model'}}
+_fit:
+  inputs: {data: 'stage://prepare/train', validation: 'stage://prepare_dev/validation', model: 'config://model'}
+  sft_config:
+    num_train_epochs: 1
+    optim: adamw_torch
+    learning_rate: 0.00002
+    weight_decay: 0.01
+    lr_scheduler_type: cosine
+    warmup_ratio: 0.03
+    train_sampling_strategy: sequential
+    gradient_accumulation_steps: 1
+    seed: 17
+    save_strategy: 'no'
+_decode: {inputs: {models: 'stage://fit/final_model', tasks: 'config://artifacts.dev'}}
+_score: {inputs: {predictions: 'stage://decode/predictions', tasks: 'config://artifacts.dev'}}
+stages: ['${_prepare}', '${_prepare_dev}', '${_fit}', '${_decode}', '${_score}']

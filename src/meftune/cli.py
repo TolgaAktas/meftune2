@@ -61,9 +61,50 @@ def main(argv=None) -> int:
     report.add_argument("--bootstrap-seed", type=int, default=17)
     report.add_argument("--replicates", type=int, default=10000)
     report.add_argument("--margin-pp", type=float)
+    study = commands.add_parser(
+        "study", help="Run or resume the registered short-training study"
+    )
+    study.add_argument("--sweep", required=True)
+    study.add_argument("--experiment", default="registered_trial")
+    study.add_argument("--config-dir", type=Path)
+    study.add_argument("--root", type=Path)
+    study.add_argument(
+        "--bindings", type=Path, default=Path("run_artifacts/nemotron-4b-bindings.json")
+    )
+    study.add_argument(
+        "--list", action="store_true", help="List the trial design without executing it"
+    )
+    study.add_argument("overrides", nargs="*")
     args = parser.parse_args(argv)
     try:
-        if args.command == "report":
+        if args.command == "study":
+            from importlib.resources import files
+
+            from omegaconf import OmegaConf
+
+            from meftune.studies.optimize import candidates, run_study
+
+            config_dir = args.config_dir or Path(str(files("meftune.configs")))
+            space = OmegaConf.to_container(
+                OmegaConf.load(config_dir / "sweeps" / (args.sweep + ".yaml")),
+                resolve=True,
+            )
+            if args.list:
+                result = candidates(space)
+            else:
+                overrides = list(args.overrides)
+                if args.experiment == "registered_trial" and args.bindings.is_file():
+                    bindings = json.loads(args.bindings.read_bytes())
+                    overrides = [
+                        f"artifacts.{name}.{k}={json.dumps(bindings[name][k])}"
+                        for name in ("tune", "dev")
+                        for k in ("manifest", "digest")
+                    ] + overrides
+                cfg = compose_experiment(args.experiment, overrides, config_dir)
+                result = run_study(
+                    cfg, space, args.root or Path(cfg.run_root) / "studies" / args.sweep
+                )
+        elif args.command == "report":
             from meftune.stages.report import paired_report
 
             if args.items:

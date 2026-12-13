@@ -147,6 +147,7 @@ class ObjectiveSFTTrainer(ProjectSFTTrainer):
             assistant_only_loss=self.args.assistant_only_loss,
             completion_only_loss=self.completion_only_loss,
         )
+        self.head_chunk_rows = chunk_size
         bind_objective(
             self.model, objective, chunk_size=chunk_size, seed=self.args.seed
         )
