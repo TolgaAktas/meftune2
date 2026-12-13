@@ -4,7 +4,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from meftune.artifacts.checkpoints import CheckpointQueue, publish_job, selection
+from meftune.artifacts.checkpoints import (
+    CheckpointQueue,
+    controller_publisher,
+    publish_job,
+    selection,
+)
 from meftune.artifacts.store import ArtifactError
 from meftune.configuration.compose import compose_experiment
 
@@ -66,3 +71,38 @@ class QueueTests(unittest.TestCase):
             with self.assertRaisesRegex(ArtifactError, "rng"):
                 limited.enqueue(save, 3, 1, False)
             self.assertEqual(limited.finish(), [])
+
+    def test_head_publishes_after_gpu_handoff(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            save = root / "training/checkpoint-1"
+            save.mkdir(parents=True)
+            for name in (
+                "pytorch_model.bin",
+                "optimizer.pt",
+                "scheduler.pt",
+                "rng_state.pth",
+                "trainer_state.json",
+                "config.json",
+                "tokenizer.json",
+            ):
+                (save / name).write_bytes(b"{}")
+            queue = CheckpointQueue(
+                root / "allocations/0/checkpoint_jobs",
+                root / "durable",
+                "fit/a",
+                {},
+                compose_experiment("sft_only").stages[-1].checkpoints,
+                1,
+                controller_owned=True,
+            )
+            queue.enqueue(save, 1, 1, True)
+            job = queue.root / "000000000001"
+            self.assertTrue((job / "job.json").is_file())
+            self.assertFalse((job / "committed.json").exists())
+            # The GPU can drop its original files before the head is even attached.
+            (save / "pytorch_model.bin").unlink()
+            with controller_publisher(root, 0.01):
+                (entry,) = queue.finish()
+            self.assertEqual(entry["step"], 1)
+            self.assertTrue(Path(entry["model"]["manifest"]).is_file())

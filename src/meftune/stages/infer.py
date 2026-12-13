@@ -16,7 +16,8 @@ from meftune.stages.tasks import load_tasks
 
 
 def checkpoints(context, inputs):
-    cache = Path(context.workspace).parents[3] / ".cache/models"
+    attempt = Path(getattr(context, "allocation_attempt", None) or context.workspace)
+    cache = attempt.parents[3] / ".cache/models"
     for bound in inputs.bindings.get("models", []):
         cfg = adapter(bound["settings"], ModelConfig, "models")
         model = get_class(cfg._target_)(cfg, context).resolve(cache)
@@ -110,6 +111,7 @@ class Infer:
         cfg = context.stage
         state = PartialState(cpu=cfg.use_cpu)
         work = Path(context.workspace)
+        attempt = Path(getattr(context, "allocation_attempt", None) or work)
         out = work / "predictions"
         out.mkdir(exist_ok=True)
         items, _ = load_tasks(context, inputs, cfg.fewshot_seed)
@@ -148,7 +150,7 @@ class Infer:
                     keys.append(key)
                     if (len(keys) - 1) % state.num_processes != state.process_index:
                         continue
-                    cache = work.parents[1] / "prediction_cache" / key
+                    cache = attempt.parents[1] / "prediction_cache" / key
                     path = cache / "items.jsonl"
                     receipt = cache / "receipt.json"
                     if (
@@ -217,7 +219,7 @@ class Infer:
             items_count = 0
             inventory = {}
             for key in keys:
-                cache = work.parents[1] / "prediction_cache" / key
+                cache = attempt.parents[1] / "prediction_cache" / key
                 receipt = json.loads((cache / "receipt.json").read_bytes())
                 if digest((cache / "items.jsonl").read_bytes()) != receipt["sha256"]:
                     raise ValueError("Prediction shard failed integrity check")

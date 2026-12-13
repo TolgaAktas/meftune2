@@ -83,6 +83,7 @@ class SlurmTests(unittest.TestCase):
                 "MEFTUNE_CPU_AMI",
                 "MEFTUNE_SUBNET",
                 "MEFTUNE_KEY_PAIR",
+                "MEFTUNE_SPOT_READER_ARN",
                 "MEFTUNE_ARTIFACT_BUCKET",
                 "MEFTUNE_FSX_ID",
                 "AWS_REGION",

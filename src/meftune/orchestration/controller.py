@@ -82,7 +82,9 @@ def worker_request(plan, ledger, spec, attempt_id):
             }
         )
         request["working_directory"] = ledger["submission_directory"]
-    if plan.get("deployment"):
+    if deploy := plan.get("deployment"):
+        if deploy.get("spot_queue_url"):
+            request["spot_queue_url"] = deploy["spot_queue_url"]
         request["working_directory"] = ledger["submission_directory"]
     return request
 

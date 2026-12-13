@@ -5,9 +5,12 @@ import json
 import os
 import shutil
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from dataclasses import asdict
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import Event
+from time import sleep
 
 from meftune.artifacts.manifest import ArtifactRef
 from meftune.artifacts.models import local_inventory, tokenizer_asset
@@ -110,7 +113,9 @@ def portable_asset(name):
 
 
 class CheckpointQueue:
-    def __init__(self, root, store_root, key, owner, policy, world):
+    def __init__(
+        self, root, store_root, key, owner, policy, world, *, controller_owned=False
+    ):
         self.root = Path(root)
         self.root.mkdir(exist_ok=True, parents=True)
         self.store_root = str(store_root)
@@ -118,11 +123,15 @@ class CheckpointQueue:
         self.owner = owner
         self.policy = policy
         self.world = world
+        self.controller_owned = controller_owned
         self.pool = ThreadPoolExecutor(
             max_workers=1, thread_name_prefix="checkpoint-publisher"
         )
         self.futures = []
         self.pending_bytes = []
+
+    def publish(self, path):
+        return await_publication(path) if self.controller_owned else publish_job(path)
 
     def enqueue(self, folder, step, interval, final):
         target = self.root / f"{step:012d}"
@@ -178,7 +187,7 @@ class CheckpointQueue:
         job = json.loads((target / "job.json").read_bytes())
         if job["owner"] != self.owner or job["final"] != final:
             raise ArtifactError("Conflicting save notification")
-        future = self.pool.submit(publish_job, target)
+        future = self.pool.submit(self.publish, target)
         self.futures.append(future)
         if (target / "native").exists():
             self.pending_bytes.append((future, size))
@@ -188,7 +197,7 @@ class CheckpointQueue:
         for future in self.futures:
             future.result()
         return [
-            publish_job(path)
+            self.publish(path)
             for path in sorted(self.root.iterdir())
             if (path / "job.json").exists()
         ]
@@ -262,3 +271,48 @@ def publish_job(path):
         # All required bytes now have immutable verified copies. Release the staging hardlinks.
         shutil.rmtree(native)
         return result
+
+
+def await_publication(path):
+    while True:
+        receipt = path / "committed.json"
+        if receipt.is_file():
+            return json.loads(receipt.read_bytes())
+        failure = path / "publication_error.json"
+        if failure.is_file():
+            raise ArtifactError(json.loads(failure.read_bytes())["error"])
+        sleep(0.2)
+
+
+@contextmanager
+def controller_publisher(attempt, interval):
+    """The Slurm observer owns this CPU thread. It can reattach to any sealed FSx job."""
+    stop = Event()
+
+    def serve():
+        while True:
+            for sealed in sorted(
+                attempt.glob("allocations/*/checkpoint_jobs/*/job.json")
+            ):
+                job = sealed.parent
+                if (job / "committed.json").exists() or (
+                    job / "publication_error.json"
+                ).exists():
+                    continue
+                try:
+                    publish_job(job)
+                except Exception as exc:  # noqa: BLE001 - propagate remote publication failure
+                    write_json(
+                        job / "publication_error.json",
+                        {"error": str(exc), "type": type(exc).__name__},
+                    )
+            if stop.wait(interval):
+                return
+
+    with ThreadPoolExecutor(max_workers=1, thread_name_prefix="head-publisher") as pool:
+        service = pool.submit(serve)
+        try:
+            yield service
+        finally:
+            stop.set()
+            service.result()

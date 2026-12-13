@@ -119,6 +119,8 @@ def read_plan(run, ledger):
     fingerprint = doc.pop("fingerprint")
     if doc.get("artifact_root") is None:
         doc.pop("artifact_root", None)  # C01 omits the default root when computing its fingerprint.
+    if doc.get("deployment") is None:
+        doc.pop("deployment", None)
     if fingerprint != ledger["plan_fingerprint"] or digest(encoded(doc)) != fingerprint:
         raise RunError(f"Frozen plan fingerprint mismatch for {run.name}")
     if ledger["code_fingerprint"] != code_fingerprint():

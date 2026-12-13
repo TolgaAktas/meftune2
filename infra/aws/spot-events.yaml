@@ -1,0 +1,37 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Resources:
+  Notices:
+    Type: AWS::SQS::Queue
+    Properties: {MessageRetentionPeriod: 86400, VisibilityTimeout: 30, SqsManagedSseEnabled: true}
+  Warnings:
+    Type: AWS::Events::Rule
+    Properties:
+      EventPattern:
+        source: [aws.ec2]
+        detail-type: [EC2 Spot Instance Interruption Warning]
+      Targets: [{Id: controller, Arn: !GetAtt Notices.Arn}]
+  Publisher:
+    Type: AWS::SQS::QueuePolicy
+    Properties:
+      Queues: [!Ref Notices]
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: events.amazonaws.com}
+            Action: sqs:SendMessage
+            Resource: !GetAtt Notices.Arn
+            Condition: {ArnEquals: {'aws:SourceArn': !GetAtt Warnings.Arn}}
+  ControllerReader:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: [sqs:ReceiveMessage, sqs:DeleteMessage]
+            Resource: !GetAtt Notices.Arn
+Outputs:
+  QueueUrl: {Value: !Ref Notices}
+  QueueArn: {Value: !GetAtt Notices.Arn}
+  ReaderPolicyArn: {Value: !Ref ControllerReader}

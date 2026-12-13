@@ -3,4 +3,4 @@ run_root: run_artifacts
 artifact_root: null  # defaults to run_root; may also be an s3:// prefix
 tracking: {project: meftune2}
 artifacts: {}
-deployment: {backend: local, shared_root: /fsx, image_release: null, gpus_per_node: 8, poll_seconds: 5.0}
+deployment: {backend: local, shared_root: /fsx, image_release: null, gpus_per_node: 8, poll_seconds: 5.0, spot_queue_url: null, warning_grace_seconds: 75, node_failure_retries: 3}

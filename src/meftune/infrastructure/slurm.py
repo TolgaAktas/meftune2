@@ -13,7 +13,9 @@ from meftune.infrastructure.local import RunError
 
 def command(argv):
     try:
-        return subprocess.run(argv, check=True, text=True, capture_output=True).stdout.strip()
+        return subprocess.run(
+            argv, check=True, text=True, capture_output=True
+        ).stdout.strip()
     except subprocess.CalledProcessError as exc:
         raise RunError(f"{argv[0]} failed: {exc.stderr.strip()}") from exc
 
@@ -31,7 +33,11 @@ def scripts(attempt, spec, deployment, release):
     shared = Path(deployment["shared_root"]).resolve()
     if not attempt.resolve().is_relative_to(shared):
         raise RunError("Place the run workspace on shared storage")
-    cwd = Path(json.loads((attempt / "request.json").read_bytes()).get("working_directory", shared))
+    cwd = Path(
+        json.loads((attempt / "request.json").read_bytes()).get(
+            "working_directory", shared
+        )
+    )
     if not cwd.is_relative_to(shared):
         raise RunError("Submit from the checkout on shared storage")
     mount = f"{shared}:{shared}"
@@ -49,6 +55,10 @@ def scripts(attempt, spec, deployment, release):
         "AWS_REGION",
         "--env",
         "WANDB_API_KEY",
+        "--env",
+        "SLURM_RESTART_COUNT",
+        "--env",
+        "SLURMD_NODENAME",
         "--env",
         f"HF_HOME={shared}/.hf",
         "--env",
@@ -76,7 +86,14 @@ def scripts(attempt, spec, deployment, release):
         lines += [
             'exec "${docker_args[@]}" '
             + shlex.join(
-                [image, "python", "-m", "meftune.infrastructure.worker", str(attempt), "--distributed"]
+                [
+                    image,
+                    "python",
+                    "-m",
+                    "meftune.infrastructure.worker",
+                    str(attempt),
+                    "--distributed",
+                ]
             )
         ]
     host.write_text("\n".join(lines) + "\n")
@@ -146,15 +163,66 @@ def observe_slurm(attempt, deployment):
             command(["scontrol", "release", job])
         write_json(attempt / "released.json", {"job_id": job})
     yield "running", {"slurm_job_id": job}
+    from contextlib import nullcontext
+
+    from meftune.artifacts.checkpoints import controller_publisher
+
+    publish = request["stage"]["kind"] == "sft"
+    service = controller_publisher(attempt, deployment["poll_seconds"]) if publish else nullcontext()
+    with service as publisher:
+        yield from _watch(attempt, deployment, name, job, publisher)
+
+
+def _watch(attempt, deployment, name, job, publisher):
     while True:
+        if publisher is not None and publisher.done():
+            publisher.result()
         for marker, state in [("result.json", "publishing"), ("error.json", "failed")]:
             if (attempt / marker).exists():
                 yield state, json.loads((attempt / marker).read_bytes())
                 return
+        if url := deployment.get("spot_queue_url"):
+            from meftune.infrastructure.interruptions import collect, respond
+
+            inbox = Path(deployment["shared_root"]) / ".meftune-spot"
+            collect(url, inbox)
+            for allocation in sorted((attempt / "allocations").glob("*")):
+                if allocation.name.isdigit():
+                    respond(
+                        attempt,
+                        inbox,
+                        job,
+                        int(allocation.name),
+                        command,
+                        grace_seconds=deployment["warning_grace_seconds"],
+                    )
         active = command(["squeue", "-h", "--name", name, "-o", "%A"]).split()
         if job not in active:
             if (attempt / "result.json").exists():
                 continue
-            yield "failed", {"error": f"Slurm job {job} ended without a committed worker result"}
+            from meftune.infrastructure.interruptions import recover_node_loss
+
+            if recover_node_loss(
+                attempt, job, deployment.get("node_failure_retries", 3), command
+            ):
+                time.sleep(deployment["poll_seconds"])
+                continue
+            epoch = attempt / "generation.json"
+            failure = None
+            if epoch.is_file():
+                failure = (
+                    attempt
+                    / "allocations"
+                    / str(json.loads(epoch.read_bytes()))
+                    / "error.json"
+                )
+            detail = (
+                json.loads(failure.read_bytes())
+                if failure and failure.is_file()
+                else {
+                    "error": f"Slurm job {job} ended without a committed worker result"
+                }
+            )
+            yield "failed", detail
             return
         time.sleep(deployment["poll_seconds"])

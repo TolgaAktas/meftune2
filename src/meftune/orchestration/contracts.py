@@ -125,6 +125,9 @@ class StageContext:
     stage: StageConfig
     required_outputs: tuple[str, ...] = ()
     store_root: str | None = None
+    allocation_attempt: str | None = None
+    recovery: dict | None = None
+    spot_warnings: bool = False
 
 
 @dataclass(frozen=True)

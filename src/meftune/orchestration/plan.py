@@ -293,6 +293,8 @@ def build_plan(config: ExperimentConfig) -> RunPlan:
             raise ConfigError(
                 "deployment: Slurm needs an image release, positive GPU count and poll interval"
             )
+        if deployment.node_failure_retries < 0 or deployment.warning_grace_seconds < 0:
+            raise ConfigError("deployment: retry count and warning grace must be nonnegative")
         payload["deployment"] = asdict(deployment)
     if config.artifact_root is not None:
         payload["artifact_root"] = config.artifact_root

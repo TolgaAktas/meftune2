@@ -5,7 +5,7 @@ import shutil
 from dataclasses import asdict
 from pathlib import Path
 
-from meftune.artifacts.checkpoints import CheckpointQueue
+from meftune.artifacts.checkpoints import CheckpointQueue, await_publication
 from meftune.artifacts.manifest import ArtifactRef
 from meftune.artifacts.store import digest, encoded, write_json
 from meftune.orchestration.contracts import StageResult
@@ -17,10 +17,22 @@ def model_location(context, inputs):
     from meftune.configuration.compose import adapter
     from meftune.configuration.schema import ModelConfig
 
+    if recovery := getattr(context, "recovery", None):
+        from meftune.artifacts.models import cache_model_artifact
+
+        ref = ArtifactRef(**recovery["native"])
+        location, _ = cache_model_artifact(
+            ref,
+            Path(context.allocation_attempt).parents[3] / ".cache/models",
+            tokenizer_only=False,
+            require_native=True,
+        )
+        return location, ref.digest, "sft_resume"
     if inputs.bindings.get("model"):
         cfg = adapter(inputs.bindings["model"][0]["settings"], ModelConfig, "model")
         model = get_class(cfg._target_)(cfg, context)
-        snapshot = model.resolve(Path(context.workspace).parents[3] / ".cache/models")
+        attempt = Path(getattr(context, "allocation_attempt", None) or context.workspace)
+        snapshot = model.resolve(attempt.parents[3] / ".cache/models")
         return snapshot.path, snapshot.digest, snapshot.capability
     (ref,) = inputs.artifacts["model"]
     return Path(ref.local_path), ref.digest, "portable"
@@ -56,9 +68,7 @@ class SFTStageTrainer:
         options = {**cfg.sft_config, "output_dir": str(workspace / "training")}
         args = SFTConfig(**options)
         if args.max_length and max(dataset["length"]) > args.max_length:
-            raise ValueError(
-                "Prepared dataset contains a document exceeding the fit-stage length"
-            )
+            raise ValueError("Prepared dataset contains a document exceeding the fit-stage length")
         metadata = AutoConfig.from_pretrained(location, local_files_only=True)
         model_cls = (
             AutoModelForImageTextToText
@@ -82,19 +92,13 @@ class SFTStageTrainer:
         )
         from meftune.training.sft.metrics import Metrics
 
-        trainer.stage_metrics = Metrics(
-            trainer, context, cfg.tracking_project, cfg.wandb_enabled
-        )
+        trainer.stage_metrics = Metrics(trainer, context, cfg.tracking_project, cfg.wandb_enabled)
         if cfg.gradient_ratio is not None:
             if native_resume:
-                saved = json.loads(
-                    (location / "meftune/stage_config.json").read_bytes()
-                )
+                saved = json.loads((location / "meftune/stage_config.json").read_bytes())
                 cfg.objective.tying.weight = saved["objective"]["tying"]["weight"]
             else:
-                calibrated = calibrate(
-                    trainer, dataset, cfg.gradient_ratio, cfg.calibration_batches
-                )
+                calibrated = calibrate(trainer, dataset, cfg.gradient_ratio, cfg.calibration_batches)
                 cfg.objective.tying.weight = calibrated["weight"]
                 if trainer.is_world_process_zero():
                     write_json(workspace / "metrics/calibration.json", calibrated)
@@ -113,9 +117,7 @@ class SFTStageTrainer:
         if native_resume:
             native = json.loads((location / "meftune/checkpoint.json").read_bytes())
             if native["compatibility_digest"] != compatibility:
-                raise ValueError(
-                    "Checkpoint does not match this training configuration"
-                )
+                raise ValueError("Checkpoint does not match this training configuration")
         owner = {
             "stage_kind": "sft",
             "run_id": context.run_id,
@@ -125,9 +127,7 @@ class SFTStageTrainer:
         queue = None
         queue_base = workspace / "checkpoint_jobs"
         if trainer.is_world_process_zero():
-            store_root = getattr(context, "store_root", None) or str(
-                workspace.parents[3]
-            )
+            store_root = getattr(context, "store_root", None) or str(workspace.parents[3])
             queue = CheckpointQueue(
                 queue_base,
                 store_root,
@@ -135,6 +135,7 @@ class SFTStageTrainer:
                 owner,
                 cfg.checkpoints,
                 trainer.accelerator.num_processes,
+                controller_owned=bool(getattr(context, "allocation_attempt", None)),
             )
 
         def handoff(step):
@@ -145,26 +146,57 @@ class SFTStageTrainer:
             for file in location.glob("*processor_config.json"):
                 shutil.copyfile(file, folder / file.name)
             write_json(folder / "meftune/stage_config.json", asdict(cfg))
-            resolved = workspace.parents[2] / "config/resolved.yaml"
+            attempt = Path(getattr(context, "allocation_attempt", None) or workspace)
+            resolved = attempt.parents[2] / "config/resolved.yaml"
             if resolved.is_file():
                 shutil.copyfile(resolved, folder / "meftune/resolved.yaml")
             queue.enqueue(
                 folder,
                 step,
-                trainer.state.save_steps
-                if trainer.args.save_strategy == "steps"
-                else 0,
+                trainer.state.save_steps if trainer.args.save_strategy == "steps" else 0,
                 step == trainer.state.max_steps,
             )
 
+            if (workspace / "spot.json").is_file():
+                write_json(workspace / "safe.json", {"step": step})
+
+        if getattr(context, "spot_warnings", False):
+            from transformers import TrainerCallback
+
+            class WarningSave(TrainerCallback):
+                def on_step_end(self, args, state, control, **kwargs):
+                    # Broadcast the CPU controller's request so every data rank enters the same save.
+                    requested = (
+                        trainer.is_world_process_zero()
+                        and (workspace / "spot.json").exists()
+                        and not (workspace / "safe.json").exists()
+                    )
+                    signal = torch.tensor(int(requested), device=args.device)
+                    if torch.distributed.is_initialized():
+                        torch.distributed.broadcast(signal, src=0)
+                    if signal.item():
+                        control.should_save = True
+                    return control
+
+            trainer.add_callback(WarningSave())
         trainer.checkpoint_handoff = handoff
         entries = []
         try:
-            result = trainer.train(
-                resume_from_checkpoint=str(location) if native_resume else None
-            )
+            recovered = getattr(context, "recovery", None)
+            if recovered and recovered["final"]:
+                from types import SimpleNamespace
+
+                from transformers.trainer_callback import TrainerState
+
+                trainer.state = TrainerState.load_from_json(str(location / "trainer_state.json"))
+                result = SimpleNamespace(metrics={"recovered_final": True})
+            else:
+                result = trainer.train(resume_from_checkpoint=str(location) if native_resume else None)
             step = trainer.state.global_step
-            if not (queue_base / f"{step:012d}" / "job.json").exists():
+            if (
+                not (recovered and recovered["final"])
+                and not (queue_base / f"{step:012d}" / "job.json").exists()
+            ):
                 trainer._save_checkpoint(trainer.model, trial=None)
             trainer.stage_metrics.emit(step)
         finally:
@@ -184,6 +216,17 @@ class SFTStageTrainer:
         )
         final = None
         if trainer.is_world_process_zero():
+            if getattr(context, "allocation_attempt", None):
+                prior = {}
+                for epoch in range(int(workspace.name)):
+                    queue_dir = (
+                        Path(context.allocation_attempt) / "allocations" / str(epoch) / "checkpoint_jobs"
+                    )
+                    for job in sorted(queue_dir.glob("*/job.json")):
+                        entry = await_publication(job.parent)
+                        prior[entry["step"]] = entry
+                prior.update({e["step"]: e for e in entries})
+                entries = [prior[k] for k in sorted(prior)]
             final = ArtifactRef(**entries[-1]["model"])
             write_json(
                 workspace / "metrics/metrics.json",
@@ -196,9 +239,7 @@ class SFTStageTrainer:
                     "tie_weight": cfg.objective.tying.weight,
                 },
             )
-            write_json(
-                workspace / "checkpoint_index/index.json", {"checkpoints": entries}
-            )
+            write_json(workspace / "checkpoint_index/index.json", {"checkpoints": entries})
         return StageResult(
             {
                 "final_model": final,

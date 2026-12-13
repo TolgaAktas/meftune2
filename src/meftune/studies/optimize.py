@@ -8,6 +8,7 @@ from pathlib import Path
 
 from meftune.artifacts.manifest import ArtifactRef, load_ref
 from meftune.artifacts.store import digest, encoded, write_json
+from meftune.orchestration.plan import public_settings
 
 
 def candidates(space):
@@ -146,7 +147,7 @@ def run_study(experiment, space, root):
     from meftune.orchestration.ledger import initialize, workspace
     from meftune.orchestration.plan import build_plan
 
-    scope = asdict(experiment)
+    scope = public_settings(asdict(experiment))
     ids = {s.kind: s.id for s in experiment.stages}
     for required in ("sft", "infer", "evaluate"):
         if required not in ids:

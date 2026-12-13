@@ -220,6 +220,9 @@ class Deployment:
     image_release: str | None = None
     gpus_per_node: int = 8
     poll_seconds: float = 5.0
+    spot_queue_url: str | None = None
+    warning_grace_seconds: int = 75
+    node_failure_retries: int = 3
 
 
 @dataclass

@@ -6,7 +6,9 @@ HeadNode:
   Image: {CustomAmi: '${oc.env:MEFTUNE_CPU_AMI}'}
   Networking: {SubnetId: '${oc.env:MEFTUNE_SUBNET}'}
   Ssh: {KeyName: '${oc.env:MEFTUNE_KEY_PAIR}'}
-  Iam: {S3Access: [{BucketName: '${oc.env:MEFTUNE_ARTIFACT_BUCKET}'}]}
+  Iam:
+    S3Access: [{BucketName: '${oc.env:MEFTUNE_ARTIFACT_BUCKET}', EnableWriteAccess: true}]
+    AdditionalIamPolicies: [{Policy: '${oc.env:MEFTUNE_SPOT_READER_ARN}'}]
 Scheduling:
   Scheduler: slurm
   SlurmQueues:
@@ -15,7 +17,7 @@ Scheduling:
       Image: {CustomAmi: '${oc.env:MEFTUNE_CPU_AMI}'}
       Networking: {SubnetIds: ['${oc.env:MEFTUNE_SUBNET}']}
       ComputeResources: [{Name: prep, Instances: [{InstanceType: m7i.4xlarge}], MinCount: 0, MaxCount: 2}]
-      Iam: {S3Access: [{BucketName: '${oc.env:MEFTUNE_ARTIFACT_BUCKET}'}]}
+      Iam: {S3Access: [{BucketName: '${oc.env:MEFTUNE_ARTIFACT_BUCKET}', EnableWriteAccess: true}]}
     - Name: gpu
       CapacityType: SPOT
       Image: {CustomAmi: '${oc.env:MEFTUNE_GPU_AMI}'}
@@ -26,7 +28,7 @@ Scheduling:
           MinCount: 0
           MaxCount: 3
           Efa: {Enabled: true}
-      Iam: {S3Access: [{BucketName: '${oc.env:MEFTUNE_ARTIFACT_BUCKET}'}]}
+      Iam: {S3Access: [{BucketName: '${oc.env:MEFTUNE_ARTIFACT_BUCKET}', EnableWriteAccess: true}]}
 SharedStorage:
   - Name: workspace
     StorageType: FsxLustre
