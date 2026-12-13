@@ -93,6 +93,11 @@ class StageConfig:
 
 
 @dataclass
+class FixtureText(StageConfig):
+    text: str = MISSING
+
+
+@dataclass
 class Preparation(StageConfig):
     split: str = MISSING
 
@@ -176,6 +181,7 @@ class Tracking:
 @dataclass
 class ExperimentConfig:
     run_root: str = MISSING
+    artifact_root: str | None = None
     tracking: Tracking = MISSING
     model: ModelConfig | None = None
     panel: DatasetConfig | None = None

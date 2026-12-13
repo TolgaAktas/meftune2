@@ -3,7 +3,14 @@
 from dataclasses import dataclass
 from typing import Protocol
 
-from meftune.configuration.schema import RL, SFT, Inference, Preparation, StageConfig
+from meftune.configuration.schema import (
+    RL,
+    SFT,
+    FixtureText,
+    Inference,
+    Preparation,
+    StageConfig,
+)
 
 
 @dataclass(frozen=True)
@@ -19,6 +26,7 @@ class StageContract:
     inputs: dict[str, Port]
     outputs: dict[str, str]
     role: str
+    handler: str | None = None
 
 
 model = Port(("model",))
@@ -26,6 +34,16 @@ tasks = Port(("dataset", "sft_data", "rl_data"), many=True)
 training_outputs = {"final_model": "model", "checkpoint_index": "checkpoint_index", "metrics": "metrics"}
 
 STAGES = {
+    "fixture_write": StageContract(
+        FixtureText, {}, {"text": "text"}, "cpu", "meftune.stages.fixtures.WriteText"
+    ),
+    "fixture_read": StageContract(
+        StageConfig,
+        {"source": Port(("text",))},
+        {"receipt": "receipt"},
+        "cpu",
+        "meftune.stages.fixtures.ReadText",
+    ),
     "curate": StageContract(
         StageConfig,
         {"model": Port(("model",), optional=True), "mixtures": Port(("mixture",), many=True)},

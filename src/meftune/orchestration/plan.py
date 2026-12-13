@@ -40,6 +40,7 @@ class RunPlan:
     tracking: dict
     bindings: dict
     stages: list[StageSpec]
+    artifact_root: str | None = None
 
 
 def public_settings(value):
@@ -249,6 +250,8 @@ def build_plan(config: ExperimentConfig) -> RunPlan:
         "bindings": bindings,
         "stages": stages,
     }
+    if config.artifact_root is not None:
+        payload["artifact_root"] = config.artifact_root
     encoded = json.dumps(
         {**payload, "stages": [asdict(s) for s in stages]},
         sort_keys=True,

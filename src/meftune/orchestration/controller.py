@@ -1,0 +1,137 @@
+"""Single-owner local stage orchestration. Workers write results; the controller publishes them."""
+
+import json
+import uuid
+from dataclasses import asdict
+from pathlib import Path
+
+from meftune.artifacts.manifest import ArtifactRef, load_ref
+from meftune.artifacts.publisher import StagePublisher
+from meftune.artifacts.store import (
+    ArtifactError,
+    digest,
+    encoded,
+    open_store,
+    write_json,
+)
+from meftune.infrastructure.local import RunError, exclusive, observe_worker
+from meftune.orchestration.ledger import read_plan, status
+
+
+def worker_request(plan, ledger, spec, attempt_id):
+    bindings, artifacts, input_digests = {}, {}, {}
+    producers = {stage["id"]: stage for stage in ledger["stages"]}
+    for port, value in spec["inputs"].items():
+        input_digests[port] = []
+        for uri in value if isinstance(value, list) else [value]:
+            if uri.startswith("config://"):
+                name = uri.removeprefix("config://")
+                config = plan["bindings"][name]
+                if not name.startswith("artifacts."):
+                    bindings.setdefault(port, []).append(config)
+                    input_digests[port].append(digest(encoded(config)))
+                    continue
+                settings = dict(config["settings"])
+                if not settings["manifest"].startswith("s3://"):
+                    settings["manifest"] = str(Path(ledger["submission_directory"]) / settings["manifest"])
+                ref = ArtifactRef(**settings)
+            else:
+                producer, key = uri.removeprefix("stage://").split("/", 1)
+                _, manifest = load_ref(ArtifactRef(**producers[producer]["manifest"]))
+                ref = ArtifactRef(**manifest["outputs"][key])
+            artifacts.setdefault(port, []).append(asdict(ref))
+            input_digests[port].append(ref.digest)
+    return {
+        "producer": {
+            "run_id": ledger["run_id"],
+            "stage_id": spec["id"],
+            "attempt_id": attempt_id,
+            "fence": attempt_id,
+            "plan_fingerprint": ledger["plan_fingerprint"],
+            "code_fingerprint": ledger["code_fingerprint"],
+            "input_digests": input_digests,
+        },
+        "stage": spec,
+        "bindings": bindings,
+        "artifacts": artifacts,
+    }
+
+
+def _drive_stage(run, plan, ledger, spec, record, store, retry):
+    publisher = StagePublisher(store, f"{run.name}/{record['path']}")
+    history = record["attempts"]
+    if record["status"] == "succeeded":
+        load_ref(ArtifactRef(**record["manifest"]))
+        return
+
+    def save(state):
+        record["status"] = state
+        history[-1]["status"] = state
+        write_json(run / "ledger.json", ledger)
+
+    while True:
+        if not history or record["status"] == "failed":
+            if history and not retry:
+                raise RunError(history[-1]["error"])
+            previous = history[-1]["attempt_id"] if history else None
+            attempt_id = uuid.uuid4().hex
+            history.append(
+                {
+                    "attempt_id": attempt_id,
+                    "previous_fence": previous,
+                    "job_key": f"{run.name}/{spec['id']}/{attempt_id}",
+                }
+            )
+            save("submitted")
+            retry = False
+        attempt_record = history[-1]
+        fence = attempt_record["attempt_id"]
+        attempt = run / record["path"] / "attempts" / fence
+        attempt.mkdir(parents=True, exist_ok=True)
+        publisher.begin(fence, attempt_record["previous_fence"])
+        ref = publisher.recover(fence)
+        if ref is None:
+            request_path = attempt / "request.json"
+            request = worker_request(plan, ledger, spec, fence)
+            if request_path.exists():
+                if json.loads(request_path.read_bytes()) != request:
+                    raise RunError(f"{attempt}: frozen worker request changed")
+            else:
+                write_json(request_path, request)
+            for state, detail in observe_worker(attempt):
+                if state == "publishing":
+                    save("publishing")
+                    try:
+                        ref = publisher.publish(request["producer"], attempt, spec["outputs"], detail)
+                    except ArtifactError as exc:
+                        # A broken closed inventory needs a new attempt. An I/O interruption can retry it.
+                        attempt_record["error"] = str(exc)
+                        save("failed")
+                else:
+                    attempt_record.update(detail)
+                    save(state)
+        if ref is not None:
+            record["manifest"] = asdict(ref)
+            save("succeeded")
+            return
+
+
+def reconcile(run, *, retry_failed):
+    with exclusive(run / "controller.lock"):
+        ledger = status(run)
+        plan = read_plan(run, ledger)
+        store = open_store(ledger["store_root"])
+        ledger["status"] = "running"
+        ledger.pop("error", None)
+        write_json(run / "ledger.json", ledger)
+        for spec, record in zip(plan["stages"], ledger["stages"], strict=True):
+            try:
+                _drive_stage(run, plan, ledger, spec, record, store, retry_failed)
+            except Exception as exc:
+                # A closed result in "publishing" remains eligible for publication on resume.
+                ledger.update(status="failed", error=f"{ledger['run_id']}/{spec['id']}: {exc}")
+                write_json(run / "ledger.json", ledger)
+                raise RunError(ledger["error"]) from exc
+        ledger["status"] = "succeeded"
+        write_json(run / "ledger.json", ledger)
+        return ledger

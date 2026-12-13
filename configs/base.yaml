@@ -1,4 +1,5 @@
 # @package _global_
 run_root: run_artifacts
+artifact_root: null  # defaults to run_root; may also be an s3:// prefix
 tracking: {project: meftune2}
 artifacts: {}

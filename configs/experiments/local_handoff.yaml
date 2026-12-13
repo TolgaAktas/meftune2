@@ -1,0 +1,12 @@
+# @package _global_
+defaults: [/base, _self_]
+stages:
+  - id: produce
+    kind: fixture_write
+    text: "MEFTune local handoff"
+    inputs: {}
+    resources: {queue: cpu, nodes: 1}
+  - id: consume
+    kind: fixture_read
+    inputs: {source: 'stage://produce/text'}
+    resources: {queue: cpu, nodes: 1}

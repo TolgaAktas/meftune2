@@ -1,8 +1,8 @@
 # MEFTune implementation and experiment tickets
 
-**C01 is complete. C02 is next.** At EXP-06, decide whether the held-out 4B results against both SFT baselines justify spending compute on RLVR and replication.
+**C01 and C02 are complete. C03 is next.** At EXP-06, decide whether the held-out 4B results against both SFT baselines justify spending compute on RLVR and replication.
 
-Read the tables from top to bottom for the recommended execution order. **Needs** lists direct dependencies. Tickets with satisfied dependencies can proceed in parallel. `IMP` tickets deliver reusable software or qualify an execution environment. `EXP` tickets use those capabilities to publish a dataset manifest, recipe, result, or research decision. IDs are stable so future commits can reference them. IMP-01 and IMP-02 are implemented and tested. The remaining tickets are open.
+Read the tables from top to bottom for the recommended execution order. **Needs** lists direct dependencies. Tickets with satisfied dependencies can proceed in parallel. `IMP` tickets deliver reusable software or qualify an execution environment. `EXP` tickets use those capabilities to publish a dataset manifest, recipe, result, or research decision. IDs are stable so future commits can reference them. IMP-01 through IMP-04 are implemented and tested.
 
 The repository includes an installable CPU planner and a local length-filtered dataset. The existing curation manifest records **208,696** intact SFT rows at or below 16,384 tokens, before problem grouping, contamination checks and holdouts. EXP-01 starts from that evidence. For each experiment, retain the resolved config, input and checkpoint digests, per-item results where applicable, and the run manifest that supports the reported numbers.
 
@@ -12,7 +12,19 @@ From the checkout, install with `python -m pip install -e .` in a virtual enviro
 meftune plan --experiment sft_rl_evaluate -- _decode_rl.resources.nodes=2
 ```
 
-Run the planner checks with `python -m unittest discover -s tests`. The `stages` array gives execution order. Each stage’s `dependencies` lists the earlier stages whose artifacts it reads.
+The `stages` array gives execution order. Each stage’s `dependencies` lists the earlier stages whose artifacts it reads.
+
+Run the two-stage CPU fixture on Linux or macOS with:
+
+```sh
+meftune run --experiment local_handoff --run-id demo
+meftune status demo
+meftune resume demo
+```
+
+The producer writes a text artifact. The consumer checks its SHA-256 digest and records a receipt. Under `run_artifacts/demo/`, `ledger.json` lists stages, attempt IDs, worker PIDs and accepted manifests. Each stage publishes its public output map at `output/manifest.json` after its files are complete. After a controller interruption, `resume` reattaches to a live worker, finishes a pending publication, or retries a failed worker in a new attempt. Use the same installed code and run root for recovery.
+
+The default artifact store is the local run root. To publish to S3, install `.[s3]` and pass `-- artifact_root=s3://BUCKET/PREFIX` to `run`. Keep the local ledger and attempts for recovery. Install `.[test]` and run `python -m unittest discover -s tests -v` to include the emulated S3 contract tests.
 
 ## Commit order
 
