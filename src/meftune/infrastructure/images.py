@@ -38,7 +38,7 @@ def shell(argv, *, data=None, env=None):
     return result.stdout.decode().strip()
 
 
-def image_build(spec_path, out, *, preview=False):
+def image_build(spec_path, out, *, preview=False, containers_only=False):
     import boto3
 
     cfg = OmegaConf.to_container(OmegaConf.load(spec_path), resolve=True)
@@ -57,7 +57,7 @@ def image_build(spec_path, out, *, preview=False):
     session = boto3.Session(region_name=region, profile_name=cfg.get("profile"))
     if session.client("sts").get_caller_identity()["Account"] != account:
         raise RunError("Image account mismatch")
-    if str(cfg["parallelcluster"]) not in shell(["pcluster", "version"]):
+    if not containers_only and str(cfg["parallelcluster"]) not in shell(["pcluster", "version"]):
         raise RunError("ParallelCluster version mismatch")
     ecr = session.client("ecr")
     s3 = session.client("s3")
@@ -127,6 +127,8 @@ def image_build(spec_path, out, *, preview=False):
                 checksum = get_digest()
             image = f"{registry}/{repo}@{checksum}"
             release["containers"][role] = image
+            if containers_only:
+                continue
             bootstrap = """#!/bin/bash
 set -euo pipefail
 apt-get update

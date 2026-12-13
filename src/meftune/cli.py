@@ -85,6 +85,8 @@ def main(argv=None) -> int:
         "build"
     )
     build.add_argument("--spec", type=Path, required=True)
+    build.add_argument("--containers-only", action="store_true",
+                       help="Build and publish both ECR runtimes without creating AMIs")
     build.add_argument(
         "--output", type=Path, default=Path("run_artifacts/images/release.json")
     )
@@ -107,7 +109,7 @@ def main(argv=None) -> int:
         elif args.command == "image":
             from meftune.infrastructure.images import image_build
 
-            result = image_build(args.spec, args.output, preview=args.plan)
+            result = image_build(args.spec, args.output, preview=args.plan, containers_only=args.containers_only)
         elif args.command == "study":
             from importlib.resources import files
 
