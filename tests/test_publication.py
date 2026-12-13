@@ -98,6 +98,22 @@ class PublicationCases:
             self.publisher.begin("another", previous="retry")
         self.assertEqual(accepted, self.publisher.recover("retry"))
 
+    def test_named_parquet_is_recoverable_after_seal(self):
+        self.inventory["public_files"] = {"sft/train.parquet": ["train", "sample"]}
+        with (
+            patch.object(self.store, "publish_copy", side_effect=OSError("copy interrupted")),
+            self.assertRaises(OSError),
+        ):
+            self.publish()
+        self.assertEqual(self.store.read_version(self.publisher.manifest), (None, None))
+        ref = self.publisher.recover("first")
+        public = "run/00_producer/output/sft/train.parquet"
+        self.assertEqual(self.store.read_version(public)[0], b"closed payload")
+        self.assertEqual(self.publisher.recover("first"), ref)
+        self.assertEqual(
+            load_ref(ref)[1]["public_files"]["sft/train.parquet"]["sha256"], digest(b"closed payload")
+        )
+
     def test_interrupted_upload_retries_closed_inventory(self):
         with (
             patch.object(self.store, "create_file", side_effect=OSError("upload interrupted")),

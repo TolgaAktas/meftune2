@@ -35,6 +35,10 @@ class StagePublisher:
         self.store.cas(self.head, encoded({"fence": fence}), version)
 
     def _finish(self, manifest):
+        for name, entry in manifest.get("public_files", {}).items():
+            self.store.publish_copy(
+                entry["source"], f"{self.stage_key}/output/{name}", entry["size"], entry["sha256"]
+            )
         checksum = create_json(self.store, self.manifest, manifest)
         return ArtifactRef("stage", self.store.location(self.manifest), checksum)
 
@@ -61,6 +65,7 @@ class StagePublisher:
             return self._finish(state["sealed"])
 
         refs = {}
+        payloads = {}
         for name, inventory in result["outputs"].items():
             if "ref" in inventory:
                 ref = ArtifactRef(**inventory["ref"])
@@ -80,6 +85,11 @@ class StagePublisher:
                         raise ArtifactError(f"Invalid closed file: {source}")
                     seen.add(path)
                     self.store.create_file(f"{prefix}/files/{path}", source, entry["size"], entry["sha256"])
+                    payloads[name, path] = {
+                        "source": f"{prefix}/files/{path}",
+                        "size": entry["size"],
+                        "sha256": entry["sha256"],
+                    }
                 artifact = {
                     "schema_version": 1,
                     "kind": expected[name],
@@ -101,6 +111,22 @@ class StagePublisher:
             "outputs": refs,
             "counters": result["counters"],
         }
+        if result.get("public_files"):
+            public = {}
+            for name, address in result["public_files"].items():
+                parts = relative(name).split("/")
+                if parts[0] in {"artifacts", "manifest.json", "manifest.json.lock"}:
+                    raise ArtifactError(f"Reserved public output path: {name}")
+                if any("/".join(parts[:i]) in result["public_files"] for i in range(1, len(parts))):
+                    raise ArtifactError("A public output path is also a directory")
+                if (
+                    not isinstance(address, (list, tuple))
+                    or len(address) != 2
+                    or tuple(address) not in payloads
+                ):
+                    raise ArtifactError(f"No closed payload for public output {name}")
+                public[name] = payloads[tuple(address)]
+            manifest["public_files"] = public
         try:
             self.store.cas(self.head, encoded({"fence": fence, "sealed": manifest}), version)
         except Conflict:

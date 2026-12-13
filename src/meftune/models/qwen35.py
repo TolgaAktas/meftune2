@@ -21,11 +21,13 @@ class Qwen35Renderer:
     def _template(self, messages, generation):
         return self.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=generation)
 
-    def count_tokens(self, messages):
+    def count_tokens(self, messages, *, generation=False):
+        if isinstance(messages, str):
+            return len(self.tokenizer(messages, add_special_tokens=False, truncation=False)["input_ids"])
         ids = self.tokenizer.apply_chat_template(
             messages,
             tokenize=True,
-            add_generation_prompt=False,
+            add_generation_prompt=generation,
             return_dict=False,
             truncation=False,
             padding=False,

@@ -2,3 +2,6 @@ id: curate
 kind: curate
 inputs: {model: '???', mixtures: '???'}
 resources: {queue: cpu, nodes: 1}
+workers: 1
+problem_aliases: {}
+artifact_model_config: ${oc.select:model,null}

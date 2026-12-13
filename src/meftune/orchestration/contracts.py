@@ -1,11 +1,12 @@
 """Stage metadata for offline planning. Worker implementations can load backends lazily."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 
 from meftune.configuration.schema import (
     RL,
     SFT,
+    Curation,
     FixtureText,
     Inference,
     Preparation,
@@ -45,10 +46,15 @@ STAGES = {
         "meftune.stages.fixtures.ReadText",
     ),
     "curate": StageContract(
-        StageConfig,
-        {"model": Port(("model",), optional=True), "mixtures": Port(("mixture",), many=True)},
+        Curation,
+        {
+            "model": Port(("model",), optional=True),
+            "mixtures": Port(("mixture",), many=True),
+            "holdouts": Port(("dataset",), many=True, optional=True),
+        },
         {},
         "cpu",
+        "meftune.stages.curate.Curate",
     ),
     "prepare_sft": StageContract(Preparation, {"model": model, "data": Port(("sft_data",))}, {}, "cpu"),
     "sft": StageContract(
@@ -97,12 +103,14 @@ class StageContext:
     workspace: str
     publication_fence: str
     stage: StageConfig
+    required_outputs: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
 class StageResult:
     outputs: dict
     counters: dict[str, float]
+    public_files: dict[str, tuple[str, str]] = field(default_factory=dict)
 
 
 class Stage(Protocol):

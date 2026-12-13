@@ -10,6 +10,7 @@ from meftune.configuration.compose import ConfigError
 from meftune.configuration.schema import (
     RL,
     SFT,
+    Curation,
     DatasetConfig,
     ExperimentConfig,
     Inference,
@@ -83,6 +84,8 @@ def resource_request(stage: StageConfig) -> dict:
 
 def validate_stage(stage: StageConfig, models: list[ModelConfig]) -> None:
     path = f"stages.{stage.id}"
+    if isinstance(stage, Curation) and stage.workers < 1:
+        raise ConfigError(f"{path}.workers: expected a positive worker count")
     for model in models:
         if stage.kind in {"sft", "rl", "infer"} and stage.kind not in model.supported_stages:
             raise ConfigError(f"{path}.inputs: model '{model.source}' does not support {stage.kind}")
@@ -134,6 +137,7 @@ def stage_outputs(stage: StageConfig, mixtures: list[MixtureConfig]) -> dict[str
             for dest in source.stages
             for split in source.split
         }
+        outputs["report"] = "curation_report"
     elif isinstance(stage, Preparation):
         if not re.fullmatch(r"[A-Za-z0-9_-]+", stage.split):
             raise ConfigError(f"stages.{stage.id}.split: expected a split name")

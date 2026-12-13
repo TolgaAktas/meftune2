@@ -41,6 +41,7 @@ def _poll_or_launch(attempt: Path, process=None):
             process = subprocess.Popen(
                 [sys.executable, "-m", "meftune.infrastructure.worker", str(attempt), str(claim.fileno())],
                 stdin=subprocess.DEVNULL,
+                cwd=json.loads((attempt / "request.json").read_bytes()).get("working_directory"),
                 stdout=log,
                 stderr=log,
                 pass_fds=(claim.fileno(),),

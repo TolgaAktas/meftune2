@@ -127,6 +127,16 @@ class LocalStore:
                 verify_file(self, key, size, sha256)
             sync_dir(path.parent)
 
+    def publish_copy(self, source, target, size, sha256):
+        path = Path(self.location(target))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            os.link(self.location(source), path)
+        except FileExistsError:
+            if not os.path.samefile(self.location(source), path):
+                verify_file(self, target, size, sha256)
+        sync_dir(path.parent)
+
 
 class S3Store:
     def __init__(self, root, client=None):
@@ -239,6 +249,44 @@ class S3Store:
             with suppress(Exception):
                 self.client.abort_multipart_upload(**args)
             raise
+
+    def publish_copy(self, source, target, size, sha256):
+        # Copy ranges within S3 and conditionally commit. No training data passes through the controller.
+        obj = self._object(target)
+        origin = self._object(source)
+        try:
+            verify_file(self, target, size, sha256)
+        except FileNotFoundError:
+            pass
+        else:
+            return
+        try:
+            if not size:
+                self.cas(target, b"", None)
+                return
+            upload = self.client.create_multipart_upload(**obj)["UploadId"]
+            args = {**obj, "UploadId": upload}
+            parts = []
+            chunk = max(64 * 1024**2, (size + 9999) // 10000)
+            try:
+                for n, start in enumerate(range(0, size, chunk), 1):
+                    part = self.client.upload_part_copy(
+                        **args,
+                        PartNumber=n,
+                        CopySource=origin,
+                        CopySourceRange=f"bytes={start}-{min(start + chunk, size) - 1}",
+                    )
+                    parts.append({"PartNumber": n, "ETag": part["CopyPartResult"]["ETag"]})
+                with self._conditional(target):
+                    self.client.complete_multipart_upload(
+                        **args, MultipartUpload={"Parts": parts}, IfNoneMatch="*"
+                    )
+            except BaseException:
+                with suppress(Exception):
+                    self.client.abort_multipart_upload(**args)
+                raise
+        except Conflict:
+            verify_file(self, target, size, sha256)
 
 
 def open_store(root):

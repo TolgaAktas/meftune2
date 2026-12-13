@@ -38,7 +38,15 @@ def execute(attempt: Path):
         },
         spec["id"],
     )
-    context = StageContext(owner["run_id"], stage.id, attempt.name, str(attempt), owner["fence"], stage)
+    context = StageContext(
+        owner["run_id"],
+        stage.id,
+        attempt.name,
+        str(attempt),
+        owner["fence"],
+        stage,
+        tuple(request.get("required_outputs", [])),
+    )
     inputs = StageInputs(request["bindings"], {})
     for port, entries in request["artifacts"].items():
         inputs.artifacts[port] = []

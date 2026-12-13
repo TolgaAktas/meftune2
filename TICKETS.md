@@ -1,8 +1,8 @@
 # MEFTune implementation and experiment tickets
 
-**C01 through C03 are complete. C04 is next.** At EXP-06, decide whether the held-out 4B results against both SFT baselines justify spending compute on RLVR and replication.
+**C01 through C04 are complete. C05 is next.** At EXP-06, decide whether the held-out 4B results against both SFT baselines justify spending compute on RLVR and replication.
 
-Read the tables from top to bottom for the recommended execution order. **Needs** lists direct dependencies. Tickets with satisfied dependencies can proceed in parallel. `IMP` tickets deliver reusable software or qualify an execution environment. `EXP` tickets use those capabilities to publish a dataset manifest, recipe, result, or research decision. IDs are stable so future commits can reference them. IMP-01 through IMP-06 are implemented and tested.
+Read the tables from top to bottom for the recommended execution order. **Needs** lists direct dependencies. Tickets with satisfied dependencies can proceed in parallel. `IMP` tickets deliver reusable software or qualify an execution environment. `EXP` tickets use those capabilities to publish a dataset manifest, recipe, result, or research decision. IDs are stable so future commits can reference them. IMP-01 through IMP-08 are implemented and tested.
 
 The repository includes an installable CPU planner and a local length-filtered dataset. The existing curation manifest records **208,696** intact SFT rows at or below 16,384 tokens, before problem grouping, contamination checks and holdouts. EXP-01 starts from that evidence. For each experiment, retain the resolved config, input and checkpoint digests, per-item results where applicable, and the run manifest that supports the reported numbers.
 
@@ -34,7 +34,13 @@ Install the CPU input libraries with `python -m pip install -e '.[inputs,test]'`
 
 `model.intent=initialize` loads portable weights. A `branch` records its parent location and digest for a new trajectory. A `resume` requires matching native state. For resume or a native-state branch, supply `model.native` with `run_id`, `stage_id`, `stage_kind` and `compatibility_digest`. The checkpoint's `meftune/checkpoint.json` records those values, `schema_version: 1`, the optimizer `step`, a `components` map of state names to relative filenames, and a `sha256` map covering those files. Required components are model, optimizer, scheduler, RNG, cursor and trainer state, plus rollout state for RL. C10 implements backend checkpoint production and restore. [Resolver](src/meftune/artifacts/models.py)
 
-The Nemotron adapter streams source rows and retains UUID, source attribution, reasoning, final answer and verifier reference. `prepare_sft_record` counts the complete templated demonstration before packing. `ExcludedRecord` identifies rejected rows by UUID and reason, with the measured length for over-limit rows. Generation receives only the initial question and optional system instruction. Mixture routing and math grading follow in C04. [Nemotron adapter](src/meftune/data_mixture/nemotron_sft_math_v4.py)
+The Nemotron adapter streams source rows and retains UUID, source attribution, reasoning, final answer and verifier reference. `prepare_sft_record` counts the complete templated demonstration before packing. `ExcludedRecord` identifies rejected rows by UUID and reason, with the measured length for over-limit rows. Generation receives only the initial question and optional system instruction. [Nemotron adapter](src/meftune/data_mixture/nemotron_sft_math_v4.py)
+
+### Curation and grading
+
+Install `.[inputs,grading,test]` and run `meftune run --experiment curate_sft --run-id curate-01` to publish the configured splits. Each accepted stage exposes `output/<stage>/<split>.parquet`, `curation.json` and `exclusions.jsonl` through its committed manifest. Source weights allocate capped samples without replacement and control interleaving. An uncapped job exhausts eligible sources. Stage and split ratios route whole problems. Supply benchmark datasets as holdouts and reviewed equivalent group IDs as aliases before sampling. The report records source counts, token totals and exclusions.
+
+The dataset adapters grade saved responses. Nemotron and MATH-500 use the pinned Math-Verify final-expression protocol. GSM8K uses the packaged harness task and records both official filters, with strict-match as primary. Invalid references are excluded from accuracy denominators. An unparseable prediction with a valid reference scores zero. C18 covers restoration of missing RL prompts.
 
 ## Commit order
 

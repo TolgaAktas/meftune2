@@ -14,7 +14,7 @@ class SourceRecord:
     source: str
     dataset: str
     subset: str
-    license: str
+    license: str | None
     url: str | None
     user_url: str | None
     username: str | None
@@ -37,6 +37,20 @@ class EvaluationRecord:
     draw_id: str
     completion: str
     verifier: dict
+    source_id: str = ""
+    checkpoint_id: str = ""
+    decoding_profile: str = ""
+
+    def result(self, status, metrics):
+        return EvaluationResult(
+            self.sample_id,
+            self.draw_id,
+            status,
+            metrics,
+            self.source_id,
+            self.checkpoint_id,
+            self.decoding_profile,
+        )
 
 
 @dataclass(frozen=True)
@@ -45,6 +59,9 @@ class EvaluationResult:
     draw_id: str
     status: str
     metrics: dict[str, float]
+    source_id: str = ""
+    checkpoint_id: str = ""
+    decoding_profile: str = ""
 
 
 class ExcludedRecord(ValueError):

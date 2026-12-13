@@ -89,6 +89,8 @@ def mixture(raw, path: str) -> MixtureConfig:
             if isinstance(source.get(key), str):
                 source[key] = [source[key]]
     result = typed(MixtureConfig, {**raw, "members": members}, path)
+    if result.sampling.unit != "examples" or result.sampling.replacement:
+        raise ConfigError(f"{path}.sampling: expected examples sampled without replacement")
     if not result.sources:
         raise ConfigError(f"{path}.sources: select at least one source")
     for i, source in enumerate(result.sources):

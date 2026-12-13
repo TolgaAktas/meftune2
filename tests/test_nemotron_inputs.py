@@ -60,12 +60,11 @@ class DatasetInputs(unittest.TestCase):
         another = self.data.normalize({**row, "uuid": "trace-2", "problem": " What   is 6 × 7? "})
         self.assertEqual(record.problem_id, another.problem_id)
         self.assertNotEqual(record.sample_id, another.sample_id)
-        with self.assertRaisesRegex(ValueError, "grading protocol"):
-            self.data.evaluate([])
+        self.assertEqual(self.data.grading_spec, "final_math_v1")
 
     def test_training_only_dataset_rejected_for_scoring(self):
         config = compose_experiment("evaluate_only")
-        config.panel = self.data.settings
+        config.panel = replace(self.data.settings, supported_stages=["sft"])
         with self.assertRaisesRegex(ConfigError, "does not declare dataset evaluation"):
             build_plan(config)
 

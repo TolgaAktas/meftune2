@@ -66,6 +66,18 @@ def worker_request(plan, ledger, spec, attempt_id):
     if any(ref["kind"] == "model" for refs in artifacts.values() for ref in refs):
         root = Path(ledger["submission_directory"]) / plan["run_root"]
         request["model_cache"] = str(root / ".cache" / "models")
+    if spec["kind"] == "curate":
+        prefix = f"stage://{spec['id']}/"
+        request["required_outputs"] = sorted(
+            {
+                uri.removeprefix(prefix)
+                for consumer in plan["stages"]
+                for value in consumer["inputs"].values()
+                for uri in (value if isinstance(value, list) else [value])
+                if uri.startswith(prefix)
+            }
+        )
+        request["working_directory"] = ledger["submission_directory"]
     return request
 
 

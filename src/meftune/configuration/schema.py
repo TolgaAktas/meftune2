@@ -58,6 +58,7 @@ class SourceConfig:
     split_ratios: list[float] | None = None
     max_tokens_per_sample: int | None = None
     dataset_path: str | None = None
+    revision: str | None = None
     hf_split: str | None = None
     hf_subset: str | None = None
     hf_kwargs: dict[str, Any] = field(default_factory=dict)
@@ -107,6 +108,13 @@ class StageConfig:
 @dataclass
 class FixtureText(StageConfig):
     text: str = MISSING
+
+
+@dataclass
+class Curation(StageConfig):
+    workers: int = 1
+    problem_aliases: dict[str, str] = field(default_factory=dict)
+    artifact_model_config: dict[str, Any] | None = None
 
 
 @dataclass

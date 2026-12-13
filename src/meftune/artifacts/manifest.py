@@ -78,4 +78,7 @@ def capture_outputs(workspace: Path, expected: dict, result):
         if not files:
             raise ArtifactError(f"Empty output inventory: {name}")
         outputs[name] = {"directory": value, "files": files}
-    return {"outputs": outputs, "counters": result.counters}
+    closed = {"outputs": outputs, "counters": result.counters}
+    if result.public_files:
+        closed["public_files"] = result.public_files
+    return closed

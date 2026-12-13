@@ -3,20 +3,19 @@
 import re
 from dataclasses import dataclass
 
-from meftune.artifacts.store import digest, encoded
-from meftune.configuration.schema import DatasetConfig
 from meftune.data_mixture.base import DatasetAdapter
+from meftune.data_mixture.math_grading import MathConfig, MathGrading
 from meftune.data_mixture.schema import ExcludedRecord, NormalizedRecord, SourceRecord
 
 _TOOL_MARKUP = re.compile(r"</?tool_(?:call|response)(?:\s[^>]*)?>", re.IGNORECASE)
 
 
 @dataclass
-class NemotronSFTConfig(DatasetConfig):
+class NemotronSFTConfig(MathConfig):
     response_subset: str = "cot"
 
 
-class NemotronSFTMath(DatasetAdapter[NemotronSFTConfig]):
+class NemotronSFTMath(MathGrading, DatasetAdapter[NemotronSFTConfig]):
     settings_type = NemotronSFTConfig
 
     def normalize(self, row):
@@ -79,7 +78,7 @@ class NemotronSFTMath(DatasetAdapter[NemotronSFTConfig]):
             user_url=row.get("user_url"),
             username=row.get("username"),
         )
-        sample_id = digest(encoded([s.dataset_path, s.hf_subset, s.hf_split, uid]))
+        sample_id = self.sample_key(uid)
         return NormalizedRecord(
             sample_id,
             self.problem_key(row["problem"]),
@@ -95,6 +94,3 @@ class NemotronSFTMath(DatasetAdapter[NemotronSFTConfig]):
         # Generation starts from the source's initial question and optional system instruction.
         first_user = next(i for i, m in enumerate(record.messages) if m["role"] == "user")
         return [dict(m) for m in record.messages[: first_user + 1]]
-
-    def evaluate(self, records):
-        raise ValueError("Nemotron SFT has no configured grading protocol")

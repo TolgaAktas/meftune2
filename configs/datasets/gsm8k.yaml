@@ -4,3 +4,6 @@ hf_subset: main
 hf_split: test
 harness_task: gsm8k
 supported_stages: [evaluate]
+revision: 740312add88f781978c0658806c59bc2815b9866
+harness_version: 0.4.13
+primary_filter: strict-match
