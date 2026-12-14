@@ -54,3 +54,9 @@ python research/nemotron_4b/campaign.py --bindings /fsx/study/bindings.json \
 ```
 
 If CPU preparation has already published the tokenized train and validation artifacts, copy their binding file to the controller and run `python research/nemotron_4b/warm_cache.py --bindings /fsx/study/prepared-s3.json --run-root /fsx/runs` before starting the campaign. The command verifies both artifacts and installs them under the content-based keys used by the preparation stages. A change to the tokenizer, template, library versions or source produces a different cache key.
+
+## Tracking the SFT sample budget
+
+In each 50,000-example tuning trial and the full-data refit, score the same 64 development examples with clean teacher-forced next-token loss at step zero, every 100 optimizer updates, and at the last update. This is a forward-only measurement. `metrics/convergence.json` records the panel IDs, whether they occur in training, and the unique examples and original input tokens consumed from the one-pass sequential roster at each observation. With the registered batch, each interval covers 2,400 examples. Both views of an example count once.
+
+At completion, `earliest_sustained` is the first measured point whose loss and every subsequent measurement stay within 0.01 nats/token of the best observed panel loss, with at least two later checks. A null value means the trace did not establish an early plateau at this resolution. The full refit's development panel is included in its training data. Use the disjoint tuning-trial curves to estimate a smaller future screening budget, then check that the reduced budget preserves recipe rankings on the scored endpoint. The rule does not stop training.

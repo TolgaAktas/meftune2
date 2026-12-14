@@ -14,6 +14,7 @@ artifacts:
 _prepare: {inputs: {data: 'config://artifacts.tune', model: 'config://model'}}
 _prepare_dev: {id: prepare_dev, split: validation, inputs: {data: 'config://artifacts.dev', model: 'config://model'}}
 _fit:
+  convergence_every_steps: 100
   inputs: {data: 'stage://prepare/train', validation: 'stage://prepare_dev/validation', model: 'config://model'}
   sft_config:
     num_train_epochs: 1

@@ -127,14 +127,17 @@ class Metrics:
                 f.write(json.dumps(row, allow_nan=False) + "\n")
                 f.flush()
                 os.fsync(f.fileno())
-            if self.wandb:
-                try:
-                    self.wandb.log(row, step=step)
-                except Exception as exc:  # noqa: BLE001
-                    (self.root / "tracking_status.txt").write_text(
-                        f"Local journal active: {type(exc).__name__}\n"
-                    )
-                    self.wandb = None
+            self.track(row, step)
         self.clock = now
         self.pending = None
         self.seconds = dict.fromkeys(self.seconds, 0.0)
+
+    def track(self, row, step, *, commit=None):
+        if self.wandb:
+            try:
+                self.wandb.log(row, step=step, commit=commit)
+            except Exception as exc:  # noqa: BLE001 - the local journal remains authoritative.
+                (self.root / "tracking_status.txt").write_text(
+                    f"Local journal active: {type(exc).__name__}\n"
+                )
+                self.wandb = None

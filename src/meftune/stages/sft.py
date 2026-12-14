@@ -122,6 +122,16 @@ class SFTStageTrainer:
         from meftune.training.sft.metrics import Metrics
 
         trainer.stage_metrics = Metrics(trainer, context, cfg.tracking_project, cfg.wandb_enabled)
+        dev = None
+        if validation := inputs.artifacts.get("validation"):
+            (val,) = validation
+            dev = Dataset.from_parquet(str(Path(val.local_path) / "documents.parquet"))
+        if cfg.convergence_every_steps:
+            from meftune.training.sft.convergence import Convergence
+
+            if dev is None:
+                raise ValueError("SFT convergence tracking requires a prepared validation panel")
+            trainer.add_callback(Convergence(trainer, dataset, dev, context))
         if cfg.gradient_ratio is not None:
             if native_resume:
                 saved = json.loads((location / "meftune/stage_config.json").read_bytes())
@@ -246,11 +256,16 @@ class SFTStageTrainer:
                 entries = queue.finish()
             if trainer.stage_metrics.wandb:
                 trainer.stage_metrics.wandb.finish()
-        nll = None
-        if validation := inputs.artifacts.get("validation"):
-            (val,) = validation
-            dev = Dataset.from_parquet(str(Path(val.local_path) / "documents.parquet"))
-            nll = validation_nll(trainer, dev)
+        nll = validation_nll(trainer, dev) if dev is not None else None
+        convergence = {}
+        if cfg.convergence_every_steps and trainer.is_world_process_zero():
+            journal = Path(getattr(context, "allocation_attempt", None) or workspace) / "convergence.json"
+            trace = json.loads(journal.read_bytes())
+            write_json(workspace / "metrics/convergence.json", trace)
+            convergence["convergence"] = {k: trace.get(k) for k in (
+                "panel_sha256", "training_overlap", "tolerance_nats_per_token",
+                "complete", "earliest_sustained", "best", "last")}
+
         hours = (
             (monotonic() - started) * trainer.accelerator.num_processes / 3600
             if trainer.args.device.type == "cuda"
@@ -274,6 +289,7 @@ class SFTStageTrainer:
                 workspace / "metrics/metrics.json",
                 {
                     **result.metrics,
+                    **convergence,
                     "step": step,
                     "parent": parent,
                     "validation_nll": nll,

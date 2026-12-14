@@ -154,6 +154,9 @@ class Objective:
 
 @dataclass
 class SFT(StageConfig):
+    convergence_every_steps: int = 0
+    convergence_panel_size: int = 64
+    convergence_tolerance_nats: float = 0.01
     gradient_ratio: float | None = None
     calibration_batches: int = 8
     tracking_project: str = "meftune2"

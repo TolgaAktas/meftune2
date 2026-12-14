@@ -1,11 +1,16 @@
 # @package _global_
 defaults:
   - registered_full_sft
+  - /stages@_prepare_dev: prepare_sft
   - /stages@_decode: infer
   - /stages@_score: evaluate
   - _self_
 artifacts:
   dev: {kind: sft_data, manifest: '???', digest: '???'}
+_prepare_dev: {id: prepare_dev, split: validation, inputs: {data: 'config://artifacts.dev', model: 'config://model'}}
+_fit:
+  convergence_every_steps: 100
+  inputs: {validation: 'stage://prepare_dev/validation'}
 _decode: {inputs: {models: 'stage://fit/checkpoint_index', tasks: 'config://artifacts.dev'}}
 _score: {inputs: {predictions: 'stage://decode/predictions', tasks: 'config://artifacts.dev'}}
-stages: ['${_prepare}', '${_fit}', '${_decode}', '${_score}']
+stages: ['${_prepare}', '${_prepare_dev}', '${_fit}', '${_decode}', '${_score}']

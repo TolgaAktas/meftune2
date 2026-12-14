@@ -122,12 +122,16 @@ class PipelineSmokeTests(unittest.TestCase):
             fit.resources.nodes = decode.resources.nodes = 1
             fit.attention_backend = decode.attention_backend = "eager"
             fit.wandb_enabled = False
+            fit.inputs["validation"] = fit.inputs["data"]
+            fit.convergence_every_steps = 1
+            fit.convergence_panel_size = 2
             fit.sft_config = {
                 "use_cpu": True,
                 "bf16": False,
                 "max_length": 128,
-                "max_steps": 2,
-                "per_device_train_batch_size": 2,
+                "num_train_epochs": 1,
+                "train_sampling_strategy": "sequential",
+                "per_device_train_batch_size": 3,
                 "report_to": "none",
                 "save_strategy": "no",
                 "gradient_checkpointing": False,
@@ -139,6 +143,11 @@ class PipelineSmokeTests(unittest.TestCase):
             self.assertEqual([s["status"] for s in ledger["stages"]], ["succeeded"] * 5)
             fit_metrics = read_output(ledger, fit.id, "metrics", "metrics.json")
             self.assertEqual(fit_metrics["step"], 2)
+            curve = read_output(ledger, fit.id, "metrics", "convergence.json")
+            self.assertTrue(curve["complete"])
+            self.assertEqual(curve["training_overlap"], 2)
+            self.assertEqual([p["examples"] for p in curve["points"]], [0, 3, 6])
+            self.assertGreater(curve["points"][-1]["input_tokens"], curve["points"][1]["input_tokens"])
             index = read_output(ledger, fit.id, "checkpoint_index", "index.json")
             (checkpoint,) = index["checkpoints"]
             predictions = read_output(ledger, decode.id, "predictions", "manifest.json")

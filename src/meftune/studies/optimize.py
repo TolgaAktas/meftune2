@@ -241,6 +241,7 @@ def run_study(experiment, space, root, *, candidate_index=None):
                 "gpu_hours"
             ],
             "weight": metrics["tie_weight"],
+            **({"convergence": metrics["convergence"]} if "convergence" in metrics else {}),
         }
 
     return study(root, scope, candidates(space), run, candidate_index=candidate_index)
