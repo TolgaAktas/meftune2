@@ -92,7 +92,7 @@ class SFTStageTrainer:
         (ref,) = inputs.artifacts["data"]
         dataset = Dataset.from_parquet(str(Path(ref.local_path) / "documents.parquet"))
         execution = getattr(context, "execution_profile", None)
-        if execution:
+        if execution or cfg.length_bucket_updates:
             # Stable across GPU placement, accumulation and native checkpoint replay.
             dataset = dataset.add_column("meftune_ordinal", range(len(dataset)))
         scratch_root = os.environ.get("MEFTUNE_CHECKPOINT_SCRATCH") if execution else None
@@ -106,6 +106,14 @@ class SFTStageTrainer:
         args = SFTConfig(**options)
         if args.max_length and max(dataset["length"]) > args.max_length:
             raise ValueError("Prepared dataset contains a document exceeding the fit-stage length")
+        if cfg.length_bucket_updates:
+            from meftune.training.sft.batching import length_bucket_order
+
+            if args.train_sampling_strategy != "sequential":
+                raise ValueError("Windowed length bucketing requires sequential sampling")
+            batch = args.world_size * args.per_device_train_batch_size * args.gradient_accumulation_steps
+            order = length_bucket_order(list(dataset["length"]), batch, cfg.length_bucket_updates, args.seed)
+            dataset = dataset.select(order)
         metadata = AutoConfig.from_pretrained(location, local_files_only=True)
         model_cls = (
             AutoModelForImageTextToText
@@ -155,6 +163,7 @@ class SFTStageTrainer:
                     **({"instance_type": execution["ec2"]["instance_type"],
                         "runtime": execution["image_release"], "noise_key_version": 2}
                        if execution else {}),
+                    **({"length_bucket_updates": cfg.length_bucket_updates} if cfg.length_bucket_updates else {}),
                     "data": ref.digest,
                     "objective": asdict(cfg.objective),
                     "world": trainer.accelerator.num_processes,

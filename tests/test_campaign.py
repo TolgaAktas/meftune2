@@ -21,18 +21,20 @@ class CampaignTests(unittest.TestCase):
                 path = root / (key + ".json")
                 path.write_bytes(content)
                 bindings[key] = {"kind": "sft_data", "manifest": str(path), "digest": digest(content)}
+            sweep = root / "sweep.json"
+            sweep.write_text(json.dumps({"paired_candidates": []}))
             binding_file = root / "bindings.json"
             binding_file.write_bytes(encoded(bindings))
             with patch.object(campaign, "run_study", return_value={"meftune": "a"*64}) as run, patch.object(campaign, "reconcile") as reconcile:
                 for _ in range(2):
-                    campaign.campaign(binding_file, root / "study", [f"run_root={root}/runs", "deployment.backend=slurm", f"deployment.shared_root={root}", f"deployment.image_release={root}/release.json"], [])
+                    campaign.campaign(binding_file, root / "study", [f"run_root={root}/runs", "deployment.backend=slurm", f"deployment.shared_root={root}", f"deployment.image_release={root}/release.json"], [], sweep)
                 self.assertEqual([c.kwargs.get("candidate_index") for c in run.call_args_list], [11, None, 11, None])
                 self.assertEqual(reconcile.call_args_list[0], reconcile.call_args_list[1])
                 self.assertEqual(len(list((root / "runs").glob("full-meftune-*"))), 1)
                 bindings["train"] = bindings["tune"]
                 binding_file.write_bytes(encoded(bindings))
                 with self.assertRaisesRegex(ValueError, "Wrong registered input for train"):
-                    campaign.campaign(binding_file, root / "study", [], [])
+                    campaign.campaign(binding_file, root / "study", [], [], sweep)
                 self.assertEqual(run.call_count, 4)
 
 

@@ -19,6 +19,15 @@ def candidates(space):
         {"scheme": "neftune", "loss": "none", "alpha": alpha, "ratio": None}
         for alpha in space["neftune_alphas"]
     )
+    if "paired_candidates" in space:
+        if not space["paired_candidates"]:
+            raise ValueError("Expected at least one measured paired candidate")
+        for arm in space["paired_candidates"]:
+            if (set(arm) != {"scheme", "loss", "alpha", "weight"} or arm["loss"] == "none"
+                    or not all(math.isfinite(arm[k]) and arm[k] >= 0 for k in ("alpha", "weight"))):
+                raise ValueError("Expected an explicit noise, loss, alpha and nonnegative finite weight")
+            result.append(dict(arm))
+        return result
     result.extend(
         {
             "scheme": scheme,
@@ -191,6 +200,12 @@ def run_study(experiment, space, root, *, candidate_index=None):
     from meftune.orchestration.plan import build_plan
 
     require_controller()
+    if "strengths" in space and "paired_candidates" not in space:
+        raise ConfigError("Run standalone calibration and supply its explicit sweep.json via --sweep-file")
+    if "paired_candidates" in space:
+        if (space["model"] != {"source": experiment.model.source, "revision": experiment.model.revision}
+                or space["tuning_data_digest"] != experiment.artifacts["tune"].digest):
+            raise ConfigError("Standalone calibration differs from the study model or tuning data")
     for name, roster_hash in space.get("registered_rosters", {}).items():
         ref = experiment.artifacts[name]
         _, inventory = load_ref(ArtifactRef(**asdict(ref)))
@@ -223,6 +238,8 @@ def run_study(experiment, space, root, *, candidate_index=None):
             initialize(build_plan(cfg), cfg, name)
         ledger = reconcile(path, retry_failed=True)
         metrics = read_output(ledger, ids["sft"], "metrics", "metrics.json")
+        if "weight" in candidate and metrics["tie_weight"] != candidate["weight"]:
+            raise ValueError("Trained tying weight differs from the registered explicit weight")
         scores = read_output(ledger, ids["evaluate"], "metrics", "metrics.json")[
             "endpoints"
         ]
@@ -255,8 +272,8 @@ def configure(stage, candidate):
     if obj.noise.scheme == "fixed_reference" and obj.noise.reference_length is None:
         obj.noise.reference_length = 1024
     obj.tying.loss = candidate["loss"]
-    obj.tying.weight = 1.0 if obj.num_views == 2 else 0.0
-    stage.gradient_ratio = candidate["ratio"]
+    obj.tying.weight = candidate.get("weight", 1.0 if obj.num_views == 2 else 0.0)
+    stage.gradient_ratio = candidate.get("ratio")
 
 
 def apply_recipe(stage):
@@ -265,6 +282,8 @@ def apply_recipe(stage):
     if path.stem != digest(payload):
         raise ValueError("Recipe digest mismatch")
     doc = json.loads(payload)
+    if "weight" in doc["candidate"] and doc["candidate"]["weight"] != doc["weight"]:
+        raise ValueError("Recipe weight differs from the explicit study candidate")
     configure(stage, doc["candidate"])
     stage.gradient_ratio = None
     stage.objective.tying.weight = doc["weight"]

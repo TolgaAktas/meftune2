@@ -1,0 +1,4 @@
+calibration: nemotron_calibration.yaml
+max_device_fraction: 0.95
+throughput_examples: 192
+length_bucket_updates: [0, 8]

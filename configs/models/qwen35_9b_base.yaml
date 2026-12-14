@@ -1,0 +1,9 @@
+_target_: meftune.models.qwen35.Qwen35Model
+source: Qwen/Qwen3.5-9B-Base
+revision: 68c46c4b3498877f3ef123c856ecfde50c39f404
+intent: initialize
+manifest_digest: null
+local_files_only: false
+native: null
+context_length: 262144
+supported_stages: [sft, rl, infer]

@@ -15,12 +15,13 @@ from meftune.orchestration.plan import build_plan
 from meftune.studies.optimize import run_study
 
 
-def campaign(bindings_path, study_root, common, trial_only):
+def campaign(bindings_path, study_root, common, trial_only, sweep_file):
     here = Path(__file__).resolve().parent
     bindings = json.loads(bindings_path.read_bytes())
-    protocol = yaml.safe_load((here / "protocol.yaml").read_text())
     roster = json.loads((here / "memberships/manifest.json").read_bytes())
-    space = yaml.safe_load((here.parents[1] / protocol["search_config"]).read_text())
+    space = yaml.safe_load(sweep_file.read_text())
+    if "paired_candidates" not in space:
+        raise ValueError("Expected a completed standalone calibration grid")
 
     def bound(names):
         overrides = []
@@ -58,7 +59,8 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--bindings", required=True, type=Path)
     parser.add_argument("--study-root", required=True, type=Path)
+    parser.add_argument("--sweep-file", type=Path, required=True, help="Model-specific sweep.json from calibrate.py")
     parser.add_argument("--common", action="append", default=[], help="Hydra override for both tuning and final SFT")
     parser.add_argument("--trial-only", action="append", default=[], help="Hydra override for tuning stages")
     args = parser.parse_args()
-    print(json.dumps(campaign(args.bindings, args.study_root, args.common, args.trial_only)))
+    print(json.dumps(campaign(args.bindings, args.study_root, args.common, args.trial_only, args.sweep_file)))

@@ -1,0 +1,10 @@
+models: [qwen35_4b_base, qwen35_9b_base, qwen35_08b_base]
+grid: nemotron_4b.yaml
+seed: 17
+examples: 8
+fixed_reference_length: 1024
+range_ratios: [0.01, 0.1, 1.0]
+attention: flash_attention_4
+head_chunk_rows: 128
+max_length: 16384
+tracking_project: meftune2

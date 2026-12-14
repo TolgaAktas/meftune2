@@ -154,6 +154,7 @@ class Objective:
 
 @dataclass
 class SFT(StageConfig):
+    length_bucket_updates: int = 0
     convergence_every_steps: int = 0
     convergence_panel_size: int = 64
     convergence_tolerance_nats: float = 0.01

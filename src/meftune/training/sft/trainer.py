@@ -154,6 +154,22 @@ class ObjectiveSFTTrainer(ProjectSFTTrainer):
             self.model, objective, chunk_size=chunk_size, seed=self.args.seed
         )
 
+    def get_train_dataloader(self):
+        from accelerate.data_loader import BatchSamplerShard
+        from meftune.training.sft.batching import ExactTailBatches
+
+        loader = super().get_train_dataloader()
+        shard = loader.batch_sampler
+        if (isinstance(shard, BatchSamplerShard) and not shard.split_batches and not shard.drop_last
+                and self.args.train_sampling_strategy == "sequential"):
+            micro, world = shard.batch_size, shard.num_processes
+            sampler = shard.batch_sampler.sampler
+            n = len(sampler)
+            if micro and micro > 1 and n >= world and n % (micro * world):
+                shard.batch_sampler = ExactTailBatches(sampler, micro, world)
+                shard.even_batches = False
+        return loader
+
     def _get_num_items_in_batch(self, batch_samples, device):
         import torch
 

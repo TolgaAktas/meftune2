@@ -65,7 +65,9 @@ def main(argv=None) -> int:
     study = commands.add_parser(
         "study", help="Run or resume the registered short-training study"
     )
-    study.add_argument("--sweep", required=True)
+    sweep = study.add_mutually_exclusive_group(required=True)
+    sweep.add_argument("--sweep")
+    sweep.add_argument("--sweep-file", type=Path, help="Explicit study grid from standalone calibration")
     study.add_argument("--experiment", default="registered_trial")
     study.add_argument("--config-dir", type=Path)
     study.add_argument("--root", type=Path)
@@ -119,10 +121,8 @@ def main(argv=None) -> int:
             from meftune.studies.optimize import candidates, check_candidate, run_study
 
             config_dir = args.config_dir or Path(str(files("meftune.configs")))
-            space = OmegaConf.to_container(
-                OmegaConf.load(config_dir / "sweeps" / (args.sweep + ".yaml")),
-                resolve=True,
-            )
+            grid_path = args.sweep_file or config_dir / "sweeps" / (args.sweep + ".yaml")
+            space = OmegaConf.to_container(OmegaConf.load(grid_path), resolve=True)
             if args.list:
                 design = candidates(space)
                 check_candidate(design, args.candidate)
@@ -138,7 +138,7 @@ def main(argv=None) -> int:
                     ] + overrides
                 cfg = compose_experiment(args.experiment, overrides, config_dir)
                 result = run_study(
-                    cfg, space, args.root or Path(cfg.run_root) / "studies" / args.sweep,
+                    cfg, space, args.root or Path(cfg.run_root) / "studies" / grid_path.stem,
                     candidate_index=args.candidate,
                 )
         elif args.command == "report":

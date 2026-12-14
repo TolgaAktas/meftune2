@@ -22,21 +22,17 @@ python research/nemotron_4b/freeze.py \
 python -m unittest discover -s tests -p test_frozen_membership.py
 ```
 
-The study CLI consumes ordinary published SFT artifacts. Materialize the ordered tuning and development rows once. Repeating publication reuses verified manifests. The study locks candidate order and scope in SQLite, calibrates a fixed tying coefficient before each paired trial, and selects using greedy accuracy, validation NLL and measured GPU-hours. A confirmation job can pass the hashed winning JSON path as its SFT stage's `recipe_ref`.
+Publish the ordered SFT and development rows once. The calibration command uses the first eight training examples, renders them with each pinned model’s tokenizer, and measures separate CE and tie gradients on the initial weights. Independent GPU workers split the cells across devices. Each measurement supplies every numerical λ for that cell. Per-model `sweep.json` files specify the actual weights for Optuna. Candidate 11 uses α = 5 and centered-logit L2. Archived per-cell measurements include norms, sample IDs, peak PyTorch allocations, and the λ range for the chosen starting ratios.
 
 ```sh
-python research/nemotron_4b/publish_inputs.py \
+python research/nemotron_4b/publish_inputs.py --include-full \
   --source run_artifacts/nemotron-sft-math-v4-qwen35-4b-16k/00_curate/output/sft/length_eligible.parquet
-meftune study --sweep nemotron_4b --list
+python research/nemotron_4b/calibrate.py --config configs/sweeps/nemotron_calibration.yaml \
+  --bindings run_artifacts/nemotron-4b-bindings.json --output run_artifacts/calibration --devices 8
+meftune study --sweep-file run_artifacts/calibration/qwen35_4b_base/sweep.json --candidate 11 --list
 ```
 
-On the configured training controller, `meftune study --sweep nemotron_4b` reads `run_artifacts/nemotron-4b-bindings.json`. Stage allocations and all referenced artifacts must be accessible from the controller and workers. Use `--bindings` to select a different publication. Keep the SQLite database on a controller-local durable filesystem with a single writer.
-
-The first funded GPU job can be a registered MEFTune trial. For example, candidate 11 uses NEFTune-scaled embedding noise with α = 5, centered-logit L2, and a target tie-to-CE gradient ratio of 0.1. Preview the candidate locally:
-
-```sh
-meftune study --sweep nemotron_4b --candidate 11 --list
-```
+On the B300, run `research/nemotron_4b/batch_probe.py` with `--config configs/sweeps/nemotron_batch.yaml`, `--data` pointing to the registered prepared training `documents.parquet`, `--capacity-data` pointing to the full prepared SFT file with the exact-cap example, `--sweep` pointing to that model’s measured grid, and a fresh `--output` directory. Two real ZeRO-2 updates at the 16K limit exercise model, gradient and optimizer memory. A capacity search measures peak device memory with 5% headroom. The throughput comparison uses the same training examples in original order and in length buckets spanning eight optimizer updates, a separate warmup update, and elapsed time across all eight ranks. Read `safe_capacity` for the largest qualified common microbatch and `selected` for the fastest configuration tested. Use its `micro` and `global_batch` for the EC2 overrides `_fit.sft_config.per_device_train_batch_size` and `deployment.ec2.effective_batch_examples` across arms. Apply `_fit.length_bucket_updates` from that same receipt. The original data ordinal stays attached to each sample so the noise seeds survive reordering. The device qualification applies to the measured model, sequence cap and execution profile.
 
 For the standalone campaign, select `deployment=ec2_b300` or the `ec2_p5en` fallback consistently. The Slurm command below is the legacy cluster example. [Standalone EC2 runbook](../../infra/aws/ec2/README.md) · [Spot cost estimate](EC2_SPOT_BUDGET.md)
 
@@ -46,7 +42,8 @@ The full campaign command runs candidate 11, resumes the remaining registered ca
 
 ```sh
 python research/nemotron_4b/campaign.py --bindings /fsx/study/bindings.json \
-  --study-root /var/lib/meftune/studies/nemotron-4b-50k \
+  --sweep-file run_artifacts/calibration/qwen35_4b_base/sweep.json \
+  --study-root /var/lib/meftune/studies/nemotron-4b-direct \
   --common run_root=/fsx/runs --common deployment.backend=slurm \
   --common deployment.image_release=/fsx/releases/meftune.json \
   --common artifact_root=s3://PROJECT_BUCKET/runs \
