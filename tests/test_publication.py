@@ -2,6 +2,7 @@ import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from threading import Event
 from unittest.mock import patch
 
 from meftune.artifacts.manifest import (
@@ -176,10 +177,27 @@ class S3PublicationTests(PublicationCases, unittest.TestCase):
     def test_multipart_verify_and_abort_on_changed_source(self):
         large = self.work / "large"
         with large.open("wb") as f:
-            f.truncate(64 * 1024**2 + 1)
+            for byte in range(4):
+                f.write(bytes([byte]) * (16 * 1024**2))
+            f.write(b"!")
         with large.open("rb") as src:
             size, sha = measure(src)
-        self.store.create_file("shard", large, size, sha)
+        second_sent = Event()
+        send = self.store.client.upload_part
+
+        def out_of_order(**request):
+            if request["PartNumber"] == 1:
+                self.assertTrue(second_sent.wait(10))
+            reply = send(**request)
+            if request["PartNumber"] == 2:
+                second_sent.set()
+            return reply
+
+        with (
+            patch.dict("os.environ", MEFTUNE_S3_UPLOAD_WORKERS="2"),
+            patch.object(self.store.client, "upload_part", side_effect=out_of_order),
+        ):
+            self.store.create_file("shard", large, size, sha)
         with self.store.reader("shard") as stored:
             self.assertEqual(measure(stored), (size, sha))
         with self.assertRaisesRegex(ArtifactError, "changed"):

@@ -6,6 +6,8 @@ import hashlib
 import json
 import os
 import tempfile
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager, suppress
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
@@ -236,17 +238,31 @@ class S3Store:
             verify_file(self, key, size, sha256)
 
     def _multipart(self, obj, stream, size, sha256):
+        workers = int(os.environ.get("MEFTUNE_S3_UPLOAD_WORKERS", "8"))
+        if workers < 1:
+            raise ArtifactError("MEFTUNE_S3_UPLOAD_WORKERS must be positive")
+        part_size = max(16 * 1024**2, (size + 9999) // 10000)
+        workers = min(workers, max(1, 256 * 1024**2 // part_size))
         upload = self.client.create_multipart_upload(**obj)["UploadId"]
         args = {**obj, "UploadId": upload}
         h = hashlib.sha256()
         parts = []
-        part_size = max(16 * 1024**2, (size + 9999) // 10000)
+
+        def send(number, data):
+            part = self.client.upload_part(**args, PartNumber=number, Body=data)
+            return {"PartNumber": number, "ETag": part["ETag"]}
+
         try:
-            while chunk := stream.read(part_size):
-                h.update(chunk)
-                number = len(parts) + 1
-                part = self.client.upload_part(**args, PartNumber=number, Body=chunk)
-                parts.append({"PartNumber": number, "ETag": part["ETag"]})
+            # Hash in file order. Bound in-flight buffers and submit ETags in part order
+            # even when later network requests finish first.
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                pending = deque()
+                for number, chunk in enumerate(iter(lambda: stream.read(part_size), b""), 1):
+                    h.update(chunk)
+                    pending.append(pool.submit(send, number, chunk))
+                    if len(pending) == workers:
+                        parts.append(pending.popleft().result())
+                parts.extend(future.result() for future in pending)
             if h.hexdigest() != sha256 or stream.tell() != size:
                 raise ArtifactError("Closed file changed during multipart upload")
             self.client.complete_multipart_upload(**args, MultipartUpload={"Parts": parts}, IfNoneMatch="*")
