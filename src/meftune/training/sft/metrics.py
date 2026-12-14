@@ -59,21 +59,13 @@ class Metrics:
         self.wandb = None
         if self.main:
             self.root.mkdir(exist_ok=True)
-            if enabled:
-                try:
-                    import wandb
+            if enabled and os.environ.get("WANDB_MODE") != "disabled":
+                from meftune.orchestration.tracking import open_run
 
-                    self.wandb = wandb.init(
-                        project=project,
-                        id=f"{context.run_id}-{context.stage_id}-{context.attempt_id}",
-                        resume="allow",
-                        dir=str(self.root),
-                        settings=wandb.Settings(init_timeout=12),
-                    )
-                except Exception as exc:  # noqa: BLE001 - tracking is best effort; the journal is authoritative
-                    (self.root / "tracking_status.txt").write_text(
-                        f"Local journal active: {type(exc).__name__}\n"
-                    )
+                self.wandb = open_run(
+                    self.root, project=project, group=context.run_id, job_type="sft",
+                    id=f"{context.run_id}-{context.stage_id}-{context.attempt_id}",
+                )
 
     def add(self, stats, inputs, views):
         if not self.trainer.model.training:
@@ -140,4 +132,3 @@ class Metrics:
                 (self.root / "tracking_status.txt").write_text(
                     f"Local journal active: {type(exc).__name__}\n"
                 )
-                self.wandb = None

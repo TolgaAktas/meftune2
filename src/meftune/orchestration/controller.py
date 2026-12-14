@@ -2,6 +2,7 @@
 
 import json
 import uuid
+from contextlib import ExitStack
 from dataclasses import asdict
 from pathlib import Path
 
@@ -16,6 +17,7 @@ from meftune.artifacts.store import (
 )
 from meftune.infrastructure.local import RunError, exclusive, observe_worker
 from meftune.orchestration.ledger import read_plan, status
+from meftune.orchestration.tracking import pipeline_run, stage_summary
 
 
 def worker_request(plan, ledger, spec, attempt_id):
@@ -162,21 +164,27 @@ def _drive_stage(run, plan, ledger, spec, record, store, retry):
 
 
 def reconcile(run, *, retry_failed):
-    with exclusive(run / "controller.lock"):
+    with exclusive(run / "controller.lock"), ExitStack() as resources:
         ledger = status(run)
         plan = read_plan(run, ledger)
         store = open_store(ledger["store_root"])
         ledger["status"] = "running"
         ledger.pop("error", None)
         write_json(run / "ledger.json", ledger)
+        tracking = resources.enter_context(pipeline_run(run, plan, ledger))
         for spec, record in zip(plan["stages"], ledger["stages"], strict=True):
             try:
+                if tracking is not None:
+                    tracking("stage", spec["id"])
                 _drive_stage(run, plan, ledger, spec, record, store, retry_failed)
             except Exception as exc:
                 # A closed result in "publishing" remains eligible for publication on resume.
                 ledger.update(status="failed", error=f"{ledger['run_id']}/{spec['id']}: {exc}")
                 write_json(run / "ledger.json", ledger)
                 raise RunError(ledger["error"]) from exc
+            finally:
+                if tracking is not None:
+                    tracking("stage/" + spec["id"], stage_summary(record, run))
         ledger["status"] = "succeeded"
         write_json(run / "ledger.json", ledger)
         return ledger

@@ -312,6 +312,8 @@ def build_plan(config: ExperimentConfig) -> RunPlan:
         outputs = stage_outputs(stage, mixtures)
         resources = resource_request(stage)
         settings = public_settings({k: v for k, v in asdict(stage).items() if k not in common})
+        if isinstance(stage, SFT) and not config.tracking.enabled:
+            settings["wandb_enabled"] = False
         if config.deployment.backend == "ec2_single":
             single_host_settings(config.deployment, stage, resources, settings)
         stages.append(

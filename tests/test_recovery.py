@@ -92,6 +92,11 @@ subprocess.Popen = paused
 
 class RecoveryTests(unittest.TestCase):
     def setUp(self):
+        from unittest.mock import patch
+
+        tracking = patch.dict(os.environ, {"WANDB_MODE": "disabled"})
+        tracking.start()
+        self.addCleanup(tracking.stop)
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name).resolve()

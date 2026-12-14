@@ -215,6 +215,7 @@ class Inference(StageConfig):
 @dataclass
 class Tracking:
     project: str = MISSING
+    enabled: bool = True
 
 
 @dataclass
