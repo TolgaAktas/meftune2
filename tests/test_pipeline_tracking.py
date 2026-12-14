@@ -13,6 +13,26 @@ from meftune.orchestration.tracking import open_run, pipeline_run, stage_summary
 
 
 class PipelineTrackingTests(unittest.TestCase):
+    def test_wandb_sdk_files_are_outside_published_sft_metrics(self):
+        from meftune.artifacts.manifest import capture_outputs
+        from meftune.orchestration.contracts import StageResult
+        from meftune.training.sft.metrics import Metrics
+
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, {"WANDB_MODE": "online"}):
+            work = Path(tmp).resolve()
+
+            def create_sdk_journal(directory, **kwargs):
+                directory.mkdir(parents=True)
+                (directory / "latest-run").symlink_to("run-files")
+                return MagicMock()
+
+            context = SimpleNamespace(workspace=str(work), run_id="run", stage_id="fit", attempt_id="attempt")
+            with patch("meftune.orchestration.tracking.open_run", side_effect=create_sdk_journal):
+                metrics = Metrics(MagicMock(), context, "meftune2", True)
+            (metrics.root / "metrics.json").write_text("{}")
+            output = capture_outputs(work, {"metrics": "metrics"}, StageResult({"metrics": "metrics"}, {}))
+            self.assertEqual([e["path"] for e in output["outputs"]["metrics"]["files"]], ["metrics.json"])
+
     def test_long_stage_keeps_sending_history_without_stage_changes(self):
         repeated = Event()
         sdk = MagicMock()

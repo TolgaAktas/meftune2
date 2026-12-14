@@ -63,7 +63,7 @@ class Metrics:
                 from meftune.orchestration.tracking import open_run
 
                 self.wandb = open_run(
-                    self.root, project=project, group=context.run_id, job_type="sft",
+                    Path(context.workspace) / "tracking", project=project, group=context.run_id, job_type="sft",
                     id=f"{context.run_id}-{context.stage_id}-{context.attempt_id}",
                 )
 
