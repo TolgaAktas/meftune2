@@ -1,5 +1,6 @@
 ARG BASE
-FROM ${BASE} AS runtime
+ARG GPU_TARGET=hopper
+FROM ${BASE} AS dependencies
 ARG ROLE
 ARG GPU_TARGET=hopper
 ENV DEBIAN_FRONTEND=noninteractive PIP_DISABLE_PIP_VERSION_CHECK=1
@@ -21,6 +22,17 @@ RUN if [ "$ROLE" = gpu ] && [ "$GPU_TARGET" = hopper ]; then \
       git clone --filter=blob:none https://github.com/Dao-AILab/flash-attention /tmp/flash && \
       git -C /tmp/flash checkout 060c9188beec3a8b62b33a3bfa6d5d2d44975fab && git -C /tmp/flash submodule update --init --recursive && \
       cd /tmp/flash/hopper && MAX_JOBS=4 pip install --no-build-isolation . && rm -rf /tmp/flash; fi
+FROM dependencies AS blackwell
+COPY infra/aws/images/b300-ptxas.lock /tmp/b300-ptxas.lock
+COPY infra/aws/images/b300-fla /opt/b300-toolchain/fla-config
+# Keep the native sm_103a assembler separate from Torch's CUDA 12 libraries.
+ENV TRITON_PTXAS_PATH=/opt/b300-toolchain/nvidia/cu13/bin/ptxas
+ENV FLA_CONFIG_DIR=/opt/b300-toolchain/fla-config FLA_CACHE_MODE=default
+RUN pip install --no-cache-dir --no-deps --require-hashes --target /opt/b300-toolchain -r /tmp/b300-ptxas.lock && \
+    python -c 'from triton import knobs; import os; assert knobs.nvidia.ptxas.path == os.environ["TRITON_PTXAS_PATH"]' && \
+    "$TRITON_PTXAS_PATH" --help | grep -q sm_103a
+FROM dependencies AS hopper
+FROM ${GPU_TARGET} AS runtime
 COPY . /build
 WORKDIR /build
 RUN pip wheel --no-deps . -w /opt/wheels && pip install --no-deps /opt/wheels/*.whl

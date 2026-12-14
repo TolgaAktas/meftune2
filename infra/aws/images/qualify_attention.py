@@ -81,6 +81,11 @@ def check_reference(forward):
 
 def run(backend, length, repeats):
     torch.manual_seed(17)
+    toolchain = {}
+    if torch.cuda.get_device_capability() == (10, 3):
+        from qualify_triton import check_native_kernel
+
+        toolchain["native_toolchain"] = check_native_kernel(length)
     forward, kernel_version = attention(backend)
     errors = check_reference(forward)
     tensors = inputs(length)
@@ -102,6 +107,7 @@ def run(backend, length, repeats):
             milliseconds.append(start.elapsed_time(end))
         del result, grads
     return {
+        **toolchain,
         "backend": backend,
         "version": kernel_version,
         "gpu": torch.cuda.get_device_name(),

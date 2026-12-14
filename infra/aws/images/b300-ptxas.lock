@@ -1,0 +1,2 @@
+# NVIDIA's Linux x86_64 compiler wheel. Only its ptxas executable is selected by Triton.
+nvidia-cuda-nvcc==13.2.51 --hash=sha256:18aea9976c8a0033cc61d45baf5649a5bd8647a45999ddd50b885814a6190442

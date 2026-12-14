@@ -2,6 +2,8 @@
 
 Use `deployment=ec2_b300` for eight B300 GPUs on `p6-b300.48xlarge`. The fallback is `deployment=ec2_p5en` for eight H200 GPUs on `p5en.48xlarge`. Both use the same research wheel, model, examples and batch of 24. The profiles use BF16, ZeRO-2 and the pinned Gated DeltaNet/convolution dependencies. B300 requests pinned FlashAttention-4 for its full-attention layers. P5en requests the pinned Hopper FlashAttention-3 build. Post-fit generation explicitly loads BF16 weights, including from consolidated FP32 exports, and uses the corresponding hardware backend. Qwen3.5-4B has eight full-attention layers and 24 Gated DeltaNet layers. The latter use flash-linear-attention and causal-conv1d. Keep the profile pinned across comparison arms. Single-host RL is deferred.
 
+On B300 the image pins NVIDIA's 13.2.51 assembler for Triton and a 32-by-64 tile for the Gated DeltaNet backward kernel. The hardware check compares the gated layer's output and five input gradients with an FP32 recurrent reference, then checks for finite outputs and gradients at the configured sequence length. Keep the resulting JSON alongside the FlashAttention measurement. Run these checks again after changing the compiler, Triton, flash-linear-attention or GPU architecture.
+
 The [Codex EC2 launch skill](../../../skills/launch-aws-instance/SKILL.md) covers baking a release, verifying its regional AMI and numbered template, and starting or reattaching a host. The controller keeps Triton, PyTorch extension and FA4 kernel caches on the retained data volume, scoped by runtime image ID. A replacement with that release can reuse compiled kernels.
 
 ## Distributed SFT and image qualification
