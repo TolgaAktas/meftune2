@@ -1,0 +1,3 @@
+interface:
+  display_name: "Launch AWS Instance"
+  short_description: "Launch or restart EC2 hosts from a prebuilt AMI"
