@@ -1,3 +1,5 @@
+import csv
+import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -6,6 +8,7 @@ from meftune.artifacts.store import digest, encoded
 from meftune.configuration.compose import ConfigError, compose_experiment
 from meftune.studies.optimize import apply_recipe, candidates, configure, run_study
 from research.nemotron_4b.calibrate import cells, direct_space
+from research.nemotron_4b.calibration_tables import export
 
 
 class StandaloneCalibrationTests(unittest.TestCase):
@@ -41,6 +44,36 @@ class StandaloneCalibrationTests(unittest.TestCase):
         for records in (self.records[:-1], [*self.records,self.records[0]], [{**self.records[0],"weight":float("nan")},self.records[1]]):
             with self.assertRaises(ValueError):
                 direct_space(self.grid,self.model,{"data_digest":"tune"},records)
+
+    def test_new_ratios_use_archived_gradients_and_preserve_candidate_indices(self):
+        records = [
+            dict(r, model=self.model, target_ratio=1, peak_allocated_gib=1,
+                 batches=[{"ce_norm": r["weight"] * k, "tie_norm": 1} for k in (0.5, 1.5)])
+            for r in self.records
+        ]
+        original = direct_space(self.grid, self.model, {"data_digest": "tune"}, records)
+        cfg = dict(models=["toy"], range_ratios=[0.01, 0.1, 0.25, 0.5, 1])
+        with TemporaryDirectory() as tmp:
+            source = Path(tmp)
+            (source / "toy").mkdir()
+            for i, record in enumerate(records):
+                (source / "toy" / f"cell-{i:02}.json").write_bytes(encoded(record))
+            (source / "toy/sweep.json").write_bytes(encoded(original))
+            out = source / "reports"
+            export(source, out, cfg)
+            self.assertEqual(json.loads((out / "toy_sweep.json").read_bytes()), original)
+            with (out / "all_gradient_ratios.csv").open() as handle:
+                rows = list(csv.DictReader(handle))
+            jsd = [r for r in rows if r["tie"] == "jsd" and float(r["target_percent"]) in (25, 50)]
+            self.assertEqual([float(r["lambda"]) for r in jsd], [100, 200])
+            self.assertAlmostEqual(float(jsd[0]["achieved_median_percent"]), (50 + 100 / 6) / 2)
+            export(source, out, cfg, [5], [0.25, 0.5])
+            arms = json.loads((out / "toy_sweep.json").read_bytes())["paired_candidates"]
+            self.assertEqual(arms[:-4], original["paired_candidates"])
+            self.assertEqual([a["weight"] for a in arms[-4:]], [100, 200, 0.375, 0.75])
+            (source / "toy/cell-00.json").write_bytes(encoded(records[1]))
+            with self.assertRaisesRegex(ValueError, "digest"):
+                export(source, out, cfg)
 
     def test_study_rejects_unmeasured_design_and_wrong_model(self):
         with self.assertRaisesRegex(ConfigError, "standalone calibration"):

@@ -3,7 +3,7 @@ grid: nemotron_4b.yaml
 seed: 17
 examples: 8
 fixed_reference_length: 1024
-range_ratios: [0.01, 0.1, 1.0]
+range_ratios: [0.01, 0.1, 0.25, 0.5, 1.0]
 attention: flash_attention_4
 head_chunk_rows: 128
 max_length: 16384
