@@ -38,6 +38,31 @@ def model_location(context, inputs):
     return Path(ref.local_path), ref.digest, "portable"
 
 
+def distributed_receipt(trainer, deployment, settings):
+    engine = trainer.deepspeed
+    if engine is None:
+        raise RuntimeError("EC2 training started without a DeepSpeed engine")
+    receipt = {
+        "data_parallel_ranks": engine.dp_world_size,
+        "zero_stage": int(engine.zero_optimization_stage()),
+        "microbatch": engine.train_micro_batch_size_per_gpu(),
+        "accumulation": engine.gradient_accumulation_steps(),
+        "global_batch": engine.train_batch_size(),
+        "attention_backend": trainer.model.config.get_text_config()._attn_implementation,
+    }
+    expected = {
+        "data_parallel_ranks": deployment["gpus_per_node"],
+        "zero_stage": trainer.args.hf_deepspeed_config.get_value("zero_optimization.stage", 0),
+        "microbatch": trainer.args.per_device_train_batch_size,
+        "accumulation": trainer.args.gradient_accumulation_steps,
+        "global_batch": deployment["ec2"]["effective_batch_examples"],
+        "attention_backend": settings.attention_backend,
+    }
+    if receipt != expected:
+        raise RuntimeError(f"Distributed SFT settings differ: observed {receipt}, expected {expected}")
+    return receipt
+
+
 class SFTStageTrainer:
     def run(self, context, inputs):
         from time import monotonic
@@ -167,6 +192,16 @@ class SFTStageTrainer:
             if (workspace / "spot.json").is_file():
                 write_json(workspace / "safe.json", {"step": step})
 
+        if execution:
+            from transformers import TrainerCallback
+
+            class RecordEngine(TrainerCallback):
+                def on_train_begin(self, args, state, control, **kwargs):
+                    observed = distributed_receipt(trainer, execution, cfg)
+                    if trainer.is_world_process_zero():
+                        write_json(workspace / "metrics/distributed.json", observed)
+
+            trainer.add_callback(RecordEngine())
         if getattr(context, "spot_warnings", False):
             from transformers import TrainerCallback
 

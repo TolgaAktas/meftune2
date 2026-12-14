@@ -35,7 +35,20 @@ def metadata(key):
         return response.read().decode()
 
 
-def check_runtime(deploy, gpu_stage):
+def local_flash_version(backend):
+    from importlib.metadata import version
+    from transformers.utils import is_flash_attn_3_available, is_flash_attn_4_available
+
+    installed, package = {
+        "flash_attention_3": (is_flash_attn_3_available, "flash-attn-3"),
+        "flash_attention_4": (is_flash_attn_4_available, "flash-attn-4"),
+    }[backend]
+    if not installed():
+        raise RunError(f"The pinned EC2 image is missing the local {backend} CUDA backend")
+    return version(package)
+
+
+def check_runtime(deploy, gpu_stage, attention_backend=None):
     runtime = os.environ.get("MEFTUNE_RUNTIME_ID", "")
     if (
         not re.fullmatch(r"sha256:[0-9a-f]{64}", runtime)
@@ -69,6 +82,9 @@ def check_runtime(deploy, gpu_stage):
         observed.update(
             gpus=models, torch=str(torch.__version__), cuda=torch.version.cuda
         )
+        if attention_backend in {"flash_attention_3", "flash_attention_4"}:
+            observed["attention_package_version"] = local_flash_version(attention_backend)
+        observed["attention_backend"] = attention_backend
     return observed
 
 
@@ -117,7 +133,8 @@ def supervise(attempt, claim_fd):
             raise RunError("An EC2 generation already started on this boot")
         generation = previous["generation"] + 1
     write_json(receipt, {"boot_id": boot, "generation": generation, "pid": os.getpid()})
-    observed = check_runtime(deploy, gpu)
+    backend = request["stage"].get("settings", {}).get("attention_backend")
+    observed = check_runtime(deploy, gpu, backend)
     work = attempt / "allocations" / str(generation)
     work.mkdir(exist_ok=True, parents=True)
     write_json(work / "hardware.json", observed)

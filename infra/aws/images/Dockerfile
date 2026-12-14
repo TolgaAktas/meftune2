@@ -13,9 +13,12 @@ COPY . /build
 WORKDIR /build
 RUN pip wheel --no-deps . -w /opt/wheels && pip install --no-deps /opt/wheels/*.whl
 RUN if [ "$ROLE" = gpu ]; then \
-      pip install deepspeed==0.20.3 flash-linear-attention==0.6.1 && \
+      pip install -c /tmp/runtime.lock deepspeed==0.20.3 flash-linear-attention==0.6.1 && \
       case "$GPU_TARGET" in hopper) arch=9.0 ;; blackwell) arch=10.0+PTX ;; *) exit 2 ;; esac && \
       TORCH_CUDA_ARCH_LIST="$arch" CAUSAL_CONV1D_FORCE_BUILD=TRUE pip install --no-build-isolation git+https://github.com/Dao-AILab/causal-conv1d.git@da6dbaa9fd5a919967f14d3fd031da1288ad5025; fi
+RUN if [ "$ROLE" = gpu ] && [ "$GPU_TARGET" = blackwell ]; then \
+      pip install -c /tmp/runtime.lock -r infra/aws/images/flash-attn4-cu12.lock && \
+      python -c 'from importlib.metadata import version; print(version("flash-attn-4"))'; fi
 RUN if [ "$ROLE" = gpu ] && [ "$GPU_TARGET" = hopper ]; then \
       git clone --filter=blob:none https://github.com/Dao-AILab/flash-attention /tmp/flash && \
       git -C /tmp/flash checkout 060c9188beec3a8b62b33a3bfa6d5d2d44975fab && git -C /tmp/flash submodule update --init --recursive && \

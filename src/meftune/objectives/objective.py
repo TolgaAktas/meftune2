@@ -26,17 +26,17 @@ def head_terms(head, hidden, targets, tie_mask, settings, chunk_size):
         ce = sum(ces) / len(ces)
         tie = ce.new_zeros(())
         if use_tie:
-            tie = tie_rows(logits[0], logits[1], settings.tying.loss)[selected].sum()
+            tie = tie_rows(logits[0], logits[1], settings.tying.loss).masked_fill(~selected, 0).sum()
         with torch.no_grad():
             correct = sum(
                 ((v.argmax(-1) == labels) & (labels != -100)).sum() for v in logits
             ) / len(ces)
-            entropy = sum(
-                (-(v.log_softmax(-1).exp() * v.log_softmax(-1)).sum(-1))[
-                    labels != -100
-                ].sum()
-                for v in logits
-            ) / len(ces)
+            entropy = ce.new_zeros(())
+            for v in logits:
+                log_probs = v.log_softmax(-1)
+                per_token = -(log_probs.exp() * log_probs).sum(-1)
+                entropy += per_token.masked_fill(labels == -100, 0).sum()
+            entropy /= len(ces)
         return torch.stack((ce, tie, correct, entropy))
 
     for start in range(0, targets.numel(), chunk_size):

@@ -204,6 +204,7 @@ class Inference(StageConfig):
     fewshot_seed: int = 1234
     shard_size: int = 32
     attention_backend: str = "sdpa"
+    dtype: str = "auto"
     use_cpu: bool = False
     decoding: Decoding = MISSING
 
@@ -219,6 +220,8 @@ class EC2Profile:
     gpu_model: str = MISSING
     sft_attention: str = MISSING
     effective_batch_examples: int = MISSING
+    inference_attention: str | None = None
+    inference_dtype: str = "auto"
 
 
 @dataclass

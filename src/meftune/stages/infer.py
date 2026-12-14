@@ -144,6 +144,7 @@ class Infer:
                                 start,
                                 len(chunk),
                                 cfg.attention_backend,
+                                *([cfg.dtype] if cfg.dtype != "auto" else []),
                             ]
                         )
                     )
@@ -165,7 +166,7 @@ class Infer:
                             cls.from_pretrained(
                                 location,
                                 attn_implementation=cfg.attention_backend,
-                                dtype="auto",
+                                dtype=cfg.dtype,
                                 local_files_only=True,
                             )
                             .to(state.device)

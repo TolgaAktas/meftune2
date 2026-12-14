@@ -1,5 +1,6 @@
 id: decode
 kind: infer
+dtype: ${oc.select:deployment.ec2.inference_dtype,auto}
 inputs: {models: '???', tasks: '???'}
 resources: {queue: gpu, nodes: 3}
 decoding:

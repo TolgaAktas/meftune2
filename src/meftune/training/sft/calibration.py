@@ -22,6 +22,10 @@ def calibrate(trainer, data, ratio, batches):
         raise ValueError(
             "Calibration requires the unpartitioned LM head or a ZeRO-2 release"
         )
+    # ZeRO-2 defers placement until train(), but this pre-fit forward consumes rank-local CUDA inputs.
+    if getattr(trainer, "is_deepspeed_enabled", False) and weight.device != trainer.args.device:
+        trainer.model.to(trainer.args.device)
+        weight = trainer.model.get_output_embeddings().weight
     mode = trainer.model.training
     trainer.model.eval()
     try:

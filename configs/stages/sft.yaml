@@ -2,6 +2,7 @@
 defaults:
   - /meftune@objective: meftune
   - /stages@checkpoints: checkpoint_sweep
+  - /deepspeed@sft_config.deepspeed: zero2
   - _self_
 id: fit
 kind: sft
@@ -22,12 +23,6 @@ sft_config:
   save_total_limit: 2
   report_to: none
   bf16: true
-  deepspeed:
-    zero_optimization: {stage: 2}
-    train_micro_batch_size_per_gpu: auto
-    gradient_accumulation_steps: auto
-    train_batch_size: auto
-    bf16: {enabled: auto}
 
 head_chunk_rows: 128
 attention_backend: flash_attention_3

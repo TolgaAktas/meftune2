@@ -6,4 +6,6 @@ ec2:
   instance_type: p5en.48xlarge
   gpu_model: H200
   sft_attention: flash_attention_3
+  inference_attention: flash_attention_3
+  inference_dtype: bfloat16
   effective_batch_examples: 24

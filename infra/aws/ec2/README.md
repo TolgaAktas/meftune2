@@ -1,6 +1,19 @@
 # One EC2 host for SFT and offline evaluation
 
-Use `deployment=ec2_b300` for eight B300 GPUs on `p6-b300.48xlarge`. The fallback is `deployment=ec2_p5en` for eight H200 GPUs on `p5en.48xlarge`. Both use the same research wheel, model, examples and batch of 24. The profiles use BF16, ZeRO-2 and the pinned Gated DeltaNet/convolution dependencies. B300 selects PyTorch SDPA and a Blackwell-compatible CUDA extension build. P5en selects the Hopper FlashAttention-3 build. Keep the profile pinned across comparison arms. Single-host RL is deferred.
+Use `deployment=ec2_b300` for eight B300 GPUs on `p6-b300.48xlarge`. The fallback is `deployment=ec2_p5en` for eight H200 GPUs on `p5en.48xlarge`. Both use the same research wheel, model, examples and batch of 24. The profiles use BF16, ZeRO-2 and the pinned Gated DeltaNet/convolution dependencies. B300 requests pinned FlashAttention-4 for its full-attention layers. P5en requests the pinned Hopper FlashAttention-3 build. Post-fit generation explicitly loads BF16 weights, including from consolidated FP32 exports, and uses the corresponding hardware backend. Qwen3.5-4B has eight full-attention layers and 24 Gated DeltaNet layers. The latter use flash-linear-attention and causal-conv1d. Keep the profile pinned across comparison arms. Single-host RL is deferred.
+
+The [Codex EC2 launch skill](../../../skills/launch-aws-instance/SKILL.md) covers baking a release, verifying its regional AMI and numbered template, and starting or reattaching a host. The controller keeps Triton, PyTorch extension and FA4 kernel caches on the retained data volume, scoped by runtime image ID. A replacement with that release can reuse compiled kernels.
+
+## Distributed SFT and image qualification
+
+The controller launches one torchrun process group with eight ranks. TRL passes the composed `configs/deepspeed/zero2.yaml` to Transformers and Accelerate. DeepSpeed partitions gradients and optimizer state across the eight GPUs and overlaps communication with backpropagation. The frozen 4B protocol specifies PyTorch AdamW. To compare fused AdamW in a separate study, set `_fit.sft_config.optim=adamw_torch_fused` on each arm and record its new plan fingerprint. The effective batch is 8 ranks × 1 example × 3 accumulation steps. The rank-zero `metrics/distributed.json` records the engine's observed ZeRO stage, rank count, batch sizes and selected text attention backend. GPU stage hardware receipts include the installed FlashAttention package version. Evaluation shards prompts across eight independent model replicas after training.
+
+On a candidate image run the following inside the container, substituting `flash_attention_3` on P5en. The probe checks outputs and all three gradients against FP32 math at short length, then times warmed BF16 forward/backward at 16,384 tokens with the 4B model's 16 query heads, four KV heads, and head dimension 256. Run the SDPA comparison on the same host. This is an attention microbenchmark. Use the normal one-step plain and paired SFT → HF reload → decode smoke to check the model's linear-attention blocks, distributed engine and checkpoint path. Preserve the receipts with the image release. Choose a backend for a matched campaign using model-level throughput and numerical checks, and pin it across arms.
+
+```sh
+python /build/infra/aws/images/qualify_attention.py flash_attention_4
+python /build/infra/aws/images/qualify_attention.py sdpa
+```
 
 ## Build and prepare the image
 

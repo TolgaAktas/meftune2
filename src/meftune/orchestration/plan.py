@@ -266,15 +266,22 @@ def single_host_settings(deploy, stage, resources, settings):
             raise ConfigError("Effective batch must be divisible by GPUs × per-device microbatch")
         args["gradient_accumulation_steps"] = accum
         ds = args.get("deepspeed")
+        if not ds or not isinstance(ds, (dict, str)):
+            raise ConfigError("EC2 SFT requires a DeepSpeed configuration")
         if isinstance(ds, dict):
-            for key, expected in (("train_batch_size", profile.effective_batch_examples),
-                                  ("gradient_accumulation_steps", accum),
-                                  ("train_micro_batch_size_per_gpu", micro)):
+            for key, expected in (
+                ("train_batch_size", profile.effective_batch_examples),
+                ("gradient_accumulation_steps", accum),
+                ("train_micro_batch_size_per_gpu", micro),
+            ):
                 if ds.get(key, "auto") not in ("auto", expected):
                     raise ConfigError(f"DeepSpeed {key} conflicts with the EC2 effective batch")
         settings["attention_backend"] = profile.sft_attention
-    if isinstance(stage, Inference) and settings.get("use_cpu"):
-        raise ConfigError("EC2 inference uses all allocated GPUs")
+    if isinstance(stage, Inference):
+        if settings.get("use_cpu"):
+            raise ConfigError("EC2 inference uses all allocated GPUs")
+        if profile.inference_attention:
+            settings["attention_backend"] = profile.inference_attention
 
 
 def build_plan(config: ExperimentConfig) -> RunPlan:

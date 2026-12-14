@@ -5,7 +5,10 @@ runtime=${1:?usage: start-runtime.sh sha256:IMAGE_ID}
 [[ $runtime =~ ^sha256:[a-f0-9]{64}$ ]]
 [[ $(docker image inspect "$runtime" --format '{{.Id}}') == "$runtime" ]]
 mountpoint -q /data/meftune || { echo 'Mount the retained data volume at /data/meftune first.' >&2; exit 1; }
+cache="/data/meftune/.cache/kernels/${runtime#sha256:}"
 docker run --detach --name meftune-controller --restart unless-stopped --gpus all \
   --network host --ipc host --mount type=bind,src=/data/meftune,dst=/data/meftune \
   -w /data/meftune -e "MEFTUNE_RUNTIME_ID=$runtime" -e HF_HOME=/data/meftune/.hf \
+  -e "TRITON_CACHE_DIR=$cache/triton" -e "TORCH_EXTENSIONS_DIR=$cache/torch_extensions" \
+  -e FLASH_ATTENTION_CUTE_DSL_CACHE_ENABLED=1 -e "FLASH_ATTENTION_CUTE_DSL_CACHE_DIR=$cache/fa4" \
   -e AWS_REGION -e AWS_DEFAULT_REGION -e WANDB_API_KEY "$runtime" sleep infinity

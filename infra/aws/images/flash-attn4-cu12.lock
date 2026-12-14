@@ -1,0 +1,12 @@
+# Linux x86_64, Python 3.12. Additions to runtime.lock for the B300 image.
+apache-tvm-ffi==0.1.16
+cuda-bindings==12.9.11
+cuda-pathfinder==1.9.1
+einops==0.8.2
+flash-attn-4==4.0.0b43
+nvidia-cutlass-dsl==4.9.0
+nvidia-cutlass-dsl-libs-base==4.9.0
+nvidia-cutlass-dsl-libs-core==4.9.0
+nvidia-cutlass-dsl-libs-cu12==4.9.0
+quack-kernels==0.6.5
+torch-c-dlpack-ext==0.1.5

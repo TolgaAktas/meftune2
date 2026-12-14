@@ -20,7 +20,7 @@ from meftune.orchestration.plan import build_plan
 class EC2Tests(unittest.TestCase):
     def test_profiles_and_post_fit_decoding(self):
         for profile, instance, attention in [
-            ("ec2_b300", "p6-b300.48xlarge", "sdpa"),
+            ("ec2_b300", "p6-b300.48xlarge", "flash_attention_4"),
             ("ec2_p5en", "p5en.48xlarge", "flash_attention_3"),
         ]:
             cfg = compose_experiment("sft_evaluate", [f"deployment={profile}"])
@@ -29,6 +29,11 @@ class EC2Tests(unittest.TestCase):
             self.assertEqual([s.resources["nodes"] for s in plan.stages], [1] * 5)
             fit, decode, score = plan.stages[-3:]
             self.assertEqual(fit.settings["attention_backend"], attention)
+            self.assertEqual(decode.settings["attention_backend"], attention)
+            self.assertEqual(decode.settings["dtype"], "bfloat16")
+            zero = fit.settings["sft_config"]["deepspeed"]["zero_optimization"]
+            self.assertEqual(zero["stage"], 2)
+            self.assertTrue(zero["overlap_comm"] and zero["reduce_scatter"])
             self.assertEqual(
                 fit.settings["sft_config"]["gradient_accumulation_steps"], 3
             )
@@ -39,6 +44,32 @@ class EC2Tests(unittest.TestCase):
                 build_plan(cfg)
         with self.assertRaisesRegex(ConfigError, "verl"):
             build_plan(compose_experiment("rl_only", ["deployment=ec2_b300"]))
+
+    def test_ec2_requires_deepspeed_and_checks_running_engine(self):
+        from types import SimpleNamespace
+        from meftune.stages.sft import distributed_receipt
+
+        cfg = compose_experiment("sft_only", ["deployment=ec2_b300"])
+        fit = cfg.stages[-1]
+        plan = build_plan(cfg)
+        engine = Mock(dp_world_size=8)
+        engine.zero_optimization_stage.return_value = 2
+        engine.train_micro_batch_size_per_gpu.return_value = 1
+        engine.gradient_accumulation_steps.return_value = 3
+        engine.train_batch_size.return_value = 24
+        trainer = Mock(deepspeed=engine)
+        trainer.args = SimpleNamespace(per_device_train_batch_size=1, gradient_accumulation_steps=3)
+        trainer.args.hf_deepspeed_config = Mock()
+        trainer.args.hf_deepspeed_config.get_value.return_value = 2
+        settings = SimpleNamespace(**plan.stages[-1].settings)
+        trainer.model.config.get_text_config.return_value._attn_implementation = settings.attention_backend
+        self.assertEqual(distributed_receipt(trainer, plan.deployment, settings)["global_batch"], 24)
+        engine.dp_world_size = 1
+        with self.assertRaisesRegex(RuntimeError, "observed"):
+            distributed_receipt(trainer, plan.deployment, settings)
+        del fit.sft_config["deepspeed"]
+        with self.assertRaisesRegex(ConfigError, "DeepSpeed"):
+            build_plan(cfg)
 
     def test_worker_cannot_start_a_study(self):
         from meftune.studies.optimize import run_study
