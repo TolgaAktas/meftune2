@@ -10,7 +10,7 @@ from dataclasses import asdict
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
-from time import sleep
+from time import monotonic, sleep
 
 from meftune.artifacts.manifest import ArtifactRef, load_ref
 from meftune.artifacts.models import local_inventory, tokenizer_asset
@@ -117,7 +117,7 @@ def portable_asset(name):
 
 class CheckpointQueue:
     def __init__(
-        self, root, store_root, key, owner, policy, world, *, controller_owned=False
+        self, root, store_root, key, owner, policy, world, *, controller_owned=False, scratch=None
     ):
         self.root = Path(root)
         self.root.mkdir(exist_ok=True, parents=True)
@@ -127,6 +127,12 @@ class CheckpointQueue:
         self.policy = policy
         self.world = world
         self.controller_owned = controller_owned
+        self.seals = Path(scratch) if scratch else self.root
+        self.seals.mkdir(exist_ok=True, parents=True)
+        self.stager = (
+            ThreadPoolExecutor(max_workers=1, thread_name_prefix="checkpoint-to-durable-storage")
+            if self.seals != self.root else None
+        )
         self.pool = ThreadPoolExecutor(
             max_workers=1, thread_name_prefix="checkpoint-publisher"
         )
@@ -137,7 +143,9 @@ class CheckpointQueue:
         return await_publication(path) if self.controller_owned else publish_job(path)
 
     def enqueue(self, folder, step, interval, final):
-        target = self.root / f"{step:012d}"
+        name = f"{step:012d}"
+        durable = self.root / name
+        target = durable if (durable / "job.json").exists() else self.seals / name
         size = 0
         if not target.exists():
             components = native_components(folder, self.world)
@@ -154,7 +162,7 @@ class CheckpointQueue:
             ):
                 oldest, _ = self.pending_bytes.pop(0)
                 oldest.result()
-            with TemporaryDirectory(dir=self.root) as tmp:
+            with TemporaryDirectory(dir=self.seals) as tmp:
                 staged = Path(tmp) / "job"
                 native = staged / "native"
                 native.mkdir(parents=True)
@@ -188,16 +196,51 @@ class CheckpointQueue:
                     },
                 )
                 staged.rename(target)
-                sync_dir(self.root)
+                sync_dir(self.seals)
         job = json.loads((target / "job.json").read_bytes())
         if job["owner"] != self.owner or job["final"] != final:
             raise ArtifactError("Conflicting save notification")
-        future = self.pool.submit(self.publish, target)
+        staged = None
+        if target != durable:
+            staged = self.stager.submit(self.copy_to_durable, target, durable)
+
+        def publish_when_ready():
+            if staged is not None:
+                staged.result()
+            return self.publish(durable)
+
+        future = self.pool.submit(publish_when_ready)
         self.futures.append(future)
-        if (target / "native").exists():
+        if size:
             self.pending_bytes.append((future, size))
+        return staged
+
+    @staticmethod
+    def copy_to_durable(source, target):
+        """Expose a complete EBS queue entry only after all bytes and metadata are durable."""
+        started = monotonic()
+        if not target.exists():
+            with TemporaryDirectory(dir=target.parent) as tmp:
+                staged = Path(tmp) / "job"
+                shutil.copytree(source, staged)
+                for path in staged.rglob("*"):
+                    if path.is_file():
+                        with path.open("rb") as f:
+                            os.fsync(f.fileno())
+                for directory in sorted(staged.rglob("*"), reverse=True):
+                    if directory.is_dir():
+                        sync_dir(directory)
+                write_json(staged / "staging.json", {"cpu_copy_seconds": monotonic() - started})
+                sync_dir(staged)
+                staged.rename(target)
+                sync_dir(target.parent)
+        if (target / "job.json").read_bytes() != (source / "job.json").read_bytes():
+            raise ArtifactError("Durable staging directory belongs to a different checkpoint")
+        shutil.rmtree(source)
 
     def finish(self):
+        if self.stager is not None:
+            self.stager.shutdown(wait=True)
         self.pool.shutdown(wait=True)
         for future in self.futures:
             future.result()

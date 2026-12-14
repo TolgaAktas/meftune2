@@ -36,7 +36,9 @@ python infra/aws/ec2/allocate.py --region us-west-2 --profile AWS_PROFILE_NAME \
 meftune plan --experiment sft_evaluate -- deployment=ec2_b300
 ```
 
-Start the persistent container on the selected host with `infra/aws/ec2/start-runtime.sh sha256:IMAGE_ID`. Use the returned allocation profile and its corresponding image. The script verifies the image ID and the data mount. Place the study bindings at `/data/meftune/bindings.json` and supply S3 manifest references or files present on the data volume. Run the controller once inside this container. For example, the following is a **later submission** of one tuning candidate.
+Start the persistent container on the selected host with `infra/aws/ec2/start-runtime.sh sha256:IMAGE_ID`. Use the returned allocation profile and its corresponding image. The script verifies the image ID and the data mount. When the DLAMI instance-store filesystem is mounted at `/opt/dlami/nvme`, training ranks save there. After every rank closes its shards, the trainer seals immutable links and resumes. A CPU thread copies the snapshot to retained EBS, flushes it and atomically exposes it to the publisher. The existing publisher commits native and Hugging Face manifests to S3. Recovery on a replacement host uses complete durable checkpoints. Set `MEFTUNE_EC2_NVME_MOUNT` to another instance-store mount or an empty string to select direct EBS saves. Each staged checkpoint records its CPU copy time in `staging.json`.
+
+Place the study bindings at `/data/meftune/bindings.json` and supply S3 manifest references or files present on the data volume. Run the controller once inside this container. For example, the following is a **later submission** of one tuning candidate.
 
 ```sh
 docker exec meftune-controller meftune study --sweep nemotron_4b \

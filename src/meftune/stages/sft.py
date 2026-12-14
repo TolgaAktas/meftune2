@@ -1,6 +1,7 @@
 """SFT stage entry point. The launcher supplies rank information through torchrun."""
 
 import json
+import os
 import shutil
 from dataclasses import asdict
 from pathlib import Path
@@ -94,7 +95,14 @@ class SFTStageTrainer:
         if execution:
             # Stable across GPU placement, accumulation and native checkpoint replay.
             dataset = dataset.add_column("meftune_ordinal", range(len(dataset)))
-        options = {**cfg.sft_config, "output_dir": str(workspace / "training")}
+        scratch_root = os.environ.get("MEFTUNE_CHECKPOINT_SCRATCH") if execution else None
+        scratch = None
+        if scratch_root:
+            root = Path(scratch_root)
+            if not root.is_absolute() or not root.is_dir():
+                raise ValueError("MEFTUNE_CHECKPOINT_SCRATCH must point to an available absolute directory")
+            scratch = root / digest(encoded([context.run_id, context.stage_id, context.attempt_id]))
+        options = {**cfg.sft_config, "output_dir": str((scratch or workspace) / "training")}
         args = SFTConfig(**options)
         if args.max_length and max(dataset["length"]) > args.max_length:
             raise ValueError("Prepared dataset contains a document exceeding the fit-stage length")
@@ -168,6 +176,11 @@ class SFTStageTrainer:
         }
         queue = None
         queue_base = workspace / "checkpoint_jobs"
+        sealed_base = (scratch / "sealed") if scratch else queue_base
+        def already_saved(step):
+            name = f"{step:012d}/job.json"
+            return (sealed_base / name).is_file() or (queue_base / name).is_file()
+
         if trainer.is_world_process_zero():
             store_root = getattr(context, "store_root", None) or str(workspace.parents[3])
             queue = CheckpointQueue(
@@ -178,11 +191,12 @@ class SFTStageTrainer:
                 cfg.checkpoints,
                 trainer.accelerator.num_processes,
                 controller_owned=bool(getattr(context, "allocation_attempt", None)),
+                scratch=sealed_base,
             )
 
         def handoff(step):
             folder = Path(trainer.args.output_dir) / f"checkpoint-{step}"
-            if (queue_base / f"{step:012d}" / "job.json").is_file():
+            if already_saved(step):
                 return
             tokenizer.save_pretrained(folder)
             for file in location.glob("*processor_config.json"):
@@ -192,7 +206,7 @@ class SFTStageTrainer:
             resolved = attempt.parents[2] / "config/resolved.yaml"
             if resolved.is_file():
                 shutil.copyfile(resolved, folder / "meftune/resolved.yaml")
-            queue.enqueue(
+            staged = queue.enqueue(
                 folder,
                 step,
                 trainer.state.save_steps if trainer.args.save_strategy == "steps" else 0,
@@ -200,6 +214,8 @@ class SFTStageTrainer:
             )
 
             if (workspace / "spot.json").is_file():
+                if staged is not None:
+                    staged.result()
                 write_json(workspace / "safe.json", {"step": step})
 
         if execution:
@@ -247,13 +263,15 @@ class SFTStageTrainer:
             step = trainer.state.global_step
             if (
                 not (recovered and recovered["final"])
-                and not (queue_base / f"{step:012d}" / "job.json").exists()
+                and not already_saved(step)
             ):
                 trainer._save_checkpoint(trainer.model, trial=None)
             trainer.stage_metrics.emit(step)
         finally:
             if queue:
                 entries = queue.finish()
+                if scratch:
+                    shutil.rmtree(scratch)
             if trainer.stage_metrics.wandb:
                 trainer.stage_metrics.wandb.finish()
         nll = validation_nll(trainer, dev) if dev is not None else None

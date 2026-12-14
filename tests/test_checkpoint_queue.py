@@ -1,7 +1,9 @@
 import json
+import shutil
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import Event
 from unittest.mock import patch
 
 from meftune.artifacts.checkpoints import (
@@ -12,9 +14,61 @@ from meftune.artifacts.checkpoints import (
 )
 from meftune.artifacts.store import ArtifactError
 from meftune.configuration.compose import compose_experiment
+from meftune.infrastructure.interruptions import recovery_checkpoint
+from meftune.artifacts.manifest import ArtifactRef, materialize
 
 
 class QueueTests(unittest.TestCase):
+    def test_nvme_handoff_recovery_and_rotation(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            attempt = root / "attempt"
+            durable = attempt / "allocations/0/checkpoint_jobs"
+            scratch = root / "nvme"
+            policy = compose_experiment("sft_only").stages[-1].checkpoints
+            queue = CheckpointQueue(durable, root / "store", "run/fit/a", {}, policy,
+                                    1, scratch=scratch / "sealed")
+            def save(step):
+                folder = scratch / f"checkpoint-{step}"
+                folder.mkdir()
+                for name in ("model.safetensors", "optimizer.pt", "scheduler.pt", "rng_state.pth",
+                             "trainer_state.json", "config.json", "tokenizer.json"):
+                    (folder / name).write_text(str(step))
+                return folder
+
+            queue.enqueue(save(1), 1, 1, False).result()
+            first = queue.futures[-1].result()
+            copying, release = Event(), Event()
+            copytree = shutil.copytree
+
+            def delay(source, dest, *args, **kwargs):
+                copying.set()
+                if not release.wait(5):
+                    raise TimeoutError("CPU checkpoint writer was never released")
+                return copytree(source, dest, *args, **kwargs)
+
+            second = save(2)
+            with patch("meftune.artifacts.checkpoints.shutil.copytree", side_effect=delay):
+                staged = queue.enqueue(second, 2, 1, True)
+                try:
+                    self.assertTrue(copying.wait(2))
+                    self.assertFalse(staged.done())
+                    shutil.rmtree(second)  # Trainer rotated away the original.
+                    self.assertFalse((durable / "000000000002/job.json").exists())
+                    self.assertEqual(recovery_checkpoint(attempt, 1)["native"], first["native"])
+                finally:
+                    release.set()
+                staged.result()
+            entries = queue.finish()
+            self.assertEqual([1, 2], [entry["step"] for entry in entries])
+            shutil.rmtree(scratch)
+            recovered = recovery_checkpoint(attempt, 1)
+            self.assertEqual(recovered["step"], 2)
+            materialize(ArtifactRef(**recovered["native"]), root / "restored")
+            self.assertEqual((root / "restored/optimizer.pt").read_text(), "2")
+            materialize(ArtifactRef(**recovered["model"]), root / "portable")
+            self.assertEqual((root / "portable/model.safetensors").read_text(), "2")
+
     def test_retention_and_crashed_publisher(self):
         policy = compose_experiment("sft_only").stages[-1].checkpoints
         policy["hf"].update(every_k_periodic_saves=2, pin_steps=[3])
