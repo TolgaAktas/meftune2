@@ -1,7 +1,9 @@
 """Prepare independent documents on CPU. The fit stage chooses CE scope and batching."""
 
+import multiprocessing
 import os
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import contextmanager
 from dataclasses import asdict
 from functools import partial
 from pathlib import Path
@@ -93,6 +95,34 @@ def prepared_schema():
     )
 
 
+def _init_tokenizer(context, inputs, template):
+    global _tokenize_document
+    os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+    renderer, _ = renderer_for(context, inputs)
+    _tokenize_document = partial(tokenize, renderer=renderer, template=template)
+
+
+def _worker_document(row):
+    return _tokenize_document(row)
+
+
+@contextmanager
+def _document_mapper(workers, context, inputs, renderer, template):
+    if workers == 1:
+        process_row = partial(tokenize, renderer=renderer, template=template)
+        yield partial(map, process_row)
+        return
+    # Transformers caches a mutable Jinja assistant-span tracker per process.
+    # Concurrent renders in the same process can raise or mix boundaries across rows.
+    with ProcessPoolExecutor(
+        max_workers=workers,
+        mp_context=multiprocessing.get_context("spawn"),
+        initializer=_init_tokenizer,
+        initargs=(context, inputs, template),
+    ) as pool:
+        yield partial(pool.map, _worker_document)
+
+
 class PrepareSFT:
     def run(self, context, inputs):
         import fcntl
@@ -136,9 +166,8 @@ class PrepareSFT:
                     pending = Path(tmp) / "prepared"
                     pending.mkdir()
                     rows = 0
-                    process = partial(tokenize, renderer=renderer, template=template)
                     with (
-                        ThreadPoolExecutor(max_workers=workers) as pool,
+                        _document_mapper(workers, context, inputs, renderer, template) as documents,
                         pq.ParquetWriter(
                             pending / "documents.parquet", schema, compression="zstd"
                         ) as writer,
@@ -146,7 +175,7 @@ class PrepareSFT:
                         for batch in pq.ParquetFile(source).iter_batches(
                             batch_size=max(8, workers * 2)
                         ):
-                            items = list(pool.map(process, batch.to_pylist()))
+                            items = list(documents(batch.to_pylist()))
                             writer.write_table(
                                 pa.Table.from_pylist(items, schema=schema)
                             )

@@ -145,7 +145,14 @@ class PreparationTests(unittest.TestCase):
                 "sample_id": "x",
                 "rendered_token_count": len(gold["training"]["input_ids"]),
             }
-            pq.write_table(pa.Table.from_pylist([row]), source / "train.parquet")
+            rows = [row]
+            for index in range(1, 16):
+                variant = deepcopy(row)
+                variant["sample_id"] = f"x-{index}"
+                variant["messages"][-1]["content"] += f" Answer {index}." * index
+                variant["rendered_token_count"] = None
+                rows.append(variant)
+            pq.write_table(pa.Table.from_pylist(rows), source / "train.parquet")
             inputs = StageInputs(
                 {"model": [{"settings": asdict(cfg)}]},
                 {"data": [ArtifactInput("sft_data", "fixture", "1" * 64, str(source))]},
@@ -160,7 +167,19 @@ class PreparationTests(unittest.TestCase):
                 result = PrepareSFT().run(ctx, inputs)
                 outputs.append(work / result.outputs["train"] / "documents.parquet")
             self.assertTrue(os.path.samefile(*outputs))
-            doc = pq.read_table(outputs[0]).to_pylist()[0]
+            parallel = pq.read_table(outputs[0]).to_pylist()
+            serial_work = (
+                Path(tmp) / "independent-cache" / "run" / "00_prepare" / "attempts" / "1"
+            )
+            serial_work.mkdir(parents=True)
+            ctx = SimpleNamespace(
+                workspace=str(serial_work), stage=SimpleNamespace(split="train", workers=1)
+            )
+            serial = PrepareSFT().run(ctx, inputs)
+            expected = pq.read_table(serial_work / serial.outputs["train"] / "documents.parquet")
+            self.assertEqual(parallel, expected.to_pylist())
+            self.assertEqual([doc["sample_id"] for doc in parallel], [r["sample_id"] for r in rows])
+            doc = parallel[0]
             self.assertEqual(doc["input_ids"], gold["training"]["input_ids"])
             self.assertEqual(
                 doc["completion_start"], len(gold["generation"]["input_ids"])
