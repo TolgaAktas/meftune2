@@ -206,8 +206,13 @@ class Inference(StageConfig):
     max_new_tokens: int = 16384
     seed: int = 17
     fewshot_seed: int = 1234
-    shard_size: int = 32
-    attention_backend: str = "sdpa"
+    shard_size: int = 64
+    engine_python: str | None = None
+    rank_timeout_seconds: int = 86400
+    max_num_seqs: int = 32
+    gpu_memory_utilization: float = 0.85
+    max_model_len: int | None = None
+    attention_backend: str = "auto"
     dtype: str = "auto"
     use_cpu: bool = False
     decoding: Decoding = MISSING

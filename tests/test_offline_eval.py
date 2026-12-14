@@ -1,11 +1,12 @@
 import json
 import unittest
+from contextlib import nullcontext
 from dataclasses import asdict
 from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from meftune.configuration.compose import compose_experiment
 from meftune.orchestration.contracts import ArtifactInput, StageInputs
@@ -17,15 +18,13 @@ from meftune.orchestration.contracts import ArtifactInput, StageInputs
 class DecodeTests(unittest.TestCase):
     def test_assistant_boundary_stops_only_chat_generation(self):
         from test_objective_trainer import TrainerTests
-        from transformers import LogitsProcessor
-        from meftune.stages.infer import chat_end_token, decode
+
+        from meftune.stages.infer import chat_end_token, prepare_request
 
         with TemporaryDirectory() as tmp:
-            model, tokenizer, _, _ = TrainerTests().fixture(tmp)
+            _model, tokenizer, _, _ = TrainerTests().fixture(tmp)
             tokenizer.add_special_tokens({"additional_special_tokens": ["<turn>"]})
             turn = tokenizer.convert_tokens_to_ids("<turn>")
-            model.resize_token_embeddings(len(tokenizer))
-            model.generation_config.eos_token_id = [0, 0]
             template = "{% for m in messages %}{{ m.content }}{% endfor %}"
             for suffix in ("", "<turn> text", "b"):
                 tokenizer.chat_template = template + suffix
@@ -33,25 +32,41 @@ class DecodeTests(unittest.TestCase):
             tokenizer.chat_template = template + "<turn>\n"
             self.assertEqual(chat_end_token(tokenizer), turn)
 
-            class EmitTurn(LogitsProcessor):
-                def __call__(self, ids, scores):
-                    scores.fill_(-float("inf"))
-                    scores[:, turn] = 0
-                    return scores
-
-            generate = model.generate
-            observed = []
-            def forced(**kwargs):
-                observed.append(kwargs.get("eos_token_id"))
-                return generate(**kwargs, logits_processor=[EmitTurn()])
-
-            with patch.object(model, "generate", side_effect=forced):
-                for prompt, count in [([{"role": "user", "content": "a"}], 1), ("a", 3)]:
-                    result = decode(model, tokenizer, SimpleNamespace(prompt=prompt, stop=[]),
-                                    0.0, 1.0, 17, 3, turn)
-                    self.assertEqual(result["output_tokens"], count)
-                    self.assertEqual(result["finish_reason"], "stop" if count == 1 else "length")
-            self.assertEqual(observed, [[0, turn], None])
+            for prompt, stop_ids in [
+                ([{"role": "user", "content": "a"}], [0, turn]),
+                ("a", [0]),
+            ]:
+                request = prepare_request(
+                    tokenizer,
+                    SimpleNamespace(prompt=prompt, stop=["END"]),
+                    0.7,
+                    0.85,
+                    17,
+                    3,
+                    [0, 0],
+                    turn,
+                    {"top_k": 25, "min_p": 0.1, "repetition_penalty": 1.05},
+                )
+                self.assertEqual(
+                    request["sampling"],
+                    {
+                        "temperature": 0.7,
+                        "top_p": 0.85,
+                        "max_tokens": 3,
+                        "seed": 17,
+                        "top_k": 25,
+                        "min_p": 0.1,
+                        "repetition_penalty": 1.05,
+                        "ignore_eos": True,
+                        "stop_token_ids": stop_ids,
+                        "stop": ["END"],
+                        "include_stop_str_in_output": False,
+                        "skip_special_tokens": True,
+                    },
+                )
+                self.assertEqual(
+                    request["ids"], [1, turn] if isinstance(prompt, list) else [1]
+                )
 
     def test_retry_decode_grade_and_reconcile(self):
         from test_objective_trainer import TrainerTests
@@ -103,25 +118,77 @@ class DecodeTests(unittest.TestCase):
                 path.mkdir(parents=True)
                 return SimpleNamespace(workspace=str(path), stage=stage)
 
-            original = infer.decode
-            with patch.object(
-                infer,
-                "decode",
-                side_effect=[
-                    {
-                        "completion": "5",
-                        "output_tokens": 1,
-                        "input_tokens": 1,
-                        "finish_reason": "stop",
-                    },
-                    OSError("injected"),
-                ],
-            ), self.assertRaisesRegex(OSError, "injected"):
+            row = {
+                "completion": "5",
+                "output_tokens": 1,
+                "input_tokens": 1,
+                "finish_reason": "stop",
+            }
+            failed = Mock(side_effect=[[row], OSError("injected")])
+            with (
+                patch.object(infer, "open_engine", return_value=nullcontext(failed)),
+                self.assertRaisesRegex(OSError, "injected"),
+            ):
                 infer.Infer().run(ctx("00_decode", "one"), inputs)
             context = ctx("00_decode", "two")
-            with patch.object(infer, "decode", wraps=original) as gen:
+            gen = Mock(side_effect=lambda requests: [row for _ in requests])
+            with patch.object(infer, "open_engine", return_value=nullcontext(gen)):
                 result = infer.Infer().run(context, inputs)
                 self.assertEqual(gen.call_count, 2)
+            self.assertEqual(result.counters["reused_rows"], 1)
+            self.assertEqual(result.counters["newly_decoded_output_tokens"], 2)
+            with patch.object(
+                infer,
+                "open_engine",
+                side_effect=AssertionError("loaded cached checkpoint"),
+            ):
+                cached = infer.Infer().run(ctx("00_decode", "cached"), inputs)
+                self.assertEqual(cached.counters["reused_rows"], 3)
+                self.assertEqual(cached.counters["output_tokens_per_second"], 0.0)
+            stage.shard_size = 3
+            stage.decoding.sampled.enabled = True
+            stage.decoding.sampled.temperatures = [0.7]
+            stage.decoding.sampled.draws_per_prompt = 2
+            with patch.object(infer, "open_engine", return_value=nullcontext(gen)):
+                gen.reset_mock()
+                infer.Infer().run(ctx("00_decode", "sampled"), inputs)
+                batches = [call.args[0] for call in gen.call_args_list]
+                self.assertEqual([len(batch) for batch in batches], [3, 3, 3])
+                self.assertEqual(
+                    [batch[0]["sampling"]["temperature"] for batch in batches],
+                    [0, 0.7, 0.7],
+                )
+                self.assertEqual(
+                    len({r["sampling"]["seed"] for batch in batches for r in batch}), 9
+                )
+            distributed = ctx("distributed_decode", "one")
+            seeds_by_rank = []
+            for rank in [1, 0]:
+                state = SimpleNamespace(
+                    num_processes=2,
+                    process_index=rank,
+                    is_main_process=rank == 0,
+                    wait_for_everyone=lambda: None,
+                )
+                gen.reset_mock()
+                with (
+                    patch("accelerate.PartialState", return_value=state),
+                    patch.object(infer, "open_engine", return_value=nullcontext(gen)),
+                ):
+                    infer.Infer().run(distributed, inputs)
+                seeds_by_rank.append(
+                    {
+                        r["sampling"]["seed"]
+                        for call in gen.call_args_list
+                        for r in call.args[0]
+                    }
+                )
+            self.assertEqual(sorted(map(len, seeds_by_rank)), [3, 6])
+            self.assertTrue(seeds_by_rank[0].isdisjoint(seeds_by_rank[1]))
+            manifest = json.loads(
+                (Path(distributed.workspace) / "predictions/manifest.json").read_bytes()
+            )
+            self.assertEqual(manifest["rows"], 9)
             predictions = Path(context.workspace) / result.outputs["predictions"]
             scoring = StageInputs(
                 {"tasks": inputs.bindings["tasks"]},

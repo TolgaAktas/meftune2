@@ -1,8 +1,12 @@
 """Independent checkpoint decoding with restartable, checksummed prediction shards."""
 
 import json
+import os
+from contextlib import ExitStack
 from dataclasses import asdict
+from datetime import timedelta
 from pathlib import Path
+from time import monotonic
 
 from hydra.utils import get_class
 
@@ -13,6 +17,8 @@ from meftune.configuration.compose import adapter
 from meftune.configuration.schema import ModelConfig
 from meftune.orchestration.contracts import StageResult
 from meftune.stages.tasks import load_tasks
+from meftune.stages.vllm_engine import open_engine
+from meftune.stages.vllm_worker import VLLM_VERSION
 
 
 def checkpoints(context, inputs):
@@ -74,85 +80,153 @@ def chat_end_token(tokenizer):
     return None
 
 
-def decode(model, tokenizer, item, temp, top_p, seed, maximum, chat_end_id=None):
-    import torch
+def checkpoint_decoding(location):
+    from transformers import AutoConfig, GenerationConfig
 
+    if (Path(location) / "generation_config.json").is_file():
+        cfg = GenerationConfig.from_pretrained(location, local_files_only=True)
+    else:
+        cfg = GenerationConfig.from_model_config(
+            AutoConfig.from_pretrained(location, local_files_only=True)
+        )
+    eos = cfg.eos_token_id
+    stop_ids = [] if eos is None else list(eos) if isinstance(eos, list) else [eos]
+    # The pinned Transformers release uses top-k 50 for sampled decoding when unset.
+    defaults = {
+        "top_k": 50 if cfg.top_k is None else cfg.top_k,
+        "repetition_penalty": 1.0
+        if cfg.repetition_penalty is None
+        else cfg.repetition_penalty,
+        "min_p": 0.0 if cfg.min_p is None else cfg.min_p,
+    }
+    return stop_ids, defaults
+
+
+def prepare_request(
+    tokenizer, item, temperature, top_p, seed, maximum, eos, chat_end, defaults
+):
     if isinstance(item.prompt, str):
-        ids = tokenizer(
-            item.prompt, return_tensors="pt", add_special_tokens=False
-        ).input_ids
+        ids = tokenizer(item.prompt, add_special_tokens=False).input_ids
+        stop_ids = eos
     else:
         ids = tokenizer.apply_chat_template(
-            item.prompt,
-            tokenize=True,
-            return_dict=True,
-            return_tensors="pt",
-            add_generation_prompt=True,
+            item.prompt, tokenize=True, return_dict=True, add_generation_prompt=True
         ).input_ids
-    ids = ids.to(model.device)
-    gen = {
-        "do_sample": bool(temp),
-        "max_new_tokens": maximum,
-        "pad_token_id": tokenizer.pad_token_id,
-    }
-    eos = model.generation_config.eos_token_id
-    stop_ids = eos if isinstance(eos, list) else [] if eos is None else [eos]
-    if not isinstance(item.prompt, str) and chat_end_id is not None:
-        stop_ids = list(dict.fromkeys([*stop_ids, chat_end_id]))
-        gen["eos_token_id"] = stop_ids
-    if temp:
-        gen.update(temperature=temp, top_p=top_p)
-    if item.stop:
-        gen.update(stop_strings=item.stop, tokenizer=tokenizer)
-    torch.manual_seed(seed)
-    with torch.inference_mode():
-        sequence = model.generate(
-            input_ids=ids, attention_mask=torch.ones_like(ids), **gen
-        )
-    tokens = sequence[0, ids.size(-1) :].tolist()
-    output = tokenizer.decode(tokens, skip_special_tokens=True)
-    reasons = [output.index(stop) for stop in item.stop if stop and stop in output]
-    if reasons:
-        output = output[: min(reasons)]
-    stopped = bool(reasons or tokens and tokens[-1] in stop_ids)
+        stop_ids = [*eos, chat_end] if chat_end is not None else eos
     return {
-        "completion": output,
-        "input_tokens": ids.numel(),
-        "output_tokens": len(tokens),
-        "finish_reason": "stop"
-        if stopped
-        else "length"
-        if len(tokens) == maximum
-        else "stop",
+        "ids": list(ids),
+        "sampling": {
+            "temperature": temperature,
+            "top_p": top_p,
+            "max_tokens": maximum,
+            "top_k": defaults["top_k"] if temperature else 0,
+            "min_p": defaults["min_p"] if temperature else 0.0,
+            "repetition_penalty": defaults["repetition_penalty"],
+            # Checkpoint EOS and the chat-only end marker are explicitly enumerated below.
+            "ignore_eos": True,
+            "seed": seed,
+            "stop_token_ids": list(dict.fromkeys(stop_ids)),
+            "stop": [s for s in item.stop if s] or None,
+            "include_stop_str_in_output": False,
+            "skip_special_tokens": True,
+        },
     }
+
+
+def generate_shard(
+    generate, tokenizer, chunk, cfg, draw_config, checkpoint, cache, attempt_id
+):
+    profile, draw, temp, top_p = draw_config
+    ck, eos, end_id, defaults = checkpoint
+    requests, records = [], []
+    for item in chunk:
+        seed = int(
+            digest(encoded([cfg.seed, item.key, profile, draw]))[:15],
+            16,
+        )
+        requests.append(
+            prepare_request(
+                tokenizer,
+                item,
+                temp,
+                top_p,
+                seed,
+                cfg.max_new_tokens,
+                eos,
+                end_id,
+                defaults,
+            )
+        )
+        records.append(
+            {
+                "source_id": item.source_id,
+                "sample_id": item.sample_id,
+                "problem_id": item.problem_id,
+                "checkpoint_id": ck,
+                "decoding_profile": profile,
+                "draw_id": str(draw),
+                "seed": seed,
+                "temperature": temp,
+                "top_p": top_p,
+            }
+        )
+    batch_start = monotonic()
+    rows = generate(requests)
+    elapsed = monotonic() - batch_start
+    for record, row in zip(records, rows, strict=True):
+        record.update(row)
+    payload = b"".join(encoded(r) + b"\n" for r in records)
+    write_bytes(cache / "items.jsonl", payload)
+    write_json(
+        cache / "receipt.json",
+        {
+            "sha256": digest(payload),
+            "count": len(records),
+            "attempt_id": attempt_id,
+            "decode_seconds": elapsed,
+            "output_tokens": sum(r["output_tokens"] for r in records),
+        },
+    )
 
 
 class Infer:
     def run(self, context, inputs):
-        from time import monotonic
-
-        import torch
         from accelerate import PartialState
-        from transformers import (
-            AutoConfig,
-            AutoModelForCausalLM,
-            AutoModelForImageTextToText,
-            AutoTokenizer,
-        )
+        from transformers import AutoTokenizer
 
         started = monotonic()
         cfg = context.stage
-        state = PartialState(cpu=cfg.use_cpu)
+        # Only the inference interpreter touches CUDA. Ranks coordinate publication on the CPU.
+        state = PartialState(
+            cpu=True, timeout=timedelta(seconds=cfg.rank_timeout_seconds)
+        )
         work = Path(context.workspace)
         attempt = Path(getattr(context, "allocation_attempt", None) or work)
+        attempt_id = getattr(context, "attempt_id", work.name)
         out = work / "predictions"
         out.mkdir(exist_ok=True)
         items, _ = load_tasks(context, inputs, cfg.fewshot_seed)
         corpus = list(items.values())
         prompt_digest = digest(encoded([(x.key, x.prompt, x.stop) for x in corpus]))
+        engine_spec = {
+            "name": "vllm",
+            "version": VLLM_VERSION,
+            "protocol": 1,
+            "dtype": cfg.dtype,
+            "attention_backend": cfg.attention_backend,
+            "max_num_seqs": cfg.max_num_seqs,
+            "gpu_memory_utilization": cfg.gpu_memory_utilization,
+            "max_model_len": cfg.max_model_len,
+            "tensor_parallel_size": 1,
+            "device": "cpu" if cfg.use_cpu else "cuda",
+        }
+        width = cfg.shard_size * state.num_processes
+        waves = (len(corpus) + width - 1) // width
+        shard_count = min(len(corpus), waves * state.num_processes)
         keys = []
         model_ids = []
         turn_ends = {}
+        generation_defaults = {}
         for ck, location in checkpoints(context, inputs):
             model_ids.append(ck)
             tokenizer = AutoTokenizer.from_pretrained(location, local_files_only=True)
@@ -162,101 +236,69 @@ class Infer:
                 else None
             )
             turn_ends[ck] = end_id
-            config = AutoConfig.from_pretrained(location, local_files_only=True)
-            cls = (
-                AutoModelForImageTextToText
-                if getattr(config, "vision_config", None) is not None
-                else AutoModelForCausalLM
-            )
-            model = None
-            for profile, draw, temp, top_p in draws(cfg.decoding):
-                for start in range(0, len(corpus), cfg.shard_size):
-                    chunk = corpus[start : start + cfg.shard_size]
-                    key = digest(
-                        encoded(
-                            [
-                                ck,
-                                prompt_digest,
-                                asdict(cfg.decoding),
-                                cfg.max_new_tokens,
-                                cfg.seed,
-                                profile,
-                                draw,
-                                start,
-                                len(chunk),
-                                cfg.attention_backend,
-                                *([cfg.dtype] if cfg.dtype != "auto" else []),
-                                *(["chat_turn_end_v1", end_id] if end_id is not None else []),
-                            ]
-                        )
-                    )
-                    keys.append(key)
-                    if (len(keys) - 1) % state.num_processes != state.process_index:
-                        continue
-                    cache = attempt.parents[1] / "prediction_cache" / key
-                    path = cache / "items.jsonl"
-                    receipt = cache / "receipt.json"
-                    if (
-                        receipt.is_file()
-                        and path.exists()
-                        and digest(path.read_bytes())
-                        == json.loads(receipt.read_bytes())["sha256"]
-                    ):
-                        continue
-                    if model is None:
-                        model = (
-                            cls.from_pretrained(
-                                location,
-                                attn_implementation=cfg.attention_backend,
-                                dtype=cfg.dtype,
-                                local_files_only=True,
-                            )
-                            .to(state.device)
-                            .eval()
-                        )
-                    records = []
-                    for item in chunk:
-                        seed = int(
-                            digest(encoded([cfg.seed, item.key, profile, draw]))[:15],
-                            16,
-                        )
-                        records.append(
-                            {
-                                "source_id": item.source_id,
-                                "sample_id": item.sample_id,
-                                "problem_id": item.problem_id,
-                                "checkpoint_id": ck,
-                                "decoding_profile": profile,
-                                "draw_id": str(draw),
-                                "seed": seed,
-                                "temperature": temp,
-                                "top_p": top_p,
-                                **decode(
-                                    model,
-                                    tokenizer,
-                                    item,
-                                    temp,
-                                    top_p,
-                                    seed,
+            eos, defaults = checkpoint_decoding(location)
+            generation_defaults[ck] = {"eos_token_ids": eos, **defaults}
+            with ExitStack() as engines:
+                generate = None
+                for draw_config in draws(cfg.decoding):
+                    profile, draw, _, _ = draw_config
+                    for shard in range(shard_count):
+                        start = shard * len(corpus) // shard_count
+                        end = (shard + 1) * len(corpus) // shard_count
+                        chunk = corpus[start:end]
+                        key = digest(
+                            encoded(
+                                [
+                                    ck,
+                                    prompt_digest,
+                                    asdict(cfg.decoding),
                                     cfg.max_new_tokens,
+                                    cfg.seed,
+                                    profile,
+                                    draw,
+                                    start,
+                                    len(chunk),
+                                    engine_spec,
                                     end_id,
-                                ),
-                            }
+                                    eos,
+                                    defaults,
+                                    cfg.shard_size,
+                                ]
+                            )
                         )
-                    payload = b"".join(encoded(r) + b"\n" for r in records)
-                    write_bytes(path, payload)
-                    write_json(
-                        receipt, {"sha256": digest(payload), "count": len(records)}
-                    )
-            del model
-            if state.device.type == "cuda":
-                torch.cuda.empty_cache()
+                        keys.append(key)
+                        if (len(keys) - 1) % state.num_processes != state.process_index:
+                            continue
+                        cache = attempt.parents[1] / "prediction_cache" / key
+                        path = cache / "items.jsonl"
+                        receipt = cache / "receipt.json"
+                        if (
+                            receipt.is_file()
+                            and path.exists()
+                            and (saved := json.loads(receipt.read_bytes())).get("count")
+                            == len(chunk)
+                            and digest(path.read_bytes()) == saved["sha256"]
+                        ):
+                            continue
+                        if generate is None:
+                            generate = engines.enter_context(
+                                open_engine(location, cfg, state)
+                            )
+                        generate_shard(
+                            generate,
+                            tokenizer,
+                            chunk,
+                            cfg,
+                            draw_config,
+                            (ck, eos, end_id, defaults),
+                            cache,
+                            attempt_id,
+                        )
         if not keys or len(keys) != len(set(keys)):
             raise ValueError("Empty or duplicated prediction jobs")
         state.wait_for_everyone()
+        counters = {"shards": len(keys)}
         if state.is_main_process:
-            import os
-
             items_count = 0
             inventory = {}
             for key in keys:
@@ -264,22 +306,47 @@ class Infer:
                 receipt = json.loads((cache / "receipt.json").read_bytes())
                 if digest((cache / "items.jsonl").read_bytes()) != receipt["sha256"]:
                     raise ValueError("Prediction shard failed integrity check")
-                os.link(cache / "items.jsonl", out / (key + ".jsonl"))
+                dest = out / (key + ".jsonl")
+                if dest.exists():
+                    if digest(dest.read_bytes()) != receipt["sha256"]:
+                        raise ValueError(
+                            "Published prediction shard failed integrity check"
+                        )
+                else:
+                    os.link(cache / "items.jsonl", dest)
                 inventory[key] = receipt
                 items_count += receipt["count"]
+            elapsed = monotonic() - started
+            fresh = [s for s in inventory.values() if s["attempt_id"] == attempt_id]
+            new_tokens = sum(s["output_tokens"] for s in fresh)
+            new_rows = sum(s["count"] for s in fresh)
+            performance = {
+                "wall_seconds": elapsed,
+                "newly_decoded_output_tokens": new_tokens,
+                "reused_rows": items_count - new_rows,
+                "requests_per_second": new_rows / elapsed,
+                "output_tokens_per_second": new_tokens / elapsed,
+            }
+            counters.update(performance)
             write_json(
                 out / "manifest.json",
                 {
+                    "engine": engine_spec,
+                    **performance,
+                    "output_tokens": sum(
+                        s["output_tokens"] for s in inventory.values()
+                    ),
                     "shards": inventory,
                     "rows": items_count,
                     "prompt_digest": prompt_digest,
                     "fewshot_seed": cfg.fewshot_seed,
-                    "gpu_hours": (monotonic() - started) * state.num_processes / 3600
-                    if state.device.type == "cuda"
+                    "gpu_hours": elapsed * state.num_processes / 3600
+                    if not cfg.use_cpu
                     else 0.0,
                     "models": model_ids,
                     "chat_end_token_ids": turn_ends,
+                    "checkpoint_decoding": generation_defaults,
                     "draws": [[p, str(i)] for p, i, _, _ in draws(cfg.decoding)],
                 },
             )
-        return StageResult({"predictions": "predictions"}, {"shards": len(keys)})
+        return StageResult({"predictions": "predictions"}, counters)

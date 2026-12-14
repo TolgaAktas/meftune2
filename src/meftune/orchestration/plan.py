@@ -135,6 +135,12 @@ def validate_stage(stage: StageConfig, models: list[ModelConfig]) -> None:
     if isinstance(stage, Inference):
         if min(stage.max_new_tokens, stage.shard_size) < 1:
             raise ConfigError(f"{path}: max_new_tokens and shard_size must be positive")
+        if stage.rank_timeout_seconds < 1:
+            raise ConfigError(f"{path}.rank_timeout_seconds: expected a positive value")
+        if stage.max_num_seqs < 1 or not 0 < stage.gpu_memory_utilization <= 1:
+            raise ConfigError(f"{path}: invalid vLLM concurrency or GPU memory fraction")
+        if stage.max_model_len is not None and stage.max_model_len <= stage.max_new_tokens:
+            raise ConfigError(f"{path}.max_model_len: allow space for the prompt and generated tokens")
         greedy, sampled = stage.decoding.greedy, stage.decoding.sampled
         if not (greedy.enabled or sampled.enabled):
             raise ConfigError(f"{path}.decoding: enable a decoding profile")

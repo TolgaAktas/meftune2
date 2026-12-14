@@ -1,6 +1,10 @@
 id: decode
 kind: infer
 dtype: ${oc.select:deployment.ec2.inference_dtype,auto}
+# Each rank feeds one checkpoint replica. The engine can admit waiting requests as others finish.
+shard_size: 64
+max_num_seqs: 32
+gpu_memory_utilization: 0.85
 inputs: {models: '???', tasks: '???'}
 resources: {queue: gpu, nodes: 3}
 decoding:

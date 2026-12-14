@@ -22,6 +22,15 @@ RUN if [ "$ROLE" = gpu ] && [ "$GPU_TARGET" = hopper ]; then \
       git clone --filter=blob:none https://github.com/Dao-AILab/flash-attention /tmp/flash && \
       git -C /tmp/flash checkout 060c9188beec3a8b62b33a3bfa6d5d2d44975fab && git -C /tmp/flash submodule update --init --recursive && \
       cd /tmp/flash/hopper && MAX_JOBS=4 pip install --no-build-isolation . && rm -rf /tmp/flash; fi
+# The training environment keeps /usr/local/cuda on 12.8. vLLM uses its CUDA 13.2 wheel and toolchain.
+ENV MEFTUNE_VLLM_CUDA_HOME=/usr/local/cuda-13.2
+RUN if [ "$ROLE" = gpu ]; then \
+      apt-get update && apt-get install -y --no-install-recommends cuda-nvcc-13-2 cuda-cudart-dev-13-2 libcurand-dev-13-2 libcublas-dev-13-2 && \
+      update-alternatives --set cuda /usr/local/cuda-12.8 && rm -rf /var/lib/apt/lists/* && \
+      /usr/bin/python3 -m venv /opt/meftune-vllm && \
+      /opt/meftune-vllm/bin/pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cu132 torch==2.14.0+cu132 vllm==0.35.0 transformers==5.25.1 && \
+      CUDA_HOME=$MEFTUNE_VLLM_CUDA_HOME PATH=/opt/meftune-vllm/bin:$MEFTUNE_VLLM_CUDA_HOME/bin:$PATH /opt/meftune-vllm/bin/vllm download-kernels && \
+      /opt/meftune-vllm/bin/python -c 'from vllm import LLM, SamplingParams'; fi
 FROM dependencies AS blackwell
 COPY infra/aws/images/b300-ptxas.lock /tmp/b300-ptxas.lock
 COPY infra/aws/images/b300-fla /opt/b300-toolchain/fla-config

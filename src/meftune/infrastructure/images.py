@@ -21,7 +21,10 @@ def context_files(root):
         root / "pyproject.toml",
         root / "infra/aws/images/Dockerfile",
         root / "infra/aws/images/runtime.lock",
+        root / "infra/aws/images/b300-ptxas.lock",
+        root / "infra/aws/images/flash-attn4-cu12.lock",
     ]
+    files.extend(p for p in (root / "infra/aws/images/b300-fla").rglob("*") if p.is_file())
     for path in ["src/meftune", "configs", "vendor/trl"]:
         files.extend(
             f

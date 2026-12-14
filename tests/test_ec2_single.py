@@ -29,7 +29,7 @@ class EC2Tests(unittest.TestCase):
             self.assertEqual([s.resources["nodes"] for s in plan.stages], [1] * 5)
             fit, decode, score = plan.stages[-3:]
             self.assertEqual(fit.settings["attention_backend"], attention)
-            self.assertEqual(decode.settings["attention_backend"], attention)
+            self.assertEqual(decode.settings["attention_backend"], "auto")
             self.assertEqual(decode.settings["dtype"], "bfloat16")
             zero = fit.settings["sft_config"]["deepspeed"]["zero_optimization"]
             self.assertEqual(zero["stage"], 2)

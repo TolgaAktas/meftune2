@@ -2,6 +2,8 @@
 
 import json
 import os
+import shlex
+import sys
 import unittest
 from importlib.util import find_spec
 from pathlib import Path
@@ -15,7 +17,7 @@ from meftune.orchestration.plan import build_plan
 from meftune.studies.optimize import read_output
 
 
-def save_tiny_model(path):
+def save_tiny_model(path, *, llama=False):
     import torch
     from tokenizers import Tokenizer
     from tokenizers.models import WordLevel
@@ -76,7 +78,28 @@ def save_tiny_model(path):
     )
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(17)
-        Qwen3_5ForCausalLM(config).save_pretrained(path)
+        if llama:
+            # The macOS CPU wheel has native Llama kernels. The hybrid Qwen fixture is
+            # exercised separately through the same export, batching, and grading code.
+            from transformers import LlamaConfig, LlamaForCausalLM
+
+            model = LlamaForCausalLM(
+                LlamaConfig(
+                    vocab_size=len(vocab),
+                    hidden_size=128,
+                    intermediate_size=192,
+                    num_hidden_layers=1,
+                    num_attention_heads=2,
+                    num_key_value_heads=1,
+                    max_position_embeddings=128,
+                    eos_token_id=tokenizer.eos_token_id,
+                    pad_token_id=tokenizer.pad_token_id,
+                    bos_token_id=None,
+                )
+            )
+        else:
+            model = Qwen3_5ForCausalLM(config)
+        model.save_pretrained(path)
     tokenizer.save_pretrained(path)
 
 
@@ -85,6 +108,15 @@ def save_tiny_model(path):
 )
 class PipelineSmokeTests(unittest.TestCase):
     def test_train_export_decode_grade(self):
+        self.check_pipeline()
+
+    @unittest.skipUnless(
+        os.environ.get("MEFTUNE_TEST_CPU_VLLM_PYTHON"), "provide a vLLM CPU interpreter"
+    )
+    def test_train_export_and_grade_with_native_vllm(self):
+        self.check_pipeline(cpu_engine=os.environ["MEFTUNE_TEST_CPU_VLLM_PYTHON"])
+
+    def check_pipeline(self, cpu_engine=None):
         from test_curate import example
 
         with (
@@ -101,7 +133,7 @@ class PipelineSmokeTests(unittest.TestCase):
             ),
         ):
             root = Path(tmp).resolve()
-            save_tiny_model(root / "model")
+            save_tiny_model(root / "model", llama=bool(cpu_engine))
             samples = root / "math.jsonl"
             samples.write_text(
                 "".join(json.dumps(example(i, "math")) + "\n" for i in range(8))
@@ -120,7 +152,7 @@ class PipelineSmokeTests(unittest.TestCase):
             stages = {s.kind: s for s in cfg.stages}
             fit, decode = stages["sft"], stages["infer"]
             fit.resources.nodes = decode.resources.nodes = 1
-            fit.attention_backend = decode.attention_backend = "eager"
+            fit.attention_backend = "eager"
             fit.wandb_enabled = False
             fit.inputs["validation"] = fit.inputs["data"]
             fit.convergence_every_steps = 1
@@ -137,7 +169,16 @@ class PipelineSmokeTests(unittest.TestCase):
                 "gradient_checkpointing": False,
                 "disable_tqdm": True,
             }
-            decode.use_cpu, decode.max_new_tokens = True, 2
+            decode.use_cpu, decode.max_new_tokens, decode.dtype = True, 2, "float32"
+            if cpu_engine:
+                decode.engine_python = cpu_engine
+            else:
+                fixture = Path(__file__).parent / "fixtures" / "vllm_cpu_double.py"
+                launcher = root / "cpu-test-python"
+                command = shlex.join([sys.executable, str(fixture.resolve())])
+                launcher.write_text("#!/bin/sh\nshift\nexec " + command + ' "$@"\n')
+                launcher.chmod(0o755)
+                decode.engine_python = str(launcher)
             run = initialize(build_plan(cfg), cfg, "smoke")
             ledger = reconcile(run, retry_failed=False)
             self.assertEqual([s["status"] for s in ledger["stages"]], ["succeeded"] * 5)
@@ -147,12 +188,16 @@ class PipelineSmokeTests(unittest.TestCase):
             self.assertTrue(curve["complete"])
             self.assertEqual(curve["training_overlap"], 2)
             self.assertEqual([p["examples"] for p in curve["points"]], [0, 3, 6])
-            self.assertGreater(curve["points"][-1]["input_tokens"], curve["points"][1]["input_tokens"])
+            self.assertGreater(
+                curve["points"][-1]["input_tokens"], curve["points"][1]["input_tokens"]
+            )
             index = read_output(ledger, fit.id, "checkpoint_index", "index.json")
             (checkpoint,) = index["checkpoints"]
             predictions = read_output(ledger, decode.id, "predictions", "manifest.json")
             self.assertEqual(predictions["models"], [checkpoint["model"]["digest"]])
             self.assertEqual(predictions["rows"], 2)
+            self.assertEqual(predictions["engine"]["name"], "vllm")
+            self.assertGreater(predictions["newly_decoded_output_tokens"], 0)
             scores = read_output(
                 ledger, stages["evaluate"].id, "metrics", "metrics.json"
             )

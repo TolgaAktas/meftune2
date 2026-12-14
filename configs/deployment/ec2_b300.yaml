@@ -6,6 +6,5 @@ ec2:
   instance_type: p6-b300.48xlarge
   gpu_model: B300
   sft_attention: flash_attention_4
-  inference_attention: flash_attention_4
   inference_dtype: bfloat16
   effective_batch_examples: 24
