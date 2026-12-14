@@ -13,6 +13,17 @@ import yaml
 from meftune.artifacts.store import digest, encoded, write_json
 
 
+def select_batch(results, max_device_fraction):
+    successful = [result for result in results if result["fits"]]
+    if not results or not results[0]["fits"] or len({r["useful_tokens"] for r in successful}) != 1:
+        raise ValueError("Speed comparisons require a baseline and identical measured token exposure")
+    eligible = [result for result in successful if result["fraction"] <= max_device_fraction]
+    if not eligible:
+        raise ValueError("No measured throughput setting meets the device memory margin")
+    winner = max(eligible, key=lambda r: r["useful_tokens_s"])
+    return winner, winner["useful_tokens_s"] / results[0]["useful_tokens_s"]
+
+
 def train(args, spec):
     import torch
     import torch.distributed as dist
@@ -208,11 +219,9 @@ def main():
     cohort = max(1, math.ceil(cfg["throughput_examples"] / common)) * common
     times = [probe("speed", x, "centered_logit_l2", cohort, buckets)
              for buckets in cfg["length_bucket_updates"] for x in choices]
-    if not all(r["fits"] for r in times) or len({r["useful_tokens"] for r in times}) != 1:
-        raise ValueError("Speed comparisons require successful fits on identical token exposure")
-    winner = max(times, key=lambda r:r["useful_tokens_s"])
+    winner, speedup = select_batch(times, cfg["max_device_fraction"])
     report = dict(identity=identity, safe_capacity=lo, speed_results=times, selected=winner,
-                  speedup=winner["useful_tokens_s"]/times[0]["useful_tokens_s"])
+                  max_device_fraction=cfg["max_device_fraction"], speedup=speedup)
     write_json(args.output/"batch.json", report)
     run.summary.update({"safe_capacity":lo,"selected_micro":winner["micro"],"speedup":report["speedup"]})
     run.finish()
