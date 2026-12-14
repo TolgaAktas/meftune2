@@ -1,11 +1,16 @@
 """W&B experiment records owned by the single pipeline controller."""
 
 import json
+import logging
 import os
 from contextlib import contextmanager
 from pathlib import Path
+from threading import Event, Thread
+from time import time
 
 from meftune.artifacts.store import write_json
+
+HEARTBEAT_SECONDS = 60
 
 
 def open_run(directory, *, system_metrics=True, **identity):
@@ -99,10 +104,27 @@ def pipeline_run(workspace, plan, ledger):
         else:
             (directory / "wandb-pending.json").unlink(missing_ok=True)
 
+    # Long GPU stages can leave the CPU controller's summary unchanged for hours.
+    # The backend needs file-stream activity to distinguish that from a dead run.
+    stopped = Event()
+
+    def heartbeat():
+        while not stopped.is_set():
+            try:
+                run.log({"pipeline/heartbeat_unix_s": time()})
+            except Exception as exc:
+                logging.getLogger(__name__).warning("Pipeline heartbeat failed: %s", type(exc).__name__)
+            if stopped.wait(HEARTBEAT_SECONDS):
+                break
+
+    thread = Thread(target=heartbeat, name="pipeline-wandb-heartbeat", daemon=True)
+    thread.start()
     try:
         update("status", "running")
         yield update
     finally:
+        stopped.set()
+        thread.join()
         update("status", ledger["status"])
         try:
             run.finish(exit_code=0 if ledger["status"] == "succeeded" else 1)

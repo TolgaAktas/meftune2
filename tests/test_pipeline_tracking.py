@@ -3,6 +3,7 @@ import os
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import Event
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -12,6 +13,30 @@ from meftune.orchestration.tracking import open_run, pipeline_run, stage_summary
 
 
 class PipelineTrackingTests(unittest.TestCase):
+    def test_long_stage_keeps_sending_history_without_stage_changes(self):
+        repeated = Event()
+        sdk = MagicMock()
+        sdk.summary = {}
+
+        def observe(row):
+            if sdk.log.call_count >= 2 and row["pipeline/heartbeat_unix_s"] > 0:
+                repeated.set()
+
+        sdk.log.side_effect = observe
+        plan = {"tracking": {"project": "meftune2"}, "stages": []}
+        ledger = dict(run_id="trial", plan_fingerprint="plan", code_fingerprint="code",
+                      status="running")
+        with (
+            TemporaryDirectory() as tmp,
+            patch.dict(os.environ, {"WANDB_MODE": "online"}),
+            patch("meftune.orchestration.tracking.open_run", return_value=sdk),
+            patch("meftune.orchestration.tracking.HEARTBEAT_SECONDS", 0.01),
+        ):
+            with pipeline_run(Path(tmp), plan, ledger):
+                self.assertTrue(repeated.wait(2))
+                ledger["status"] = "succeeded"
+            sdk.finish.assert_called_once_with(exit_code=0)
+
     def test_all_experiments_default_to_tracking_and_allow_global_opt_out(self):
         for name in (
             "sft_only",
