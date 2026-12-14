@@ -44,6 +44,8 @@ The dataset adapters grade saved responses. Nemotron and MATH-500 use the pinned
 
 ## Commit order
 
+The active AWS sequence is D01/D01a → D02/D03 for EC2 → D04 → D07 for the standalone campaign. Prefer one eight-GPU `p6-b300.48xlarge`, with `p5en.48xlarge` as fallback. Keep the single-host recovery and reproducibility checks in this sequence. Park PCS provisioning (D05), cross-node comparisons (D06) and the PCS portions of other tickets until multi-node work resumes. D08 covers verl when RLVR starts. These changes extend C13–C14 and the RL launcher in C19. [Dependencies and acceptance tests](AWS_EXECUTION_PLAN.md#7-delivery-order-and-acceptance)
+
 The first paid GPU run may execute one registered EXP-03 MEFTune candidate directly. Its completed development score counts toward the 44-trial study. Use its logs and exports as evidence for the parts of IMP-22 it exercises. Record the exact 16,384-token check and live recovery drill separately before closing those tickets.
 
 Each row is one reviewable commit. Implement tickets within a row from left to right. For experiment tickets, commit the reproducible config and evidence summary with references to durable run artifacts. C17–C29 and C31 follow a positive EXP-06 funding decision. C30 can be cut at the submission deadline with the results available then.

@@ -38,12 +38,12 @@ def campaign(bindings_path, study_root, common, trial_only):
     trial = compose_experiment("registered_trial", [
         *common, *trial_only, *bound({"tune": "tune", "dev": "development"})
     ])
-    final_inputs = bound({"train": "full_sft"})
+    final_inputs = bound({"train": "full_sft", "dev": "development"})
     study_root = study_root.resolve()
     run_study(trial, space, study_root, candidate_index=11)
     selected = run_study(trial, space, study_root)
     recipe = study_root / "recipes" / (selected["meftune"] + ".json")
-    final = compose_experiment("registered_full_sft", [
+    final = compose_experiment("registered_full_sft_evaluate", [
         *common, *final_inputs, f"_fit.recipe_ref={json.dumps(str(recipe))}"
     ])
     plan = build_plan(final)

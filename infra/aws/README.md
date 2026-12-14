@@ -1,5 +1,9 @@
 # Regional release and stage allocations
 
+Use a single eight-GPU EC2 instance for the campaign. The primary profile is `ec2_b300` and the fallback is `ec2_p5en`. The instructions below describe the legacy ParallelCluster path. [Standalone EC2 runbook](ec2/README.md)
+
+## Existing ParallelCluster deployment
+
 The controller runs on the ParallelCluster head node. Submit from a checkout mounted on shared FSx with an absolute run root on that mount. The Slurm CPU queue runs data preparation and grading. Each SFT or offline decoding job requests its own GPU allocation. One torchrun agent starts on each host, and only global rank zero closes the stage outputs. The controller reads the completed output inventory and publishes it to the configured S3 prefix.
 
 Build from the checkout on a Linux Docker Buildx builder with ECR push permission and the pinned ParallelCluster CLI. Set `MEFTUNE_PARENT_AMI` to the chosen regional Ubuntu 24.04 x86_64 parent and `MEFTUNE_IMAGE_BUCKET` to an image-build bucket. The release spec defaults to the project SSO profile, us-east-1 and 512 GiB encrypted root volumes. Edit the regional spec if the deployment uses another region. The image builder and compute instances need access to the release assets and the project artifact bucket.

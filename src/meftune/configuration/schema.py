@@ -214,8 +214,17 @@ class Tracking:
 
 
 @dataclass
+class EC2Profile:
+    instance_type: str = MISSING
+    gpu_model: str = MISSING
+    sft_attention: str = MISSING
+    effective_batch_examples: int = MISSING
+
+
+@dataclass
 class Deployment:
     backend: str = "local"
+    ec2: EC2Profile | None = None
     shared_root: str = "/fsx"
     image_release: str | None = None
     gpus_per_node: int = 8

@@ -184,16 +184,21 @@ def read_output(ledger, kind, name, filename):
 def run_study(experiment, space, root, *, candidate_index=None):
     from copy import deepcopy
 
+    from meftune.infrastructure.local import require_controller
+
     from meftune.orchestration.controller import reconcile
     from meftune.orchestration.ledger import initialize, workspace
     from meftune.orchestration.plan import build_plan
 
+    require_controller()
     for name, roster_hash in space.get("registered_rosters", {}).items():
         ref = experiment.artifacts[name]
         _, inventory = load_ref(ArtifactRef(**asdict(ref)))
         if inventory.get("producer", {}).get("fence") != roster_hash:
             raise ConfigError(f"Artifact {name!r} differs from the registered roster")
     scope = public_settings(asdict(experiment))
+    if experiment.deployment.ec2 is None:
+        scope["deployment"].pop("ec2", None)  # Preserve existing study fingerprints.
     ids = {s.kind: s.id for s in experiment.stages}
     for required in ("sft", "infer", "evaluate"):
         if required not in ids:

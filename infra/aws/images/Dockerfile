@@ -1,6 +1,7 @@
 ARG BASE
 FROM ${BASE} AS runtime
 ARG ROLE
+ARG GPU_TARGET=hopper
 ENV DEBIAN_FRONTEND=noninteractive PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN apt-get update && apt-get install -y --no-install-recommends python3-venv python3-dev git build-essential ninja-build ca-certificates && rm -rf /var/lib/apt/lists/*
 RUN python3 -m venv /opt/meftune
@@ -13,7 +14,9 @@ WORKDIR /build
 RUN pip wheel --no-deps . -w /opt/wheels && pip install --no-deps /opt/wheels/*.whl
 RUN if [ "$ROLE" = gpu ]; then \
       pip install deepspeed==0.20.3 flash-linear-attention==0.6.1 && \
-      TORCH_CUDA_ARCH_LIST=9.0 CAUSAL_CONV1D_FORCE_BUILD=TRUE pip install --no-build-isolation git+https://github.com/Dao-AILab/causal-conv1d.git@da6dbaa9fd5a919967f14d3fd031da1288ad5025 && \
+      case "$GPU_TARGET" in hopper) arch=9.0 ;; blackwell) arch=10.0+PTX ;; *) exit 2 ;; esac && \
+      TORCH_CUDA_ARCH_LIST="$arch" CAUSAL_CONV1D_FORCE_BUILD=TRUE pip install --no-build-isolation git+https://github.com/Dao-AILab/causal-conv1d.git@da6dbaa9fd5a919967f14d3fd031da1288ad5025; fi
+RUN if [ "$ROLE" = gpu ] && [ "$GPU_TARGET" = hopper ]; then \
       git clone --filter=blob:none https://github.com/Dao-AILab/flash-attention /tmp/flash && \
       git -C /tmp/flash checkout 060c9188beec3a8b62b33a3bfa6d5d2d44975fab && git -C /tmp/flash submodule update --init --recursive && \
       cd /tmp/flash/hopper && MAX_JOBS=4 pip install --no-build-isolation . && rm -rf /tmp/flash; fi

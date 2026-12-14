@@ -1,0 +1,9 @@
+backend: ec2_single
+shared_root: /data/meftune
+image_release: ${oc.env:MEFTUNE_RUNTIME_ID,null}
+gpus_per_node: 8
+ec2:
+  instance_type: p6-b300.48xlarge
+  gpu_model: B300
+  sft_attention: sdpa
+  effective_batch_examples: 24

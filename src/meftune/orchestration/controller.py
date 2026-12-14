@@ -83,6 +83,8 @@ def worker_request(plan, ledger, spec, attempt_id):
         )
         request["working_directory"] = ledger["submission_directory"]
     if deploy := plan.get("deployment"):
+        if deploy["backend"] == "ec2_single":
+            request["ec2_deployment"] = deploy
         if deploy.get("spot_queue_url"):
             request["spot_queue_url"] = deploy["spot_queue_url"]
         request["working_directory"] = ledger["submission_directory"]
@@ -130,7 +132,12 @@ def _drive_stage(run, plan, ledger, spec, record, store, retry):
                     raise RunError(f"{attempt}: frozen worker request changed")
             else:
                 write_json(request_path, request)
-            if deploy := plan.get("deployment"):
+            deploy = plan.get("deployment")
+            if deploy and deploy["backend"] == "ec2_single":
+                from meftune.infrastructure.ec2_single import observe_ec2
+
+                events = observe_ec2(attempt, deploy)
+            elif deploy:
                 from meftune.infrastructure.slurm import observe_slurm
 
                 events = observe_slurm(attempt, deploy)

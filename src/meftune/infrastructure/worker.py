@@ -24,7 +24,8 @@ from meftune.orchestration.contracts import (
 def execute(attempt: Path):
     request = json.loads((attempt / "request.json").read_bytes())
     primary = int(os.environ.get("RANK", "0")) == 0
-    if primary:
+    ec2 = "ec2_deployment" in request
+    if primary and not ec2:
         write_json(attempt / "started.json", {"pid": os.getpid(), "attempt_id": attempt.name})
     owner = request["producer"]
     spec = request["stage"]
@@ -42,8 +43,8 @@ def execute(attempt: Path):
         spec["id"],
     )
     allocated = "--distributed" in sys.argv and spec["kind"] in ("sft", "infer")
-    generation = int(os.environ.get("SLURM_RESTART_COUNT", "0"))
-    work = attempt / "allocations" / str(generation) if allocated else attempt
+    generation = int(os.environ.get("MEFTUNE_EC2_GENERATION" if ec2 else "SLURM_RESTART_COUNT", "0"))
+    work = attempt / "allocations" / str(generation) if allocated or ec2 else attempt
     work.mkdir(exist_ok=True, parents=True)
     if allocated:
         with (attempt / "epoch.lock").open("ab") as lock:
@@ -74,9 +75,10 @@ def execute(attempt: Path):
         stage,
         tuple(request.get("required_outputs", [])),
         request.get("store_root"),
-        str(attempt) if allocated else None,
+        str(attempt) if allocated or ec2 else None,
         recovery,
-        bool(request.get("spot_queue_url")),
+        ec2 or bool(request.get("spot_queue_url")),
+        request.get("ec2_deployment"),
     )
     inputs = StageInputs(request["bindings"], {})
     for port, entries in request["artifacts"].items():
@@ -102,8 +104,11 @@ def execute(attempt: Path):
     handler = get_class(contract.handler)()
     result = handler.run(context, inputs)
     if primary:
+        if ec2 and stage.kind in {"sft", "infer"}:
+            output = "metrics" if stage.kind == "sft" else "predictions"
+            write_json(work / output / "hardware.json", json.loads((work / "hardware.json").read_bytes()))
         result = capture_outputs(work, spec["outputs"], result)
-        if allocated:
+        if allocated or ec2:
             for descriptor in result["outputs"].values():
                 if "directory" in descriptor:
                     descriptor["directory"] = (
@@ -112,7 +117,7 @@ def execute(attempt: Path):
         with (attempt / "epoch.lock").open("ab") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             if not allocated or json.loads((attempt / "generation.json").read_bytes()) == generation:
-                write_json(attempt / "result.json", result)
+                write_json(work / "worker-result.json" if ec2 else attempt / "result.json", result)
 
 
 def main():
@@ -126,8 +131,9 @@ def main():
             traceback.print_exc()
             directory = attempt
             if sys.argv[2] == "--distributed" and (attempt / "generation.json").exists():
-                directory = attempt / "allocations" / os.environ.get("SLURM_RESTART_COUNT", "0")
-            write_json(directory / "error.json", {"error": str(exc), "type": type(exc).__name__})
+                directory = attempt / "allocations" / os.environ.get("MEFTUNE_EC2_GENERATION", os.environ.get("SLURM_RESTART_COUNT", "0"))
+            name = f"rank-{os.environ.get('RANK', '0')}-error.json" if "MEFTUNE_EC2_GENERATION" in os.environ else "error.json"
+            write_json(directory / name, {"error": str(exc), "type": type(exc).__name__})
             return 1
     return 0
 

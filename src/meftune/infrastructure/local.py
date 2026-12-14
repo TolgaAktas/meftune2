@@ -2,6 +2,7 @@
 
 import fcntl
 import json
+import os
 import subprocess
 import sys
 import time
@@ -11,6 +12,11 @@ from pathlib import Path
 
 class RunError(ValueError):
     pass
+
+
+def require_controller():
+    if "RANK" in os.environ and os.environ.get("WORLD_SIZE", "1") != "1":
+        raise RunError("Run the meftune controller once outside torchrun")
 
 
 @contextmanager
@@ -23,7 +29,11 @@ def exclusive(path: Path):
         yield
 
 
-def _poll_or_launch(attempt: Path, process=None):
+def boot_id():
+    return Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+
+
+def _poll_or_launch(attempt: Path, process=None, *, ec2=False):
     """Return (state, child, detail). The kernel releases a dead worker's lock automatically."""
     if process is not None:
         process.poll()  # Reap a child owned by this controller.
@@ -32,14 +42,30 @@ def _poll_or_launch(attempt: Path, process=None):
             fcntl.flock(claim, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return "running", process, None
-        for marker, state in (("result.json", "publishing"), ("error.json", "failed")):
-            if (attempt / marker).exists():
-                return state, process, json.loads((attempt / marker).read_bytes())
-        if (attempt / "started.json").exists() or process is not None:
+        result = attempt / "result.json"
+        if result.exists():
+            return "publishing", process, json.loads(result.read_bytes())
+
+        started = attempt / "started.json"
+        replaced = False
+        if ec2 and started.exists():
+            receipt = json.loads(started.read_bytes())
+            deploy = json.loads((attempt / "request.json").read_bytes())["ec2_deployment"]
+            replaced = (receipt["boot_id"] != boot_id()
+                        and receipt["generation"] < deploy["node_failure_retries"])
+        error = attempt / "error.json"
+        if error.exists():
+            if not replaced:
+                return "failed", process, json.loads(error.read_bytes())
+            previous = attempt / "allocations" / str(receipt["generation"])
+            previous.mkdir(parents=True, exist_ok=True)
+            error.replace(previous / "supervisor-error.json")
+        if (started.exists() and not replaced) or process is not None:
             return "failed", process, {"error": "worker exited without a closed result; see worker.log"}
         with (attempt / "worker.log").open("ab") as log:
+            module = "ec2_single" if ec2 else "worker"
             process = subprocess.Popen(
-                [sys.executable, "-m", "meftune.infrastructure.worker", str(attempt), str(claim.fileno())],
+                [sys.executable, "-m", f"meftune.infrastructure.{module}", str(attempt), str(claim.fileno())],
                 stdin=subprocess.DEVNULL,
                 cwd=json.loads((attempt / "request.json").read_bytes()).get("working_directory"),
                 stdout=log,
@@ -50,12 +76,12 @@ def _poll_or_launch(attempt: Path, process=None):
         return "running", process, None
 
 
-def observe_worker(attempt: Path):
+def observe_worker(attempt: Path, *, ec2=False):
     """Yield PID updates on launch or reattachment, then the worker's terminal result."""
     process = None
     reported_pid = None
     while True:
-        state, process, detail = _poll_or_launch(attempt, process)
+        state, process, detail = _poll_or_launch(attempt, process, ec2=ec2)
         if state != "running":
             if process is not None:
                 process.wait()

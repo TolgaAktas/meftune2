@@ -246,6 +246,37 @@ def resolve_inputs(stage: StageConfig, available: dict[str, _Reference]) -> list
     return resolved
 
 
+def single_host_settings(deploy, stage, resources, settings):
+    profile = deploy.ec2
+    if profile is None or deploy.gpus_per_node != 8 or profile.effective_batch_examples < 1:
+        raise ConfigError("ec2_single requires an eight-GPU hardware profile and a positive batch")
+    if deploy.spot_queue_url:
+        raise ConfigError("spot_queue_url belongs to the Slurm recovery backend")
+    if isinstance(stage, RL):
+        raise ConfigError("Single-host verl execution is not implemented")
+    role = STAGES[stage.kind].role
+    resources.update(nodes=1, roles={role: 1})
+    if isinstance(stage, SFT):
+        args = settings["sft_config"]
+        micro = args.get("per_device_train_batch_size", 1)
+        if args.get("use_cpu") or micro < 1:
+            raise ConfigError("EC2 SFT requires a positive GPU microbatch")
+        accum, remainder = divmod(profile.effective_batch_examples, deploy.gpus_per_node * micro)
+        if remainder or accum < 1:
+            raise ConfigError("Effective batch must be divisible by GPUs × per-device microbatch")
+        args["gradient_accumulation_steps"] = accum
+        ds = args.get("deepspeed")
+        if isinstance(ds, dict):
+            for key, expected in (("train_batch_size", profile.effective_batch_examples),
+                                  ("gradient_accumulation_steps", accum),
+                                  ("train_micro_batch_size_per_gpu", micro)):
+                if ds.get(key, "auto") not in ("auto", expected):
+                    raise ConfigError(f"DeepSpeed {key} conflicts with the EC2 effective batch")
+        settings["attention_backend"] = profile.sft_attention
+    if isinstance(stage, Inference) and settings.get("use_cpu"):
+        raise ConfigError("EC2 inference uses all allocated GPUs")
+
+
 def build_plan(config: ExperimentConfig) -> RunPlan:
     bindings, available = external_bindings(config)
     ids = set()
@@ -274,6 +305,8 @@ def build_plan(config: ExperimentConfig) -> RunPlan:
         outputs = stage_outputs(stage, mixtures)
         resources = resource_request(stage)
         settings = public_settings({k: v for k, v in asdict(stage).items() if k not in common})
+        if config.deployment.backend == "ec2_single":
+            single_host_settings(config.deployment, stage, resources, settings)
         stages.append(
             StageSpec(stage.id, stage.kind, dependencies, stage.inputs, outputs, resources, settings)
         )
@@ -289,8 +322,12 @@ def build_plan(config: ExperimentConfig) -> RunPlan:
         "stages": stages,
     }
     deployment = config.deployment
-    if deployment.backend not in {"local", "slurm"}:
-        raise ConfigError("deployment.backend: expected local or slurm")
+    if deployment.backend not in {"local", "slurm", "ec2_single"}:
+        raise ConfigError("deployment.backend: expected local, slurm or ec2_single")
+    if deployment.backend == "ec2_single":
+        if deployment.poll_seconds <= 0 or deployment.node_failure_retries < 0:
+            raise ConfigError("Invalid EC2 polling interval or retry count")
+        payload["deployment"] = asdict(deployment)
     if deployment.backend == "slurm":
         if not deployment.image_release or deployment.gpus_per_node < 1 or deployment.poll_seconds <= 0:
             raise ConfigError(
@@ -299,6 +336,7 @@ def build_plan(config: ExperimentConfig) -> RunPlan:
         if deployment.node_failure_retries < 0 or deployment.warning_grace_seconds < 0:
             raise ConfigError("deployment: retry count and warning grace must be nonnegative")
         payload["deployment"] = asdict(deployment)
+        payload["deployment"].pop("ec2", None)
     if config.artifact_root is not None:
         payload["artifact_root"] = config.artifact_root
     encoded = json.dumps(

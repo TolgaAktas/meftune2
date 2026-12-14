@@ -113,6 +113,8 @@ class ResearchCollator(PreparedCollator):
             self.objective,
             self.special,
         )
+        if "meftune_ordinal" in examples[0]:
+            batch["meftune_ordinals"] = [row["meftune_ordinal"] for row in examples]
         batch.update(
             targets=masks.targets,
             tie_mask=masks.tie,
@@ -173,12 +175,15 @@ class ObjectiveSFTTrainer(ProjectSFTTrainer):
         for i, (sample, length) in enumerate(
             zip(inputs["sample_ids"], inputs["lengths"], strict=True)
         ):
-            occurrence = (
-                self.state.global_step,
-                self.accelerator.process_index,
-                inputs.get("microbatch_index", 0),
-                i,
-            )
+            if "meftune_ordinals" in inputs:
+                occurrence = (2, int(self.state.epoch or 0), inputs["meftune_ordinals"][i])
+            else:
+                occurrence = (
+                    self.state.global_step,
+                    self.accelerator.process_index,
+                    inputs.get("microbatch_index", 0),
+                    i,
+                )
             docs.append(Document(i, 0, int(length), sample, occurrence))
         if num_items_in_batch is None:
             num_items_in_batch = self._get_num_items_in_batch(

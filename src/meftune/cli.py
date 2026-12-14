@@ -6,7 +6,7 @@ from pathlib import Path
 
 from meftune.artifacts.store import ArtifactError
 from meftune.configuration.compose import ConfigError, compose_experiment
-from meftune.infrastructure.local import RunError
+from meftune.infrastructure.local import RunError, require_controller
 from meftune.orchestration.controller import reconcile
 from meftune.orchestration.ledger import initialize, status, workspace
 from meftune.orchestration.plan import build_plan
@@ -18,7 +18,7 @@ def main(argv=None) -> int:
     for name, help_text in (
         ("plan", "Print the ordered run plan"),
         ("run", "Execute a new run"),
-        ("submit", "Detach one controller for a Slurm run"),
+        ("submit", "Detach one controller for an EC2 or Slurm run"),
     ):
         cmd = commands.add_parser(name, help=help_text)
         cmd.add_argument(
@@ -99,6 +99,7 @@ def main(argv=None) -> int:
     rotate.add_argument("--queue", required=True, type=Path, help="Checkpoint jobs directory on shared storage")
     args = parser.parse_args(argv)
     try:
+        require_controller()
         if args.command == "reconcile-checkpoints":
             from meftune.artifacts.checkpoints import rotate_native
 
@@ -167,8 +168,8 @@ def main(argv=None) -> int:
             if args.command == "plan":
                 result = asdict(plan)
             else:
-                if args.command == "submit" and config.deployment.backend != "slurm":
-                    raise RunError("submit requires deployment.backend=slurm")
+                if args.command == "submit" and config.deployment.backend not in {"slurm", "ec2_single"}:
+                    raise RunError("submit requires an EC2 or Slurm deployment")
                 run = initialize(plan, config, args.run_id)
                 print(f"Run {run.name} at {run}", file=sys.stderr, flush=True)
                 if args.command == "submit":

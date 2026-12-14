@@ -15,7 +15,7 @@ def renderer_for(context, inputs):
     if bindings := inputs.bindings.get("model"):
         cfg = adapter(bindings[0]["settings"], ModelConfig, "model")
         model = get_class(cfg._target_)(cfg, context)
-        cache = Path(context.workspace).parents[3] / ".cache/models"
+        cache = Path(getattr(context, "allocation_attempt", None) or context.workspace).parents[3] / ".cache/models"
         snapshot = model.resolve(cache, tokenizer_only=True)
     elif artifacts := inputs.artifacts.get("model"):
         ref = artifacts[0]

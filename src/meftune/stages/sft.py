@@ -65,6 +65,10 @@ class SFTStageTrainer:
         native_resume = capability.endswith("_resume")
         (ref,) = inputs.artifacts["data"]
         dataset = Dataset.from_parquet(str(Path(ref.local_path) / "documents.parquet"))
+        execution = getattr(context, "execution_profile", None)
+        if execution:
+            # Stable across GPU placement, accumulation and native checkpoint replay.
+            dataset = dataset.add_column("meftune_ordinal", range(len(dataset)))
         options = {**cfg.sft_config, "output_dir": str(workspace / "training")}
         args = SFTConfig(**options)
         if args.max_length and max(dataset["length"]) > args.max_length:
@@ -105,6 +109,9 @@ class SFTStageTrainer:
         compatibility = digest(
             encoded(
                 {
+                    **({"instance_type": execution["ec2"]["instance_type"],
+                        "runtime": execution["image_release"], "noise_key_version": 2}
+                       if execution else {}),
                     "data": ref.digest,
                     "objective": asdict(cfg.objective),
                     "world": trainer.accelerator.num_processes,

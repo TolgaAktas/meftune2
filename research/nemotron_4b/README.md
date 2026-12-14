@@ -38,7 +38,9 @@ The first funded GPU job can be a registered MEFTune trial. For example, candida
 meftune study --sweep nemotron_4b --candidate 11 --list
 ```
 
-On the configured training controller, add `--candidate 11` to the usual study invocation with its Slurm overrides. This runs one full tuning pass over the frozen tuning membership and scores its final checkpoint on the development panel. Repeating that index reads the recorded result. To continue the rest of the grid, use the same study root, bindings and overrides and omit `--candidate`. Selection runs once every registered candidate has an observation. A tuning trial exercises the GPUs and checkpoint handoff. The exact-length boundary and deliberate node-loss drill have separate acceptance criteria.
+For the standalone campaign, select `deployment=ec2_b300` or the `ec2_p5en` fallback consistently. The Slurm command below is the legacy cluster example. [Standalone EC2 runbook](../../infra/aws/ec2/README.md) · [Spot cost estimate](EC2_SPOT_BUDGET.md)
+
+On a configured Slurm controller, add `--candidate 11` to the usual study invocation with its Slurm overrides. This runs one full tuning pass over the frozen tuning membership and scores its final checkpoint on the development panel. Repeating that index reads the recorded result. To continue the rest of the grid, use the same study root, bindings and overrides and omit `--candidate`. Selection runs once every registered candidate has an observation. A tuning trial exercises the GPUs and checkpoint handoff. The exact-length boundary and deliberate node-loss drill have separate acceptance criteria.
 
 The full campaign command runs candidate 11, resumes the remaining registered candidates, and starts one final MEFTune SFT from the original base weights with the selected recipe. Supply bindings from `--include-full`. Both fitting stages save resumable checkpoints every 100 optimizer steps. Repeat the command with the same paths and options to recover the same study and final run.
 

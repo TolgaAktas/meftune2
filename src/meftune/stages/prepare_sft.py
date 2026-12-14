@@ -122,7 +122,7 @@ class PrepareSFT:
             )
         )
         workspace = Path(context.workspace)
-        cache = workspace.parents[3] / ".cache" / "prepared_sft"
+        cache = Path(getattr(context, "allocation_attempt", None) or workspace).parents[3] / ".cache" / "prepared_sft"
         cache.mkdir(parents=True, exist_ok=True)
         cached = cache / key
         schema = prepared_schema()

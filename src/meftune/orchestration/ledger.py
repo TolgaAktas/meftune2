@@ -41,6 +41,13 @@ def code_fingerprint():
 def initialize(plan, config, run_id=None):
     run_id = run_id or uuid.uuid4().hex
     run = workspace(plan.run_root, run_id)
+    deploy = plan.deployment
+    if deploy and deploy["backend"] == "ec2_single":
+        if not re.fullmatch(r"sha256:[0-9a-f]{64}", deploy.get("image_release") or ""):
+            raise RunError("EC2 execution requires the immutable runtime image ID")
+        shared = Path(deploy["shared_root"])
+        if not shared.is_absolute() or not run.is_relative_to(shared.resolve()):
+            raise RunError(f"Place run_root on the persistent volume under {shared}")
     for stage in plan.stages:
         if STAGES[stage.kind].handler is None or (
             not plan.deployment

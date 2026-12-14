@@ -128,6 +128,7 @@ class StageContext:
     allocation_attempt: str | None = None
     recovery: dict | None = None
     spot_warnings: bool = False
+    execution_profile: dict | None = None
 
 
 @dataclass(frozen=True)
