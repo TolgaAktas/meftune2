@@ -43,7 +43,38 @@ def draws(cfg):
                 yield f"T={temp:g}", i, temp, cfg.sampled.top_p
 
 
-def decode(model, tokenizer, item, temp, top_p, seed, maximum):
+def chat_end_token(tokenizer):
+    """Read an unambiguous assistant terminator from the checkpoint's template."""
+    from jinja2.exceptions import TemplateError
+
+    sentinel = "MeftuneAssistantBoundaryProbe"
+    assistant = {"role": "assistant", "content": sentinel, "reasoning_content": ""}
+    try:
+        rendered = tokenizer.apply_chat_template(
+            [{"role": "user", "content": "Hello"}, assistant],
+            tokenize=False,
+            add_generation_prompt=False,
+        )
+    except TemplateError:
+        # Some custom templates require fields only the dataset adapter can supply.
+        return None
+    if rendered.count(sentinel) != 1:
+        return None
+    suffix = rendered.split(sentinel)[1].strip()
+    if not suffix:
+        return None
+    token_id = tokenizer.convert_tokens_to_ids(suffix)
+    added = tokenizer.added_tokens_decoder.get(token_id)
+    if (
+        token_id is not None
+        and tokenizer.convert_ids_to_tokens(token_id) == suffix
+        and (token_id in tokenizer.all_special_ids or getattr(added, "special", False))
+    ):
+        return token_id
+    return None
+
+
+def decode(model, tokenizer, item, temp, top_p, seed, maximum, chat_end_id=None):
     import torch
 
     if isinstance(item.prompt, str):
@@ -64,6 +95,11 @@ def decode(model, tokenizer, item, temp, top_p, seed, maximum):
         "max_new_tokens": maximum,
         "pad_token_id": tokenizer.pad_token_id,
     }
+    eos = model.generation_config.eos_token_id
+    stop_ids = eos if isinstance(eos, list) else [] if eos is None else [eos]
+    if not isinstance(item.prompt, str) and chat_end_id is not None:
+        stop_ids = list(dict.fromkeys([*stop_ids, chat_end_id]))
+        gen["eos_token_id"] = stop_ids
     if temp:
         gen.update(temperature=temp, top_p=top_p)
     if item.stop:
@@ -78,10 +114,7 @@ def decode(model, tokenizer, item, temp, top_p, seed, maximum):
     reasons = [output.index(stop) for stop in item.stop if stop and stop in output]
     if reasons:
         output = output[: min(reasons)]
-    eos = model.generation_config.eos_token_id
-    stopped = bool(
-        reasons or tokens and tokens[-1] in (eos if isinstance(eos, list) else [eos])
-    )
+    stopped = bool(reasons or tokens and tokens[-1] in stop_ids)
     return {
         "completion": output,
         "input_tokens": ids.numel(),
@@ -119,8 +152,16 @@ class Infer:
         prompt_digest = digest(encoded([(x.key, x.prompt, x.stop) for x in corpus]))
         keys = []
         model_ids = []
+        turn_ends = {}
         for ck, location in checkpoints(context, inputs):
             model_ids.append(ck)
+            tokenizer = AutoTokenizer.from_pretrained(location, local_files_only=True)
+            end_id = (
+                chat_end_token(tokenizer)
+                if any(not isinstance(item.prompt, str) for item in corpus)
+                else None
+            )
+            turn_ends[ck] = end_id
             config = AutoConfig.from_pretrained(location, local_files_only=True)
             cls = (
                 AutoModelForImageTextToText
@@ -145,6 +186,7 @@ class Infer:
                                 len(chunk),
                                 cfg.attention_backend,
                                 *([cfg.dtype] if cfg.dtype != "auto" else []),
+                                *(["chat_turn_end_v1", end_id] if end_id is not None else []),
                             ]
                         )
                     )
@@ -172,9 +214,6 @@ class Infer:
                             .to(state.device)
                             .eval()
                         )
-                        tokenizer = AutoTokenizer.from_pretrained(
-                            location, local_files_only=True
-                        )
                     records = []
                     for item in chunk:
                         seed = int(
@@ -200,6 +239,7 @@ class Infer:
                                     top_p,
                                     seed,
                                     cfg.max_new_tokens,
+                                    end_id,
                                 ),
                             }
                         )
@@ -238,6 +278,7 @@ class Infer:
                     if state.device.type == "cuda"
                     else 0.0,
                     "models": model_ids,
+                    "chat_end_token_ids": turn_ends,
                     "draws": [[p, str(i)] for p, i, _, _ in draws(cfg.decoding)],
                 },
             )

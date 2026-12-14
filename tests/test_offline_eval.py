@@ -15,6 +15,44 @@ from meftune.orchestration.contracts import ArtifactInput, StageInputs
     find_spec("trl") and find_spec("math_verify"), "install the SFT and grading extras"
 )
 class DecodeTests(unittest.TestCase):
+    def test_assistant_boundary_stops_only_chat_generation(self):
+        from test_objective_trainer import TrainerTests
+        from transformers import LogitsProcessor
+        from meftune.stages.infer import chat_end_token, decode
+
+        with TemporaryDirectory() as tmp:
+            model, tokenizer, _, _ = TrainerTests().fixture(tmp)
+            tokenizer.add_special_tokens({"additional_special_tokens": ["<turn>"]})
+            turn = tokenizer.convert_tokens_to_ids("<turn>")
+            model.resize_token_embeddings(len(tokenizer))
+            model.generation_config.eos_token_id = [0, 0]
+            template = "{% for m in messages %}{{ m.content }}{% endfor %}"
+            for suffix in ("", "<turn> text", "b"):
+                tokenizer.chat_template = template + suffix
+                self.assertIsNone(chat_end_token(tokenizer))
+            tokenizer.chat_template = template + "<turn>\n"
+            self.assertEqual(chat_end_token(tokenizer), turn)
+
+            class EmitTurn(LogitsProcessor):
+                def __call__(self, ids, scores):
+                    scores.fill_(-float("inf"))
+                    scores[:, turn] = 0
+                    return scores
+
+            generate = model.generate
+            observed = []
+            def forced(**kwargs):
+                observed.append(kwargs.get("eos_token_id"))
+                return generate(**kwargs, logits_processor=[EmitTurn()])
+
+            with patch.object(model, "generate", side_effect=forced):
+                for prompt, count in [([{"role": "user", "content": "a"}], 1), ("a", 3)]:
+                    result = decode(model, tokenizer, SimpleNamespace(prompt=prompt, stop=[]),
+                                    0.0, 1.0, 17, 3, turn)
+                    self.assertEqual(result["output_tokens"], count)
+                    self.assertEqual(result["finish_reason"], "stop" if count == 1 else "length")
+            self.assertEqual(observed, [[0, turn], None])
+
     def test_retry_decode_grade_and_reconcile(self):
         from test_objective_trainer import TrainerTests
 
