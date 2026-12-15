@@ -24,3 +24,16 @@ The capacity test used two optimizer updates with intact 16,384-token inputs on 
 The original-order batch of 18 reached 99.3% on variable-length examples. Selection therefore checks the memory margin on both the context-limit test and the mixed-length timing. The 4B hardware results apply to this release and these model, optimizer and context settings.
 
 The raw measurements and the SHA-256 hashes of the six speed trials are in `s3://refiner-rlvr-bucket/meftune2/b300-50k-20261214/separate-v1/batch-4b/qualified-batch.json` and its sibling files. [W&B batch qualification](https://forge.coreweave.com/wandb/tolgaaktas/meftune2/runs/batch-735a7f72af2e639e)
+
+## Plain SFT on eight B300 GPUs
+
+On December 14, 2026, the plain Qwen3.5-4B-Base benchmark targeted a peak of 260 decimal GB per GPU. It used one clean view, BF16, ZeRO-2, FlashAttention 4, one accumulation step and length grouping over eight optimizer updates. The mixed-length timings used the same 576 examples containing 2,963,899 input tokens after a separate warmup update. The full-length tests ran two optimizer updates with 16,384 tokens in every sequence on every rank. Each peak combines the PyTorch allocator high-water mark and the observed non-PyTorch usage. [W&B measurement record](https://forge.coreweave.com/wandb/tolgaaktas/meftune2/runs/plain-batch-check-4b-50k-b300-v1)
+
+| Workload | Examples/GPU | Global batch | Peak across ranks, decimal GB (min–max) | Useful tokens/s |
+|---|---:|---:|---:|---:|
+| Mixed-length timing | 6 | 48 | 75.2–85.5 | 77,436 |
+| Mixed-length timing | 12 | 96 | 105.3–137.4 | 75,553 |
+| Full-length capacity | 23 | 184 | 220.6–221.4 | 90,066 |
+| Full-length capacity | 28 | 224 | 261.9–262.7 | 89,669 |
+
+The 50,000-example benchmark selected **28 examples per GPU** on memory grounds. The busiest rank used 91.4% of CUDA-visible capacity in the full-length test. The registered roster contains 243,957,025 input tokens and yields 224 optimizer updates at this batch. To reproduce the batch, override `_fit.sft_config.per_device_train_batch_size=28` and `deployment.ec2.effective_batch_examples=224` in `registered_plain_sft`. Compare end-to-end training throughput on the mixed-length workload before using the full-length rates to estimate cost. [W&B benchmark pipeline](https://forge.coreweave.com/wandb/tolgaaktas/meftune2/runs/pipeline-plain-sft-qwen35-4b-nemotron-50k-b224-v1)
