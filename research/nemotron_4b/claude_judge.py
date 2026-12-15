@@ -149,16 +149,18 @@ def summarize(panel, scores):
     return rows, summary
 
 
-def retry_hint(scores):
+def retry_hint(scores, retry_cap):
     caps = [r["judge_max_output_tokens"] for r in scores.values()
             if r["correct"] is None and r["judge_finish_reason"] == "length"
             and r["judge_max_output_tokens"]]
     if not caps:
         return "Inspect the latest NeMo log and rerun to retry unfinished verdicts."
-    next_cap = max(4096, 2 * max(caps))
     noun = "verdict" if len(caps) == 1 else "verdicts"
+    retry = (f"Rerun to allow up to {retry_cap:,} output tokens on those rows."
+             if retry_cap and retry_cap > max(caps)
+             else "Inspect the saved verdict before retrying. Use --retry-capped-at TOKENS to override the limit.")
     return (f"Claude reached its output limit on {len(caps)} unfinished {noun}. "
-            f"Rerun with --retry-capped-at {next_cap} to allow a longer verdict. "
+            f"{retry} "
             "Add --prompt-for-key to enter a key at a hidden terminal prompt.")
 
 
@@ -171,7 +173,7 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="Read and count rows locally without contacting services")
     parser.add_argument("--prompt-for-key", action="store_true", help="Use a hidden terminal prompt in place of the environment key")
     parser.add_argument("--retry-capped-at", type=int, metavar="TOKENS",
-                        help="Allow this many output tokens when retrying an unfinished, length-limited judge verdict")
+                        help="Override the configured output token limit for previously length-limited judge verdicts")
     args = parser.parse_args()
     cfg = yaml.safe_load(args.config.read_bytes())
     model = args.model or cfg["model"]
@@ -179,8 +181,9 @@ def main():
         parser.error("--limit must be positive")
     if min(cfg["concurrency"], cfg["max_output_tokens"]) < 1:
         parser.error("concurrency and max_output_tokens must be positive")
-    if args.retry_capped_at is not None and args.retry_capped_at <= cfg["max_output_tokens"]:
-        parser.error("--retry-capped-at must exceed the original output token limit")
+    retry_cap = args.retry_capped_at if args.retry_capped_at is not None else cfg.get("retry_capped_at")
+    if retry_cap is not None and retry_cap <= cfg["max_output_tokens"]:
+        parser.error("The retry cap must exceed the original output token limit")
     panel = load_panel(cfg, args.variant, args.limit)
     panel_id = digest(encoded(list(panel)))
     protocol = {"revision": REVISION, "prompt": "judge/math", "endpoint": ENDPOINT, "model": model,
@@ -195,7 +198,7 @@ def main():
         _, summary = summarize(panel, scores)
         print(f"{summary['judge_unresolved']} of {len(panel)} rows still need a verdict.")
         if scores and summary["judge_unresolved"]:
-            print(retry_hint(scores))
+            print(retry_hint(scores, retry_cap))
         return
     work.mkdir(exist_ok=True, parents=True)
     with (work / "judge.lock").open("a") as lock:
@@ -222,8 +225,8 @@ def main():
             for sample in pending:
                 cap = cfg["max_output_tokens"]
                 previous = scores.get(sample["sample_id"], {})
-                if args.retry_capped_at and previous.get("judge_finish_reason") == "length":
-                    cap = args.retry_capped_at
+                if retry_cap and previous.get("judge_finish_reason") == "length":
+                    cap = retry_cap
                 batches.setdefault(cap, []).append(sample)
             for cap, batch in batches.items():
                 attempt = work / f"attempt-{len(list(work.glob('attempt-*'))) + 1:05d}"
@@ -243,7 +246,7 @@ def main():
         write_json(work / "summary.json", summary)
         print(json.dumps(summary), flush=True)
         if rc or summary["judge_unresolved"]:
-            parser.exit(1, f"Incomplete judge output. {retry_hint(scores)}\n")
+            parser.exit(1, f"Incomplete judge output. {retry_hint(scores, retry_cap)}\n")
         tracking = cfg["tracking"]
         os.environ["WANDB_BASE_URL"] = tracking["base_url"]
         stage = f"claude_judge_{args.variant}" + (f"_pilot_{len(panel)}" if args.limit else "")

@@ -61,7 +61,7 @@ class ClaudeJudgeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             cfg = {**predictions(root / "panel"), "model": "claude-test", "concurrency": 1,
-                   "max_output_tokens": 100, "tracking": {"base_url": "https://local.invalid",
+                   "max_output_tokens": 100, "retry_capped_at": 32768, "tracking": {"base_url": "https://local.invalid",
                    "run": "e/p/r", "group": "g", "step": 224, "checkpoint": "abc"}}
             cfgpath = root / "config.json"
             cfgpath.write_text(json.dumps(cfg))
@@ -88,7 +88,7 @@ class ClaudeJudgeTest(unittest.TestCase):
                  contextlib.redirect_stdout(io.StringIO()):
                 with patch("sys.argv", argv), contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
                     judge.main()
-                self.assertIn("1 unfinished verdict. Rerun with --retry-capped-at 4096", err.getvalue())
+                self.assertIn("1 unfinished verdict. Rerun to allow up to 32,768", err.getvalue())
                 prompt.assert_not_called()
                 self.assertEqual(calls[0][2], "from-environment")
                 with patch("sys.argv", argv + ["--prompt-for-key", "--retry-capped-at", "4096"]):
@@ -111,10 +111,12 @@ class ClaudeJudgeTest(unittest.TestCase):
                 body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 calls.append((self.path, self.headers["Authorization"], self.headers["anthropic-workspace-id"], body))
                 yes = "maximum is 300" in body["messages"][-1]["content"]
+                cap = body.get("max_completion_tokens", body.get("max_tokens"))
+                capped = not yes and cap == 1024
                 reply = {"id": "test", "object": "chat.completion", "created": 100, "model": "claude-test",
                          "choices": [{"index": 0, "message": {"role": "assistant",
                                       "content": "Reasoning: Compared the answers.\nJudgement: " + ("Yes" if yes else "No")},
-                                      "finish_reason": "stop"}],
+                                      "finish_reason": "length" if capped else "stop"}],
                          "usage": {"prompt_tokens": 100, "completion_tokens": 12, "total_tokens": 112}}
                 raw = json.dumps(reply).encode()
                 self.send_response(200)
@@ -125,7 +127,8 @@ class ClaudeJudgeTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(("127.0.0.1", 0), Endpoint) as server:
             root = Path(tmp)
-            cfg = {**predictions(root / "panel"), "model": "claude-test", "concurrency": 2, "max_output_tokens": 100,
+            defaults = judge.yaml.safe_load(Path(judge.__file__).with_suffix(".yaml").read_bytes())
+            cfg = {**defaults, **predictions(root / "panel"), "model": "claude-test", "concurrency": 2,
                    "tracking": {"base_url": "https://local.invalid", "run": "e/p/r", "group": "g",
                                 "step": 224, "checkpoint": "abc"}}
             cfgpath = root / "config.json"
@@ -141,18 +144,18 @@ class ClaudeJudgeTest(unittest.TestCase):
                      patch.dict(os.environ, {"ANTHROPIC_API_KEY": "judge-fixture-credential-123",
                                              "ANTHROPIC_WORKSPACE_ID": "wrkspc_demo"}), \
                      patch("sys.argv", ["judge", "--config", str(cfgpath)]), contextlib.redirect_stdout(io.StringIO()):
-                    try:
+                    with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                         judge.main()
-                    except SystemExit:
-                        self.fail(next(root.rglob("nemo.log")).read_text()[-4500:])
                     judge.main()
-                    self.assertEqual(worker.call_count, 1)
+                    judge.main()
+                    self.assertEqual(worker.call_count, 2)
                     self.assertEqual(publish.call_count, 2)
                     self.assertEqual(publish.call_args.args[2][0]["eval/checkpoint_step"], 224)
             finally:
                 server.shutdown()
                 thread.join()
-            self.assertEqual(len(calls), 2, calls)
+            self.assertEqual([body.get("max_completion_tokens", body.get("max_tokens")) for *_, body in calls],
+                             [1024, 1024, 32768])
             self.assertNotIn("judge-fixture-credential-123", next(root.rglob("nemo.log")).read_text())
             for path, auth, workspace, body in calls:
                 self.assertEqual((path, auth, workspace), ("/v1/chat/completions", "Bearer judge-fixture-credential-123", "wrkspc_demo"))
@@ -165,3 +168,5 @@ class ClaudeJudgeTest(unittest.TestCase):
             self.assertEqual(summary["panel_accuracy"], 0.5)
             self.assertEqual(summary["accuracy_on_symbolic_eligible"], 1/3)
             self.assertEqual(summary["length_limited_with_final"], 1)
+            self.assertEqual(summary["extended_cap_rows"], 1)
+            self.assertEqual(summary["largest_judge_cap"], 32768)
