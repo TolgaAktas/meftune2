@@ -1,5 +1,7 @@
 # Measured λ ranges for Nemotron SFT
 
+The [experiment results workbook](../../../outputs/01a275b3-433d-7b92-9a48-0f563f359961/Experiment%20results.xlsx) records completed training runs, development and public benchmark scores, and the calibration measurements. Add one evaluation row per checkpoint, generation budget, scoring method and population. Record the correct count and denominator so accuracy can be recalculated. A regrade of saved predictions belongs to the original training run.
+
 On 14 December 2026, eight B300 GPUs calibrated 72 configurations on the original pinned Qwen3.5 base checkpoints. Each GPU independently handled three cells per model. Each cell used eight ordered training examples, with no optimizer updates. The same examples rendered to 7,874, 1,390, 5,132, 3,975, 7,027, 2,393, 2,723 and 11,562 tokens on each model. Their token IDs matched across the three tokenizers. We used two independently noised views with seed 17, BF16, the production attention kernels, 128-row output-head chunks and non-reentrant decoder-layer recomputation in evaluation mode.
 
 For each example we measured the gradient norms of the mean supervised loss and the mean unweighted tying loss with respect to the output weight. Each cell’s conversion factor is the median of the eight CE-to-tie norm ratios. Multiplying the factor by the target starting ratio gives λ. The measured ratios vary by example, sometimes substantially. These tables describe the starting checkpoints. Predicting accuracy or choosing the winner requires training and development evaluation.
