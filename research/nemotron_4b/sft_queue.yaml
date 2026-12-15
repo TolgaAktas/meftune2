@@ -1,0 +1,32 @@
+# First matched 4B SFT screen. A job includes training, greedy decoding and scoring.
+experiment: registered_plain_sft
+control: plain-sft-qwen35-4b-nemotron-50k-b224-v1
+control_fingerprint: f04e54e054fa08337951efb8cf3332e236a9bd52ddf4860e044dff86ee320ba8
+effective_batch: 224
+expected_step: 224
+entity: tolgaaktas
+arms:
+  - id: meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1
+    objective: meftune
+    loss: jsd
+    alpha: 5
+    weight: 40.67824013745404
+    microbatch: 14
+  - id: meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1
+    objective: meftune
+    loss: raw_logit_l2
+    alpha: 5
+    weight: 0.1192834253520819
+    microbatch: 14
+  - id: neftune-a2p5-qwen35-4b-nemotron-50k-b224-v1
+    objective: neftune_sft
+    loss: none
+    alpha: 2.5
+    weight: 0
+    microbatch: 28
+  - id: neftune-a10-qwen35-4b-nemotron-50k-b224-v1
+    objective: neftune_sft
+    loss: none
+    alpha: 10
+    weight: 0
+    microbatch: 28
