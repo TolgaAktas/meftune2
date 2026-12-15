@@ -1,0 +1,44 @@
+{
+  "plain": {
+    "answered": 251,
+    "empty_gold": 55,
+    "empty_prediction": 0,
+    "samples": 512,
+    "minerva_correct": 59,
+    "judge_correct": 161,
+    "both_correct": 57
+  },
+  "neftune-a5": {
+    "answered": 247,
+    "empty_gold": 53,
+    "empty_prediction": 0,
+    "samples": 512,
+    "minerva_correct": 65,
+    "judge_correct": 153,
+    "both_correct": 61
+  },
+  "jsd-a5": {
+    "answered": 255,
+    "empty_gold": 57,
+    "empty_prediction": 0,
+    "samples": 512,
+    "minerva_correct": 59,
+    "judge_correct": 159,
+    "both_correct": 51
+  },
+  "raw-l2-a5": {
+    "answered": 243,
+    "empty_gold": 49,
+    "empty_prediction": 0,
+    "samples": 512,
+    "minerva_correct": 58,
+    "judge_correct": 150,
+    "both_correct": 52
+  },
+  "plain-math500": {
+    "samples": 500,
+    "minerva_correct": 450,
+    "original_correct": 448,
+    "agreement": 498
+  }
+}

@@ -1,5 +1,7 @@
 # Measured λ ranges for Nemotron SFT
 
+The [December 15 results snapshot](2026-12-15/README.md) includes the matched runs, checkpoint evaluations, raw predictions, judge verdicts and reference-parsing audit.
+
 The [analysis of the original MEFTune sweeps](LEGACY_SWEEPS.md) records the weights that ran on Alpaca and Nemotron, their accuracy and entropy, and how the old loss-value calibration compares with our gradient calibration.
 
 The [proposed 25k-example sweep](../SWEEP_25K.md) uses these measurements to select three noise levels, test tying at a fixed noise level, and price the matched controls on one eight-B300 host.

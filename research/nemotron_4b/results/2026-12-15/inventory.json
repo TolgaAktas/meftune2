@@ -1,0 +1,2937 @@
+[
+  {
+    "archive": "cloud.tar.gz",
+    "sha256": "708ea1c14a5daf40bfd7972d6856968f46ceeb5439b88567bf70aa204c7b8aa8",
+    "size": 19649854,
+    "members": [
+      {
+        "path": "campaign-results/base-qwen35-4b-nemotron-dev-greedy-16k-v1/00_decode/output/artifacts/01da8c27bcd3495b8366698a0ce846b9/predictions/artifact.json",
+        "size": 2202,
+        "sha256": "1e0678923fb4c54404959622610520ddcd7d6756a8918b8fd52e8f67682e82e4"
+      },
+      {
+        "path": "campaign-results/base-qwen35-4b-nemotron-dev-greedy-16k-v1/00_decode/output/artifacts/01da8c27bcd3495b8366698a0ce846b9/predictions/files/391187ac5d9a13da401af5774642d1a174728a99058a6236d82192ff8de743d5.jsonl",
+        "size": 2314944,
+        "sha256": "c79e54ecf35f4285eb8c58809fe8d0a4385643aa3074aee32d93790711fd3f85"
+      },
+      {
+        "path": "campaign-results/base-qwen35-4b-nemotron-dev-greedy-16k-v1/00_decode/output/artifacts/01da8c27bcd3495b8366698a0ce846b9/predictions/files/4274534696fbfc7710b944a0b2511c408fe1327e634592ac2ef07d002b138d70.jsonl",
+        "size": 2339059,
+        "sha256": "54dfd6069e2e3fef8f84bb5c14fcb552610fb00e5d67a0a72e74e646dc4d8c03"
+      },
+      {
+        "path": "campaign-results/base-qwen35-4b-nemotron-dev-greedy-16k-v1/00_decode/output/artifacts/01da8c27bcd3495b8366698a0ce846b9/predictions/files/598f2377f008d759b0649db5bc62428431f0a890a56a523f9c3f47c1192e7965.jsonl",
+        "size": 2481103,
+        "sha256": "46c9cd53b985cd95fd8621f794db7cae477ca7cee44ed72709b995a5fada7f50"
+      },
+      {
+        "path": "campaign-results/base-qwen35-4b-nemotron-dev-greedy-16k-v1/00_decode/output/artifacts/01da8c27bcd3495b8366698a0ce846b9/predictions/files/79fe49014de988e6f2bc0ea366342e2b53e3f7feca1c4edeba8284656d8cb697.jsonl",
+        "size": 2329834,
+        "sha256": "bd0ebc825b49381f1321ab652a83c6e158584296f11c2fa4ef04173fe7faf05a"
+      },
+      {
+        "path": "campaign-results/base-qwen35-4b-nemotron-dev-greedy-16k-v1/00_decode/output/artifacts/01da8c27bcd3495b8366698a0ce846b9/predictions/files/97d502ef42c8ac2e60a69d562507add21c4c47e3dfca23c89408951462cef4a6.jsonl",
+        "size": 2155893,
+        "sha256": "7e2512b7ba953b089ce5e0b157a5d3369728695416972d77c916836a0a5aa586"
+      },
+      {
+        "path": "campaign-results/base-qwen35-4b-nemotron-dev-greedy-16k-v1/00_decode/output/artifacts/01da8c27bcd3495b8366698a0ce846b9/predictions/files/a37795f23961fa28f88765c45c81655d4b38b0bd8d75034564701bf430d130a1.jsonl",
+        "size": 2349416,
+        "sha256": "0077537eadbcedb95eddc78d39b7c5445489efb0af36d5cab764ee56a52e9853"
+      },
+      {
+        "path": "campaign-results/base-qwen35-4b-nemotron-dev-greedy-16k-v1/00_decode/output/artifacts/01da8c27bcd3495b8366698a0ce846b9/predictions/files/d3c2b12486280f5971095cd76b0d8d9cd188249471e18ac9b49a34c940366dd2.jsonl",
+        "size": 2374613,
+        "sha256": "2891eeefd6d44aa3f4a36185e96c174caef16abe3a22beabd995e744ef924f72"
+      },
+      {
+        "path": "campaign-results/base-qwen35-4b-nemotron-dev-greedy-16k-v1/00_decode/output/artifacts/01da8c27bcd3495b8366698a0ce846b9/predictions/files/d7504654f2f4f761081da57f6775059ed924e66410003d8833d6334856b8011f.jsonl",
+        "size": 2370844,
+        "sha256": "ea552ed532a24f35527ca5f52df3b07c34f3e0c16d82ee8161ae8d34906a1c27"
+      },
+      {
+        "path": "campaign-results/base-qwen35-4b-nemotron-dev-greedy-16k-v1/00_decode/output/artifacts/01da8c27bcd3495b8366698a0ce846b9/predictions/files/hardware.json",
+        "size": 434,
+        "sha256": "291ff6b20954488dbf0b961df5c89b219c846a15f49f9109f4ecead176548364"
+      },
+      {
+        "path": "campaign-results/base-qwen35-4b-nemotron-dev-greedy-16k-v1/00_decode/output/artifacts/01da8c27bcd3495b8366698a0ce846b9/predictions/files/manifest.json",
+        "size": 3061,
+        "sha256": "8426893d308240eabcfe48089581a5ccb793050c6fcbe8fc01ee7a03fbacf628"
+      },
+      {
+        "path": "campaign-results/base-qwen35-4b-nemotron-dev-greedy-16k-v1/00_decode/output/manifest.json",
+        "size": 1162,
+        "sha256": "9c462c96bf45d0f78693f866055cc29bcef3b60207e1475f4b482ff30e0e3907"
+      },
+      {
+        "path": "campaign-results/base-qwen35-4b-nemotron-dev-greedy-16k-v1/01_score/output/artifacts/e1a4d19cd3d2427fbae7f10897ee0e4a/metrics/artifact.json",
+        "size": 700,
+        "sha256": "6ac96bfdda978a18fcba11d9d232194495c7a733d136c834cdb6c468ece38760"
+      },
+      {
+        "path": "campaign-results/base-qwen35-4b-nemotron-dev-greedy-16k-v1/01_score/output/artifacts/e1a4d19cd3d2427fbae7f10897ee0e4a/metrics/files/metrics.json",
+        "size": 315,
+        "sha256": "c92687f26278cf8c0fbbe7baa41c9af4a7ec4e0758d4659b10295e3f99850691"
+      },
+      {
+        "path": "campaign-results/base-qwen35-4b-nemotron-dev-greedy-16k-v1/01_score/output/artifacts/e1a4d19cd3d2427fbae7f10897ee0e4a/scores/artifact.json",
+        "size": 700,
+        "sha256": "c7b5ea9298679f8a94f0e193517f772dcaf97ddb015b1e98cf8b8efef8d1f327"
+      },
+      {
+        "path": "campaign-results/base-qwen35-4b-nemotron-dev-greedy-16k-v1/01_score/output/artifacts/e1a4d19cd3d2427fbae7f10897ee0e4a/scores/files/items.jsonl",
+        "size": 153211,
+        "sha256": "517f84d737cd4acbc74d98e25ac9fac76e3bda92392097d03d5301099a02b275"
+      },
+      {
+        "path": "campaign-results/base-qwen35-4b-nemotron-dev-greedy-16k-v1/01_score/output/manifest.json",
+        "size": 1274,
+        "sha256": "4a0913b60bd2fea76594f499439bd7f7f43e38fe2ed362d4e1024b99227356cf"
+      },
+      {
+        "path": "campaign-results/benchmark-inputs/57acf550ddd85ee23c9a8dcb2a98e61077550a0b75c75b8cb048effd969a1bbc/artifact.json",
+        "size": 349,
+        "sha256": "287b16b8ad2659e618bfb93e3983380dcf14e1af8395a0e31c64f5c381b7f236"
+      },
+      {
+        "path": "campaign-results/benchmark-inputs/57acf550ddd85ee23c9a8dcb2a98e61077550a0b75c75b8cb048effd969a1bbc/files/sources.json",
+        "size": 601,
+        "sha256": "9987afbcc02b26016c3593969adfcc1b02a0714277f88c7f349395c5d03083d8"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/00_prepare/output/artifacts/3fae108f3dc24ebbb8bb9a4c9cf8818d/train/artifact.json",
+        "size": 832,
+        "sha256": "568f33386c06c032aa8b5ae46c89f5c9a073eb42e34c5a98fa2b71911b325b56"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/00_prepare/output/artifacts/3fae108f3dc24ebbb8bb9a4c9cf8818d/train/files/preparation.json",
+        "size": 396,
+        "sha256": "a342cdef8b8fb3dc0a64f01e615744a308ac185e761cf2598812470f47b025a7"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/00_prepare/output/manifest.json",
+        "size": 998,
+        "sha256": "33c663c90c2696965f86d0f9622c1e3b80ceb32fa92f4bcf228736f518191297"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/01_prepare_dev/output/artifacts/8f522c1d97684408ac46a8fc4e88133c/validation/artifact.json",
+        "size": 839,
+        "sha256": "05ce6c6ee22f852aba84433cd5e2ce19840df28bc677dbb5242233ae8fd8bb05"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/01_prepare_dev/output/artifacts/8f522c1d97684408ac46a8fc4e88133c/validation/files/preparation.json",
+        "size": 394,
+        "sha256": "ea8853697b1bab3486aa89028816fb7d5731edbf5571e126ad03df78f2241728"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/01_prepare_dev/output/manifest.json",
+        "size": 1014,
+        "sha256": "6b019bdcf23e44811af36bdf9702c599db5b4c87decd3a585065a893b8276fe2"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/8740e064348a4f2192e02011b637b603/checkpoint_index/artifact.json",
+        "size": 798,
+        "sha256": "c8759843396a655ad033b347419cb893770e80e1a753a05e28c8e1efe0a6f699"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/8740e064348a4f2192e02011b637b603/checkpoint_index/files/index.json",
+        "size": 1670,
+        "sha256": "0b12a68ebdaf4f7df0871a4f73560a3e3aecd636b7ca759099e4d82ebda25c8b"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/8740e064348a4f2192e02011b637b603/metrics/artifact.json",
+        "size": 1239,
+        "sha256": "d9fa323460154845c0bfb5d4b4d65e72a8d7112c34112a3c9a2844ea5c22a520"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/8740e064348a4f2192e02011b637b603/metrics/files/convergence.json",
+        "size": 5155,
+        "sha256": "4a9d3d5b02601d13b054ff8e9034a63dc1852ca62c0b6e47dfaa6d7518d0e01a"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/8740e064348a4f2192e02011b637b603/metrics/files/distributed.json",
+        "size": 132,
+        "sha256": "7355acbedb7d2013bfe37f3fa0c0691e8fcc20a67ce46a50512169f88319c759"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/8740e064348a4f2192e02011b637b603/metrics/files/hardware.json",
+        "size": 486,
+        "sha256": "06a526de09e4b54a45bf110c0f912fe88d51636fec8267a7f6ed87f953fe26ea"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/8740e064348a4f2192e02011b637b603/metrics/files/metrics.json",
+        "size": 813,
+        "sha256": "810268d59f912ae657b423bd607c99ee641325b1cd6369ff0375a76214574c29"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/8740e064348a4f2192e02011b637b603/metrics/files/training.jsonl",
+        "size": 21274,
+        "sha256": "a594f142bdcf76f3e2d65d91f9e52006f29ebbe6b701c710a3285e9c0254ee35"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/manifest.json",
+        "size": 1705,
+        "sha256": "7ae82bfe4a026318cc07383b469e8923f8ebad4117b9546f7997f13c6e24015c"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/02aa5274838743a487a89d0ba7101edc/predictions/artifact.json",
+        "size": 2210,
+        "sha256": "afa24bd6268cb218792640fa220687b894f67f9ef0f18251fd8b2ca14bfd44c8"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/02aa5274838743a487a89d0ba7101edc/predictions/files/069c5d5ac20a336ea11133ceeb0f44d46db40d60b9dab6953391abb53e079242.jsonl",
+        "size": 1805464,
+        "sha256": "54d5eb484e78071cbd2e5bd9bd82ee9bfe90a1ef9d3c1fedc62b6da3dd1dc5d0"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/02aa5274838743a487a89d0ba7101edc/predictions/files/1612708ecbb5d528c7cd93a825f769ee67e1e4bba1bed06b819aad4e77c616da.jsonl",
+        "size": 1756274,
+        "sha256": "10b6c75d94bf95f1e1c6b22fa383a43c4db09eda197fbfc7309b382c9566c7b6"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/02aa5274838743a487a89d0ba7101edc/predictions/files/3e9c9e9aeba095c818513e29fd50f32c6d5f214e220fced1b95f9290c4fe1a5f.jsonl",
+        "size": 1940964,
+        "sha256": "15aa2229d3fb37cd6cd81605978379fa48434bcff964d55ca8355da16e94dac1"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/02aa5274838743a487a89d0ba7101edc/predictions/files/48d1294c06cb9af0fcdb944af99f10dc5ada00bc77aff3d73bb2fe461989e81c.jsonl",
+        "size": 2308740,
+        "sha256": "1eaf0e60d5ea04df1670f20e3e872e24f2e878bbca5051a5037e0e171c172948"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/02aa5274838743a487a89d0ba7101edc/predictions/files/618aaca132c6349cc662f825de7f64839eeec7c261371d1a12439bf1236caeba.jsonl",
+        "size": 2031686,
+        "sha256": "b47ad8dfdd4b7143aafa33f28862d3e0e3c2ca44e95ca3a627597564e0869a76"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/02aa5274838743a487a89d0ba7101edc/predictions/files/99099a962e0be13928a6a77f61eb53d7e0cf2be886753115d0cd9681fc2dcb18.jsonl",
+        "size": 1853879,
+        "sha256": "b1ef5413531f2d6ea4451d4bd5cf855b52b985700328f9b3fb2649f1a69c3cd2"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/02aa5274838743a487a89d0ba7101edc/predictions/files/ac856e0280d598f4004cb339ee7d1378d747d6da4413e065a6ec7d63f55cfd56.jsonl",
+        "size": 1746524,
+        "sha256": "cd4347646a1a443e3524f23ba5f5bde73f9badc2725a4d05bc1bd8c28572ec1f"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/02aa5274838743a487a89d0ba7101edc/predictions/files/c3d34ec3e283ed075eadb522636fab6500de1409bc39e85925507f3def0494f8.jsonl",
+        "size": 1863175,
+        "sha256": "6ed3113dc61841f414af2df63f7816704183d26996663ba3546f901ccc5989bc"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/02aa5274838743a487a89d0ba7101edc/predictions/files/hardware.json",
+        "size": 434,
+        "sha256": "291ff6b20954488dbf0b961df5c89b219c846a15f49f9109f4ecead176548364"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/02aa5274838743a487a89d0ba7101edc/predictions/files/manifest.json",
+        "size": 3067,
+        "sha256": "b74ee07c7a133d3f995edf9be2dff8a0648ba9874e0023c8df32f96a923b5bfc"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/manifest.json",
+        "size": 1178,
+        "sha256": "6c657f4b183d736b50d922da4069be2b13b7fd9af17c7e973922ba461ec60a45"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/04_score/output/artifacts/cb88c598933948319e070ec95548137a/metrics/artifact.json",
+        "size": 708,
+        "sha256": "50cb39fbd6c9602e3a8df841d216ed946c9cb776b3f9e8df56b8e0c114db407d"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/04_score/output/artifacts/cb88c598933948319e070ec95548137a/metrics/files/metrics.json",
+        "size": 314,
+        "sha256": "612d0258c63db9b37558e5ca72a712e60a51a74c9c1f0bfdb3bc93a088ac6267"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/04_score/output/artifacts/cb88c598933948319e070ec95548137a/scores/artifact.json",
+        "size": 708,
+        "sha256": "b244037682577a96008d0ff31344bb27e0f1bf196fd712a0f04c4942c0edddc2"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/04_score/output/artifacts/cb88c598933948319e070ec95548137a/scores/files/items.jsonl",
+        "size": 153595,
+        "sha256": "338b2e059ab031cb79eb37e916948bb33cc26adc1c7c7e256aefa7a563710657"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/04_score/output/manifest.json",
+        "size": 1298,
+        "sha256": "bc9b104c6071c8bbb2d00bc2ee92fe4350c7583d8199c528389708bc29ea9cfe"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/fit/checkpoints/8740e064348a4f2192e02011b637b603-r0/000000000100/native/artifact.json",
+        "size": 4696,
+        "sha256": "138fc5c9825f4ace85faa71a1842dfc44aff9829373847a3f5971f512b480dae"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/fit/checkpoints/8740e064348a4f2192e02011b637b603-r0/000000000100/native/availability.json",
+        "size": 64,
+        "sha256": "ec32410f7e2454fd0418959bdda7121cc301b08623bfcc08190237a48a8c34fd"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/fit/checkpoints/8740e064348a4f2192e02011b637b603-r0/000000000200/native/artifact.json",
+        "size": 4696,
+        "sha256": "06413ace65f00fafe20222cab5100607ae9b36d489672734636e1c396e1448df"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/fit/checkpoints/8740e064348a4f2192e02011b637b603-r0/000000000224/hf/artifact.json",
+        "size": 1576,
+        "sha256": "e42d925bb978d5c05fbe7c4b768e4d1f426e0231cbf161465fc8e5ba10e39f15"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/fit/checkpoints/8740e064348a4f2192e02011b637b603-r0/000000000224/native/artifact.json",
+        "size": 4696,
+        "sha256": "375b7ef31036345678e3c2982d7afb1784c18023903951e2520ad0cc18e7355b"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/7cc2130dfb7f4cadad80eefb2b3ad887/predictions/artifact.json",
+        "size": 2222,
+        "sha256": "6ed222adb4fc6a15363dcc071738df0a388593dbc5fd2404015ab1cdbf5eaf31"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/7cc2130dfb7f4cadad80eefb2b3ad887/predictions/files/3238db65173a651419605e36d5410676d212535e6eb9fbf9cca76f5dcc210db8.jsonl",
+        "size": 965046,
+        "sha256": "aa84bec29af096918a12701687ec689c7e6b372540451445eafb7158bad1d964"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/7cc2130dfb7f4cadad80eefb2b3ad887/predictions/files/3b4901c2a9ffda78624a8d0db99f9f2c93122db15da6e288dbf1d0008b84b16c.jsonl",
+        "size": 1435119,
+        "sha256": "0e05b2fee79a054f485385fdb236fc972ecb7c10ca00ae77efe0f85e05bf50c7"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/7cc2130dfb7f4cadad80eefb2b3ad887/predictions/files/443954a7e74ab1fbb272989001b2913d1a23b21f9b564d7039461fee20106399.jsonl",
+        "size": 1081248,
+        "sha256": "56150254aa58d9f501b03a644b0e885a642c412820d7d4a83ef606d5ab0f1a67"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/7cc2130dfb7f4cadad80eefb2b3ad887/predictions/files/5a19bd8616ef96cfe4cd1e9d2b7ce506453e4976a735c209431384dd0d41c078.jsonl",
+        "size": 1204524,
+        "sha256": "46163cde426b79648e4fd4138ed4fcf65469fe5d1544e7b50a145d6eacc1daa9"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/7cc2130dfb7f4cadad80eefb2b3ad887/predictions/files/987d8391d35f92e7f58b34c13ca1414d54f89ccd232ba9edf7aa6ccffd497953.jsonl",
+        "size": 736511,
+        "sha256": "46f0fe665338dbfc9045ae2733c596d2501f8c73c6548a2397243f9d26eb51d4"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/7cc2130dfb7f4cadad80eefb2b3ad887/predictions/files/c35934c4b55d7874c595b42dc6f9a3d37b6c31f41569ed11d6c73900b34afaf5.jsonl",
+        "size": 1189850,
+        "sha256": "246851bb762887d1b2b1fe8d9fa01f40b2c2bf2dc0fc84e48ddb4a9086752b23"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/7cc2130dfb7f4cadad80eefb2b3ad887/predictions/files/e046678c7cbd7b2901b5d633f3be713c457d482313cdba43072e1c7cd4f5d142.jsonl",
+        "size": 930907,
+        "sha256": "5a686b0ea6dcce87bff941ff4deccc692d84105ac595a26082082cfeb40aa612"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/7cc2130dfb7f4cadad80eefb2b3ad887/predictions/files/f45e9bc14d244e01c2d85f317f0ab6f9f9372fefe9c670e39ac675c641476baf.jsonl",
+        "size": 1089250,
+        "sha256": "3ad35315bbc5297d20227edae6f1dccdf5b0936a965e79adab6fea8f74fbdcbb"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/7cc2130dfb7f4cadad80eefb2b3ad887/predictions/files/hardware.json",
+        "size": 434,
+        "sha256": "291ff6b20954488dbf0b961df5c89b219c846a15f49f9109f4ecead176548364"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/7cc2130dfb7f4cadad80eefb2b3ad887/predictions/files/manifest.json",
+        "size": 3069,
+        "sha256": "22a8c79f73902bda0218d2a8abe89222007c219db656de747e90074a8ce01649"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/manifest.json",
+        "size": 1205,
+        "sha256": "fae24067340d797ea5a99ff1f6423d6b554d477f34ea9d4dbb0df0eebf6040e7"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/01_score/output/artifacts/9a89006e002c4010b6397d7e8dd21eed/metrics/artifact.json",
+        "size": 723,
+        "sha256": "8f2afdb84976e1fbe6e43cdd7d2bdd6f66e6d6748b71e917db1b8ecda045c4e6"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/01_score/output/artifacts/9a89006e002c4010b6397d7e8dd21eed/metrics/files/metrics.json",
+        "size": 576,
+        "sha256": "ba1c3ea41d9de13b4b3a84be4833dc331d81eba53cca1f12746c82ecfd94317d"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/01_score/output/artifacts/9a89006e002c4010b6397d7e8dd21eed/scores/artifact.json",
+        "size": 723,
+        "sha256": "05ec1455cf89367fefe6bc0df32f25cd7f39ebc0625d3c9e32065772ef246cc2"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/01_score/output/artifacts/9a89006e002c4010b6397d7e8dd21eed/scores/files/items.jsonl",
+        "size": 734949,
+        "sha256": "0cadb7b2a2d860917d32cf96d77b5ff50ffff8b3a9bd073a8efdbbe2f1206e08"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/01_score/output/manifest.json",
+        "size": 1344,
+        "sha256": "54c686cd98bd6f30c0cbb2767edf58f67733f607d04d7a7f4ac44fdf1055e3eb"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/public-final-v1/metrics.json",
+        "size": 641,
+        "sha256": "6dba3f9a7e92059d227bd91da866d6b4e99f64adfc28ad8dd4a1a077e9bd9a6d"
+      },
+      {
+        "path": "campaign-results/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/public-final-v1/scores.jsonl",
+        "size": 281155,
+        "sha256": "77069d8f6663b30aba7764dcd0d4d60ed7e935100cc6227fb0eba936abb193c0"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/00_prepare/output/artifacts/fe55c24029244d01927f30a7754faefc/train/artifact.json",
+        "size": 835,
+        "sha256": "725a5259cb97d9ec86e71e8080b9425b2ee49ff11f9ac0663e5300e91bba5b62"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/00_prepare/output/artifacts/fe55c24029244d01927f30a7754faefc/train/files/preparation.json",
+        "size": 396,
+        "sha256": "a342cdef8b8fb3dc0a64f01e615744a308ac185e761cf2598812470f47b025a7"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/00_prepare/output/manifest.json",
+        "size": 1004,
+        "sha256": "60414359cfcbf67136f342f1518934f55630d304ea4bb8ef87561714b07cb4d9"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/01_prepare_dev/output/artifacts/2f4baf63266f408f94eda9142c358ca9/validation/artifact.json",
+        "size": 842,
+        "sha256": "675debc34f21ef58a0f88d8514f4a4f7ed192c115e8ad80a6a902beb29f03b32"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/01_prepare_dev/output/artifacts/2f4baf63266f408f94eda9142c358ca9/validation/files/preparation.json",
+        "size": 394,
+        "sha256": "ea8853697b1bab3486aa89028816fb7d5731edbf5571e126ad03df78f2241728"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/01_prepare_dev/output/manifest.json",
+        "size": 1020,
+        "sha256": "f9e335dbc3b3ceacbeecb8c6e7541309f21cb8761fb2d7e4f64c5ae8a343b6bd"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/6e8f986fe094432ba5ddd96985281559/checkpoint_index/artifact.json",
+        "size": 800,
+        "sha256": "59b51c2d104ad29d03767016d8087393d09b221dabb8f3c2e517a163aa098bf7"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/6e8f986fe094432ba5ddd96985281559/checkpoint_index/files/index.json",
+        "size": 440,
+        "sha256": "b7026149f527d8514837c18379bdfca793a4918bf1a39518bbdcdbeb35441749"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/6e8f986fe094432ba5ddd96985281559/metrics/artifact.json",
+        "size": 1126,
+        "sha256": "49acc1d6897b3f722605870e0abcb8e44b85cc2eaad67a1d6d65ca59e827e80c"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/6e8f986fe094432ba5ddd96985281559/metrics/files/distributed.json",
+        "size": 132,
+        "sha256": "7355acbedb7d2013bfe37f3fa0c0691e8fcc20a67ce46a50512169f88319c759"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/6e8f986fe094432ba5ddd96985281559/metrics/files/hardware.json",
+        "size": 486,
+        "sha256": "06a526de09e4b54a45bf110c0f912fe88d51636fec8267a7f6ed87f953fe26ea"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/6e8f986fe094432ba5ddd96985281559/metrics/files/metrics.json",
+        "size": 385,
+        "sha256": "ec5558c4907bf5908231c692ff3f85c7ed8d4d13af134c02de1efa2832d83379"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/6e8f986fe094432ba5ddd96985281559/metrics/files/training.jsonl",
+        "size": 21288,
+        "sha256": "774d4db5c4cf763b1281d4a304b3bd8a366086b8efe832141e587462f608dd30"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/manifest.json",
+        "size": 1808,
+        "sha256": "661f03ba02a20666fc142e5467ad0aa6f37486af5bbe310bf9c51b86005832ec"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/e5db97b1855145c982e3192270204875/predictions/artifact.json",
+        "size": 2213,
+        "sha256": "98a7dfb91c93908487d39655ad82b357cf9f0f621de2bafe205b0e8a82f5641f"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/e5db97b1855145c982e3192270204875/predictions/files/56231a9a3f40d35bed39d6eba5c172b171b1c2fb08064e56fd7567210d93c79a.jsonl",
+        "size": 1951427,
+        "sha256": "12dd8d12809e8b4fe6950868516ed07458e5321bde182eac0947bae218c795b3"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/e5db97b1855145c982e3192270204875/predictions/files/5d3cad4dbcce4cb3334b076e95d3dd23b26428e0432e5928a508e9bc4fc68744.jsonl",
+        "size": 2004334,
+        "sha256": "ada4e7ab886420e0ec0b932b7c308b1080db8453d92654f2decf24cc34105395"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/e5db97b1855145c982e3192270204875/predictions/files/5dcefa28f9ad38ceab1ecaea6f00b403257e6fc6e13c9886fd03f22f74898a10.jsonl",
+        "size": 2080380,
+        "sha256": "af31a6be9f3b0d082d7aeefafb734175fdeaa8f77884233c930010ee80c357a6"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/e5db97b1855145c982e3192270204875/predictions/files/679e227e2d8663d8fae322a3a0f5d0e0229db4de8c9f48b94e4295c15965b701.jsonl",
+        "size": 1782575,
+        "sha256": "7844391c9a21aad3fb9f3866e5bf18533ef96bf83cc2093c24561c872fdd3dff"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/e5db97b1855145c982e3192270204875/predictions/files/8606ec9c390cabb33fa48946785002c9bf673fc4fdf36c78bb7f4c879cbc8872.jsonl",
+        "size": 1946907,
+        "sha256": "19787aa8f60a5ee7078f32de6a5e93649e3dceb772ceebb4278de52c7486b8ff"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/e5db97b1855145c982e3192270204875/predictions/files/9258473c90c6397b32df12e1d9f0484634a247381b470a65ee8eaf6548eacc43.jsonl",
+        "size": 2209525,
+        "sha256": "c1d489fde48ab9acac6708cef13e128ace5301ee5b6c8f9a305d38a2d6c17ee4"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/e5db97b1855145c982e3192270204875/predictions/files/cbd261943b21f15b0bacbeb263eb254df460d2295b4d54219feb2b7a4437c488.jsonl",
+        "size": 2025918,
+        "sha256": "fb41ba200548f4bb755f5ef707187d453d3f99ad2538c5cfc9f02b78bae84714"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/e5db97b1855145c982e3192270204875/predictions/files/f73f2250a7fd634c95a8636d1bb3e34e4903d2cb7683dc91bf6b1a065576c7af.jsonl",
+        "size": 1896658,
+        "sha256": "873fd271342fcea81833f956b25d2098dae064b75110f8162fd8c90454dac52a"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/e5db97b1855145c982e3192270204875/predictions/files/hardware.json",
+        "size": 434,
+        "sha256": "291ff6b20954488dbf0b961df5c89b219c846a15f49f9109f4ecead176548364"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/e5db97b1855145c982e3192270204875/predictions/files/manifest.json",
+        "size": 3070,
+        "sha256": "84d0cf778c25ad6a16090a34dd359a32593a2259dc9e4e3802256cec700790ca"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/manifest.json",
+        "size": 1183,
+        "sha256": "1694bb05c95f8365eb5e4422f293b4edc8f45c0ebae40866ad1d4cfd18bc86c4"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/04_score/output/artifacts/aaf5638eabde4c0f9a80eb210535bc54/metrics/artifact.json",
+        "size": 711,
+        "sha256": "eb13b073f5f92bdf4483aa894847ce9839b71f9b9679ee558e4e0a511bd4dab9"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/04_score/output/artifacts/aaf5638eabde4c0f9a80eb210535bc54/metrics/files/metrics.json",
+        "size": 314,
+        "sha256": "591043c5c252372bd991a2c2b2f75a6639d63d6fd46642380f1ecd9bc3ce7b5c"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/04_score/output/artifacts/aaf5638eabde4c0f9a80eb210535bc54/scores/artifact.json",
+        "size": 711,
+        "sha256": "8170556a4f4eee54406135bd47e4c42cb3fb014eb574e135c85dab0e320ef3c4"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/04_score/output/artifacts/aaf5638eabde4c0f9a80eb210535bc54/scores/files/items.jsonl",
+        "size": 153499,
+        "sha256": "342e2f245a2d6de50fa566a5e2ae0fb851d4009eeecc9ff12eb166ca758fbee1"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/04_score/output/manifest.json",
+        "size": 1307,
+        "sha256": "5701d639a6678aef3011e3146d56c0a0e0db0cfd3be76a205e0de71293aaf9ac"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/a2ed62014a1a479494980c349979d79c/predictions/artifact.json",
+        "size": 2226,
+        "sha256": "5f88f17c08e020c12de8f59470d4f5d87c1a6c8f5fb2c01f18b15c4f83b1e131"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/a2ed62014a1a479494980c349979d79c/predictions/files/026679009fa4ceaba09aebda8bb0a012da1beef1dbc8bc6585140b57730460bc.jsonl",
+        "size": 976367,
+        "sha256": "519b750012ccc927584c2def9e6dc478b0d6a000b4e5577d7ef0a4e5a7b5a5de"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/a2ed62014a1a479494980c349979d79c/predictions/files/2b33b8dec28d3fde64ac41d5ce03f80385fbf67fe67d89d80bdcdbfd5c64a424.jsonl",
+        "size": 1247448,
+        "sha256": "adb1e8f82d32e6040dd9ab16b1e99ca45888f8826d76cf404fedd3fb8ff3ca8e"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/a2ed62014a1a479494980c349979d79c/predictions/files/39f7fe78770e7c0f71e708d0cab421a8a4c52d778f47893963ce882da736ab82.jsonl",
+        "size": 888333,
+        "sha256": "d79606a40302b88c6f106af352ff2cc81d509b64da4265815d73c36a0f1b22c5"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/a2ed62014a1a479494980c349979d79c/predictions/files/7a1baf20f4cac051b9bb947114cd1ce8860a0b2bd4f61f6ddf543ee73bfbbe07.jsonl",
+        "size": 1040243,
+        "sha256": "3b4b6c7ddf2385d783ac13a96db3057a5b9d919fbe58aa5899bf61514974cc57"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/a2ed62014a1a479494980c349979d79c/predictions/files/7fa48bdf286bfb6309b7914c15c446d5b35775c3b1008272b1f0919d9b2a4d20.jsonl",
+        "size": 1115359,
+        "sha256": "ffdd64d894fda577bb4ed52f3b1adb5b88bfb14d33cbf9f9ea2b9532c01bc084"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/a2ed62014a1a479494980c349979d79c/predictions/files/968ac6b9f6e1550ec770a7db33bdb4398e6ba6069bb9676059895ee54f9ed0b6.jsonl",
+        "size": 1167208,
+        "sha256": "af3aa0357dec8f26ada5284cf2eb0fc97ec815cd830cfe529d3fbb83fcf6a32c"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/a2ed62014a1a479494980c349979d79c/predictions/files/9cb70d730ba8c92972738ea5307a6dee75c6b85c4573a7e514e1eb34ea50dc35.jsonl",
+        "size": 1091690,
+        "sha256": "fb6e81d2e3fa94f51e23be45e0830d3d05c88b135442008bd4e3ccba7fade4d3"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/a2ed62014a1a479494980c349979d79c/predictions/files/f633c8f26a3039026329fe88857f474e71ae950b2805c2d39200d46dfa1037d0.jsonl",
+        "size": 1292573,
+        "sha256": "5c401614d0aa165a8234cb3d3ce816bbc7efc24191d6c0a13829eea134f2a57a"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/a2ed62014a1a479494980c349979d79c/predictions/files/hardware.json",
+        "size": 434,
+        "sha256": "291ff6b20954488dbf0b961df5c89b219c846a15f49f9109f4ecead176548364"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/a2ed62014a1a479494980c349979d79c/predictions/files/manifest.json",
+        "size": 3069,
+        "sha256": "d2d3f93f19200a050ce16ecc6239a5fb2174f73b20c304b47dda8912877940bb"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/manifest.json",
+        "size": 1213,
+        "sha256": "1ee1e3407a244c5ca79b4330a38bad5b022a7d5a176876efd9d7c862356f71b5"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/01_score/output/artifacts/fd02a2a331e64690a9adcd8ca9748ce7/metrics/artifact.json",
+        "size": 726,
+        "sha256": "b8c236b11f60d3f05751691c124a9922669ccfb7e65fcfd04cb41b08ecb9f191"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/01_score/output/artifacts/fd02a2a331e64690a9adcd8ca9748ce7/metrics/files/metrics.json",
+        "size": 576,
+        "sha256": "3448215cd518b4a81d3d62b2c2f0e2d9a3fe162d9956b477edfc3387325213e6"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/01_score/output/artifacts/fd02a2a331e64690a9adcd8ca9748ce7/scores/artifact.json",
+        "size": 726,
+        "sha256": "b8455ce7302284c963f726af8c5d5efdb7737a5de9b705ec0d8c0b9de8659abf"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/01_score/output/artifacts/fd02a2a331e64690a9adcd8ca9748ce7/scores/files/items.jsonl",
+        "size": 737045,
+        "sha256": "a98e9090af350ca1037576cf947919122f88a959b684465f2890cd6eb5052970"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/01_score/output/manifest.json",
+        "size": 1353,
+        "sha256": "6800c80ec468807638c48b3978aa3cda01f42b22f885ea3133c2036237c66fe1"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/public-final-v1/metrics.json",
+        "size": 640,
+        "sha256": "1bb66ee636e87c92e83096d797c34b1fc94bd873ffca23a3dd1abbcecaec52f2"
+      },
+      {
+        "path": "campaign-results/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/public-final-v1/scores.jsonl",
+        "size": 283459,
+        "sha256": "5a386e195cc4ac1a2a31d12c2848381fb623067d2ecd978cf804aec976fea611"
+      },
+      {
+        "path": "campaign-results/neftune-a2p5-qwen35-4b-nemotron-50k-b224-v1/00_prepare/output/artifacts/8ba2f3cff1254572915e9bd4e700de7b/train/artifact.json",
+        "size": 826,
+        "sha256": "65f01faf86ba750968c2f16585b816362d1764fc3d4cb012dc3a464cb4c0f6ed"
+      },
+      {
+        "path": "campaign-results/neftune-a2p5-qwen35-4b-nemotron-50k-b224-v1/00_prepare/output/artifacts/8ba2f3cff1254572915e9bd4e700de7b/train/files/preparation.json",
+        "size": 396,
+        "sha256": "a342cdef8b8fb3dc0a64f01e615744a308ac185e761cf2598812470f47b025a7"
+      },
+      {
+        "path": "campaign-results/neftune-a2p5-qwen35-4b-nemotron-50k-b224-v1/00_prepare/output/manifest.json",
+        "size": 986,
+        "sha256": "b1f31661a928bfebec8c346f5bd26461801f4dd060ddfa6cbf9c688d70bed660"
+      },
+      {
+        "path": "campaign-results/neftune-a2p5-qwen35-4b-nemotron-50k-b224-v1/01_prepare_dev/output/artifacts/a29e8b429b8a4a85be6f8469bef536f1/validation/artifact.json",
+        "size": 833,
+        "sha256": "0930baf7df31276d6386f6001d82d5a8d7c648f133e15e4713a7de6f490b0cc7"
+      },
+      {
+        "path": "campaign-results/neftune-a2p5-qwen35-4b-nemotron-50k-b224-v1/01_prepare_dev/output/artifacts/a29e8b429b8a4a85be6f8469bef536f1/validation/files/preparation.json",
+        "size": 394,
+        "sha256": "ea8853697b1bab3486aa89028816fb7d5731edbf5571e126ad03df78f2241728"
+      },
+      {
+        "path": "campaign-results/neftune-a2p5-qwen35-4b-nemotron-50k-b224-v1/01_prepare_dev/output/manifest.json",
+        "size": 1002,
+        "sha256": "1c37aa47b95ba87573fc5917779d6a652205a111327825d40aaa43948501282d"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/00_prepare/output/artifacts/6bdf9b41b37946948012fc8a963b4a69/train/artifact.json",
+        "size": 824,
+        "sha256": "0743f626b50e370c5dd3e800f5c58b2198fb7e530df197e807ad6e826af15e9a"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/00_prepare/output/artifacts/6bdf9b41b37946948012fc8a963b4a69/train/files/preparation.json",
+        "size": 396,
+        "sha256": "a342cdef8b8fb3dc0a64f01e615744a308ac185e761cf2598812470f47b025a7"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/00_prepare/output/manifest.json",
+        "size": 982,
+        "sha256": "d573f6f2a09d0eff1b12be8331c265cf084bb06e6752a3521e01b8caec52df69"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/01_prepare_dev/output/artifacts/8388d9a96f6f46e6b29a8c40a0cfbaa9/validation/artifact.json",
+        "size": 831,
+        "sha256": "b32972aa14f2934e31e3f80152ae25a928ec134c612e72b4cd54eb84019a76e4"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/01_prepare_dev/output/artifacts/8388d9a96f6f46e6b29a8c40a0cfbaa9/validation/files/preparation.json",
+        "size": 394,
+        "sha256": "ea8853697b1bab3486aa89028816fb7d5731edbf5571e126ad03df78f2241728"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/01_prepare_dev/output/manifest.json",
+        "size": 998,
+        "sha256": "1058202395642b52a7365c570a4eff51244c61ceab99ca30afa9dbc9ce9dd794"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/a2f88f0038a84d86bc100a1e1d4afdb3/checkpoint_index/artifact.json",
+        "size": 790,
+        "sha256": "ee258dc9ae265b340dad4e703785d7332f8d05bb562095e969992dd38c1948a0"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/a2f88f0038a84d86bc100a1e1d4afdb3/checkpoint_index/files/index.json",
+        "size": 1630,
+        "sha256": "557dcca3767341466d14bca230ca8fa090e0c18bca02da586e92800e1abdbc97"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/a2f88f0038a84d86bc100a1e1d4afdb3/metrics/artifact.json",
+        "size": 1231,
+        "sha256": "f9b1ad7a7353d55b7ef2bc33d29146e9a602813611eb5691a296bca0e234e5a0"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/a2f88f0038a84d86bc100a1e1d4afdb3/metrics/files/convergence.json",
+        "size": 5159,
+        "sha256": "090f0b814b912d7ef6f4fe8eaae96e44e36be99729a8d48512ecdb995f0774c2"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/a2f88f0038a84d86bc100a1e1d4afdb3/metrics/files/distributed.json",
+        "size": 132,
+        "sha256": "0f54121d6d88b1df79bf2ca9c96f857ba8a5d09600a7caaf8b3dcd61e7633dd6"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/a2f88f0038a84d86bc100a1e1d4afdb3/metrics/files/hardware.json",
+        "size": 486,
+        "sha256": "06a526de09e4b54a45bf110c0f912fe88d51636fec8267a7f6ed87f953fe26ea"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/a2f88f0038a84d86bc100a1e1d4afdb3/metrics/files/metrics.json",
+        "size": 802,
+        "sha256": "b1195cd88530728d8afcec2fadba7f6bc6a7d9f0dc8bcd80b1610238a98b5546"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/a2f88f0038a84d86bc100a1e1d4afdb3/metrics/files/training.jsonl",
+        "size": 20412,
+        "sha256": "eb771c7700cbe2d082eb3ee5664dafc9aa9f6859030bfe4ed187909340090b10"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/manifest.json",
+        "size": 1673,
+        "sha256": "71803954d7c83b625d70f86a577e8cf23941173a1c9f1ef75a8b4c795467a908"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/6c8864cea28b46e7877514ba768b0aa6/predictions/artifact.json",
+        "size": 2202,
+        "sha256": "b398c82351c953782c8f245d9ad204fc74fe8c741aeb5270cc78e210ca60144f"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/6c8864cea28b46e7877514ba768b0aa6/predictions/files/3099b147a653bb0231e212299a0b40d042f62015fde522f6bd4d7db9c6761fd4.jsonl",
+        "size": 2105707,
+        "sha256": "f1ff9f81d7b796c2ce7ca7f74db70d00b364bd08dfdeef279401cfdd9b2c03ca"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/6c8864cea28b46e7877514ba768b0aa6/predictions/files/4a7994a87bada749cb4f2b9dbe84abf92d55a93d151855fe476d51af4401ce33.jsonl",
+        "size": 1732562,
+        "sha256": "ec732f5f579a10cf308b3ed76f367c3624f085dbcf639dfc985f4608c9d38a61"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/6c8864cea28b46e7877514ba768b0aa6/predictions/files/5cc38008d3ce7098e5371af5be683524463ac521b933778a3bc32d5648e08ed0.jsonl",
+        "size": 1911101,
+        "sha256": "26d6d6f556f3a1f9065c86bcfbd5ce54c887813d4892e8c52bbc8769eee095a3"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/6c8864cea28b46e7877514ba768b0aa6/predictions/files/7732193e84c5585caff6da6982472c444cd7c23d2ed9765f6bc9796d48062311.jsonl",
+        "size": 1665330,
+        "sha256": "d8e8b345f1778248e7ca0f6e2ba160845e12355f6db071e728746033de3d8ebe"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/6c8864cea28b46e7877514ba768b0aa6/predictions/files/828275ba1c373545609580bb4eef2508f114834ec82daf6bf094a3ca63ec8b74.jsonl",
+        "size": 1714924,
+        "sha256": "0ddce706608c40f72c613a3a15f668fdb6afb87e35031577b6fb68378d999409"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/6c8864cea28b46e7877514ba768b0aa6/predictions/files/8a4d3bd040dc1891fa2bdd389f8bf66953fa00001bd3413771d742457030dfed.jsonl",
+        "size": 1989589,
+        "sha256": "ba9b3963eb5725f10c312b5374eca1bdea7c3074a9d3d888b12870dbfdf39ff7"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/6c8864cea28b46e7877514ba768b0aa6/predictions/files/8ccf992f1d9f190133d32ad1b1550bcc993dec7aca180edb04b5de0b188a4a5a.jsonl",
+        "size": 2070211,
+        "sha256": "837278ccc606cc613a28ab946bd4ce0e44168d31ccddb2ba571defb35ca26e35"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/6c8864cea28b46e7877514ba768b0aa6/predictions/files/f9182ab459cc1194c3b53ce91a7de6dd8379d390438179849f570fc133b1bf02.jsonl",
+        "size": 1835927,
+        "sha256": "6830cdaa0395770c6803498c4752660a5558d80c1dee8638c478af166f6848a0"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/6c8864cea28b46e7877514ba768b0aa6/predictions/files/hardware.json",
+        "size": 434,
+        "sha256": "291ff6b20954488dbf0b961df5c89b219c846a15f49f9109f4ecead176548364"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/6c8864cea28b46e7877514ba768b0aa6/predictions/files/manifest.json",
+        "size": 3067,
+        "sha256": "32460c6e32cc098b7d9a6a79bdf85fe5ef8d4547cef06a7db7724311eef2307d"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/manifest.json",
+        "size": 1160,
+        "sha256": "0d7a663b886209a1384ef93a9003b6b668b71d97b6cf6c66afc044e46ca95973"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/04_score/output/artifacts/4ae7f702997340b8b61490c765ad53a6/metrics/artifact.json",
+        "size": 700,
+        "sha256": "9094fc485fe359a45754a28e8a7e41cb6ba17506d2522defba1a187e46d325b7"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/04_score/output/artifacts/4ae7f702997340b8b61490c765ad53a6/metrics/files/metrics.json",
+        "size": 313,
+        "sha256": "74ffcd212f28cd04131da5e8963e6340820c03d65946ede12093f3a7edad26f1"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/04_score/output/artifacts/4ae7f702997340b8b61490c765ad53a6/scores/artifact.json",
+        "size": 700,
+        "sha256": "72ecb88df2d766b2b9f49b2082688bd479ead0481e0afb4893b84c94c76e719a"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/04_score/output/artifacts/4ae7f702997340b8b61490c765ad53a6/scores/files/items.jsonl",
+        "size": 153451,
+        "sha256": "9e8cdd8eae3cc6743ccfe4ee6a5c30be0ace9d30dfaff075df54dcd561818aec"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/04_score/output/manifest.json",
+        "size": 1274,
+        "sha256": "59e78991ebe2f23632955bdca00eff72c0ef9a49900189183c75ed2f1cc92683"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/fit/checkpoints/a2f88f0038a84d86bc100a1e1d4afdb3-r0/000000000100/native/artifact.json",
+        "size": 4688,
+        "sha256": "2597f687a42af82eb6732b8d300e3fa87280ea99e3c590da9c1f864efdfea7fc"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/fit/checkpoints/a2f88f0038a84d86bc100a1e1d4afdb3-r0/000000000100/native/availability.json",
+        "size": 64,
+        "sha256": "17bc550bf0b66593ae8469428a828824ba0f7b6a64d5a7825dab1fc3aac4845e"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/fit/checkpoints/a2f88f0038a84d86bc100a1e1d4afdb3-r0/000000000200/native/artifact.json",
+        "size": 4688,
+        "sha256": "62197fdada0cb5c4d142b17aea7add2cdeb692725408e95de393214acf9e2d86"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/fit/checkpoints/a2f88f0038a84d86bc100a1e1d4afdb3-r0/000000000224/hf/artifact.json",
+        "size": 1568,
+        "sha256": "f2479f4fde3e5713cd6774e7ae8010eee18e86eb9d7eda18f8c6de5e89aa4a5f"
+      },
+      {
+        "path": "campaign-results/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/fit/checkpoints/a2f88f0038a84d86bc100a1e1d4afdb3-r0/000000000224/native/artifact.json",
+        "size": 4688,
+        "sha256": "f86fd7a67b4f2501d47c4138a850f92978f4c59830c1e7232485c03eb727dfa1"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/00_prepare/output/artifacts/e4d48431d28d47e29a4019ca92679014/train/artifact.json",
+        "size": 823,
+        "sha256": "c0cfe78501825189aa1fc7c517d2b7c246d25cb62ed0f4d5eca3d7176280c32a"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/00_prepare/output/artifacts/e4d48431d28d47e29a4019ca92679014/train/files/preparation.json",
+        "size": 396,
+        "sha256": "a342cdef8b8fb3dc0a64f01e615744a308ac185e761cf2598812470f47b025a7"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/00_prepare/output/manifest.json",
+        "size": 980,
+        "sha256": "17faf360b1c46dbda3d1eae1025d8a59a72b7a13bbf8d02ff70c71ddf7798515"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/01_prepare_dev/output/artifacts/2b6355f78d3b4c6ea2ea28535f7f8bbb/validation/artifact.json",
+        "size": 830,
+        "sha256": "4c4d49b8902edd7b505bb630d5f74ce580cb56e638c64d88271b97618e8519cc"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/01_prepare_dev/output/artifacts/2b6355f78d3b4c6ea2ea28535f7f8bbb/validation/files/preparation.json",
+        "size": 394,
+        "sha256": "ea8853697b1bab3486aa89028816fb7d5731edbf5571e126ad03df78f2241728"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/01_prepare_dev/output/manifest.json",
+        "size": 996,
+        "sha256": "cae8154d4f00478f5fac88a6be9dfab5bd519ef5a58e85dab9c8f1da1bc06b14"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/1a6ebea51bd345f795ff05ffd6293716/checkpoint_index/artifact.json",
+        "size": 789,
+        "sha256": "2c106d94b63c3af47e7df02ab03682b76532b2e6f329e4e1d9406443d836f2d9"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/1a6ebea51bd345f795ff05ffd6293716/checkpoint_index/files/index.json",
+        "size": 1625,
+        "sha256": "ce8e4dad2ec059e2c845978678f89c049ea4d88e40294186d1e62f1df3854950"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/1a6ebea51bd345f795ff05ffd6293716/metrics/artifact.json",
+        "size": 1230,
+        "sha256": "c560c355ed5c694fff098f8a7b6c40d2e8164a4e4d84f6b0d94781174f79a318"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/1a6ebea51bd345f795ff05ffd6293716/metrics/files/convergence.json",
+        "size": 5159,
+        "sha256": "a332ce70c96869cbf5164a57aa04562d84a5d4abf5af0d3f721759f9040bff0a"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/1a6ebea51bd345f795ff05ffd6293716/metrics/files/distributed.json",
+        "size": 132,
+        "sha256": "0f54121d6d88b1df79bf2ca9c96f857ba8a5d09600a7caaf8b3dcd61e7633dd6"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/1a6ebea51bd345f795ff05ffd6293716/metrics/files/hardware.json",
+        "size": 486,
+        "sha256": "06a526de09e4b54a45bf110c0f912fe88d51636fec8267a7f6ed87f953fe26ea"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/1a6ebea51bd345f795ff05ffd6293716/metrics/files/metrics.json",
+        "size": 802,
+        "sha256": "e7ca4c6ddbd5e7eced76fb20ef9a72e32560cd0d4ee25f6203ecc754a7c7d000"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/artifacts/1a6ebea51bd345f795ff05ffd6293716/metrics/files/training.jsonl",
+        "size": 19429,
+        "sha256": "497f8e43443fbfdeebd0c61764f4a263ff4ee825cbb9f569bf72630f2ac3a5ec"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/02_fit/output/manifest.json",
+        "size": 1669,
+        "sha256": "f92950e336b6b7e87b0818b96cde266389dc3cd8e6e2a76fe8eb61b135d398d9"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/cf2339182e214227b7525488c1178ce2/predictions/artifact.json",
+        "size": 2201,
+        "sha256": "cc5258b42c5ff8ff6e4c240705e55844ed53d23c7fe370e0ec6f0ac285997c21"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/cf2339182e214227b7525488c1178ce2/predictions/files/272bf7fe9ea75379c208eb86442e301d2e00150ee221bee8c31ece75ed50fadb.jsonl",
+        "size": 1960032,
+        "sha256": "5d5c57bb4a5ee8362f2e113439083e6d1eb4abfabd37f00f91d4211d135ec2c1"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/cf2339182e214227b7525488c1178ce2/predictions/files/3225845cb71d843078534e63e6bce172c02096d18a9fd934b999e35d6f41a605.jsonl",
+        "size": 1901301,
+        "sha256": "03346e173fde98f6fbe076ff702fcf1039e3ea66ab570804925a58d97693c442"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/cf2339182e214227b7525488c1178ce2/predictions/files/66d45a100cb30b16db0d705fd2dd2d3e9515e65bf18b7f7524cbcc1f7a4e37c0.jsonl",
+        "size": 1962560,
+        "sha256": "45f7ab69ce433c9a5e794837077d403fa4901d418e750028018cb6d333d3022c"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/cf2339182e214227b7525488c1178ce2/predictions/files/71ae8c3e4e476970f728e5ca9cd4d1ea5bd1db9d97a405f30fe9c0bd1e28a6b4.jsonl",
+        "size": 1838806,
+        "sha256": "f94a127f554b4677394dd395f03e42b975c4c4d99d40b4dc6a0eb9fdd34aacf4"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/cf2339182e214227b7525488c1178ce2/predictions/files/a2e804e5ad3cb574ce0adeae1f30e4dd9d88e4aa5a095cf568fbb3acca33d22e.jsonl",
+        "size": 1802454,
+        "sha256": "fca8f1b6bc8c0da6545e853b5d52b2efd64c327d92a7668d146424523febbd9b"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/cf2339182e214227b7525488c1178ce2/predictions/files/c8931dbaf5e296fcab456857e95f1de88e64734f272305aa24887a1bef3e7814.jsonl",
+        "size": 2195208,
+        "sha256": "aa29060e151a7c6fc78fc97da2e71d363ffb79f7de9c9765650139af1da2ea70"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/cf2339182e214227b7525488c1178ce2/predictions/files/cfc0c9d8990c2240a41e7c391433b5c44dc972417d179a124ad73ca3f9734546.jsonl",
+        "size": 1875876,
+        "sha256": "87d09dfe471fb10d1b075d2908d0186d8675d21fcf631dd21df6a5af9b6b07df"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/cf2339182e214227b7525488c1178ce2/predictions/files/d425dcb404a44abbf5020e19797315dec60bfe7778bd44773f4ecaf8cbdf4a1b.jsonl",
+        "size": 1688967,
+        "sha256": "1f0cc363938562bf5ce306c37c53c80cef4aed87799c7741d091c6acf1abb6c7"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/cf2339182e214227b7525488c1178ce2/predictions/files/hardware.json",
+        "size": 434,
+        "sha256": "291ff6b20954488dbf0b961df5c89b219c846a15f49f9109f4ecead176548364"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/artifacts/cf2339182e214227b7525488c1178ce2/predictions/files/manifest.json",
+        "size": 3067,
+        "sha256": "9bcb9f5a13f632c99f011cbeb1bbfc1606a13e5f7610e6c0264a271f70b71503"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/03_decode/output/manifest.json",
+        "size": 1159,
+        "sha256": "cd36e2487c5e9135236b3152ec2a5d7273a9b72179ca79d85ff73f6a349baca0"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/04_score/output/artifacts/c9cb33110b6048c4ba067f6ea6d65ccf/metrics/artifact.json",
+        "size": 699,
+        "sha256": "b686aebaa1a2d13f5575362bc3f52030c96ab1f932e4540491b68ba9c7da3bdb"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/04_score/output/artifacts/c9cb33110b6048c4ba067f6ea6d65ccf/metrics/files/metrics.json",
+        "size": 314,
+        "sha256": "768ade8db36e548b94c77a4e158785e9174071f8ff58ad0a70af2e473112de6d"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/04_score/output/artifacts/c9cb33110b6048c4ba067f6ea6d65ccf/scores/artifact.json",
+        "size": 699,
+        "sha256": "098e6ab6d8432914b9087e1d95adc2e8eb108317c65f93f6fb05e3ea29d9ecf5"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/04_score/output/artifacts/c9cb33110b6048c4ba067f6ea6d65ccf/scores/files/items.jsonl",
+        "size": 153595,
+        "sha256": "4abb9f01b5498b582054a413777a75bef1ca822cef46627ee3b48ba0ab76f7d5"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/04_score/output/manifest.json",
+        "size": 1271,
+        "sha256": "668e0095bf2b9ce4572126f04b4c5e9bb4197dd2bf12aae312ed8110c3bd640b"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/fit/checkpoints/1a6ebea51bd345f795ff05ffd6293716-r0/000000000100/native/artifact.json",
+        "size": 4687,
+        "sha256": "dcf1184b0123944cc6bca28ba0c4955ad2687cc2fc01c8bda81728c4ed01b58e"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/fit/checkpoints/1a6ebea51bd345f795ff05ffd6293716-r0/000000000100/native/availability.json",
+        "size": 63,
+        "sha256": "aee1fccaa119db52e8717636dc48b49f8e96bd19d88eb086ed88115ee337d4bd"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/fit/checkpoints/1a6ebea51bd345f795ff05ffd6293716-r0/000000000200/native/artifact.json",
+        "size": 4687,
+        "sha256": "8522bfc04c16ea9f56ba114a15c915e42fd3fedb1a70c014e7ff813fee5cac17"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/fit/checkpoints/1a6ebea51bd345f795ff05ffd6293716-r0/000000000224/hf/artifact.json",
+        "size": 1567,
+        "sha256": "603b4718eeabd594fb38f33fb5f4a7b4d6dd4fe67f7d39f002626bfee75c7cb1"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1/fit/checkpoints/1a6ebea51bd345f795ff05ffd6293716-r0/000000000224/native/artifact.json",
+        "size": 4687,
+        "sha256": "3c82d3a9d73e1b33df8135ee2bf38e8570a4853a218bd5ba9bcd8d3952a0ae7d"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-nemotron-dev-greedy-32k-v1/00_decode/output/artifacts/b98a372efd954d08a6b99788de2dd9ea/predictions/artifact.json",
+        "size": 2228,
+        "sha256": "a89fcc71451d7632f3d7988be9dbab148c087c079b21e49a6142e10f024e809b"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-nemotron-dev-greedy-32k-v1/00_decode/output/artifacts/b98a372efd954d08a6b99788de2dd9ea/predictions/files/0947ca9b1411789cebf36bff97f0ff5727ece635cf048a6f0c453b8e148c8798.jsonl",
+        "size": 2849763,
+        "sha256": "1d7cfcd433101704d1b08201c85d4cc8c7d13331065fc02646bca33cd457f535"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-nemotron-dev-greedy-32k-v1/00_decode/output/artifacts/b98a372efd954d08a6b99788de2dd9ea/predictions/files/14dd7a376427fd99ba0fbc81c26e487f4ef5b557d90712f82218762488c31dce.jsonl",
+        "size": 3337806,
+        "sha256": "c55b9fd1827de55e58ea6fdb5cb550273466f2f91652c13268de78d92a94605b"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-nemotron-dev-greedy-32k-v1/00_decode/output/artifacts/b98a372efd954d08a6b99788de2dd9ea/predictions/files/23519318e7ff563b157ab091061a48d6b06d87dae362b2b8706f2045827abf78.jsonl",
+        "size": 3195716,
+        "sha256": "4afe35c1347df99e2a9843891fc2bf4b2df6d648e8b2e5e62d5254ff8d644f78"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-nemotron-dev-greedy-32k-v1/00_decode/output/artifacts/b98a372efd954d08a6b99788de2dd9ea/predictions/files/2ac9a9fd877abb7ff411075e34fc4f2e795f535d4e38c5a65d9e4dc2f43be4b0.jsonl",
+        "size": 3435653,
+        "sha256": "ec13e41673b2aad160297a4054c245935d9d32329b8266cd3bc5a17c4a116e02"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-nemotron-dev-greedy-32k-v1/00_decode/output/artifacts/b98a372efd954d08a6b99788de2dd9ea/predictions/files/3599b9a196392f3c8fa376a1eba4c2f6e368b2c81c34aefee728387daf09312a.jsonl",
+        "size": 3666996,
+        "sha256": "f3caf7924ee597224a78953e1ebc1271f2c8874f5fb18461876d21fa77c8dcd4"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-nemotron-dev-greedy-32k-v1/00_decode/output/artifacts/b98a372efd954d08a6b99788de2dd9ea/predictions/files/6e633444477e5cc2ac9f05799dbe0c8ec217534bc8814b9aa861df7b1a237790.jsonl",
+        "size": 3530881,
+        "sha256": "878f74486977c1ac7babf0474afa65bd354b4b044fe44fc8cf122fee752f78c7"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-nemotron-dev-greedy-32k-v1/00_decode/output/artifacts/b98a372efd954d08a6b99788de2dd9ea/predictions/files/eb7767295bfbd9d5daf885f02b1962f9f540197c6bd0c4f5ee6603c27ff6068b.jsonl",
+        "size": 3153474,
+        "sha256": "9bcc7f4d307e467e268cb664c72e441c0af00fbb841e5c1d975f0368814e6f83"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-nemotron-dev-greedy-32k-v1/00_decode/output/artifacts/b98a372efd954d08a6b99788de2dd9ea/predictions/files/f79c5fbfbc120fc874fa9713fd36abb82c292776b599d24fd74a3ad7ef359b5c.jsonl",
+        "size": 3134749,
+        "sha256": "92dcf0701ae206717ab9e4165c9828b2927716919881f54c832b6e10a51360e2"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-nemotron-dev-greedy-32k-v1/00_decode/output/artifacts/b98a372efd954d08a6b99788de2dd9ea/predictions/files/hardware.json",
+        "size": 434,
+        "sha256": "291ff6b20954488dbf0b961df5c89b219c846a15f49f9109f4ecead176548364"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-nemotron-dev-greedy-32k-v1/00_decode/output/artifacts/b98a372efd954d08a6b99788de2dd9ea/predictions/files/manifest.json",
+        "size": 3067,
+        "sha256": "3835bac60efc065c83c5867adb46671c2c21bd3ae247dee9243af9bbefb01b75"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-nemotron-dev-greedy-32k-v1/00_decode/output/manifest.json",
+        "size": 1211,
+        "sha256": "e32b56248d0741eb5ed40ab114a6e59c6d7118a2c42f20fa30d4df44f2fb2b6e"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-nemotron-dev-greedy-32k-v1/01_score_32k/output/artifacts/17fdf83c5bf748db93ccf0f3cb14042e/metrics/artifact.json",
+        "size": 730,
+        "sha256": "f48690b2e096ce33b14e0d0dec0c85ab2afbf5570463e6b566b15edac9a00cac"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-nemotron-dev-greedy-32k-v1/01_score_32k/output/artifacts/17fdf83c5bf748db93ccf0f3cb14042e/metrics/files/metrics.json",
+        "size": 314,
+        "sha256": "f1980d569a51b64e0dc43c07b639c8bd1020964bf89fa9fb5d59d43fbbba8a31"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-nemotron-dev-greedy-32k-v1/01_score_32k/output/artifacts/17fdf83c5bf748db93ccf0f3cb14042e/scores/artifact.json",
+        "size": 730,
+        "sha256": "789b2c89c8afb2875f7beb71266e743771f9ace82102a342b2e8c627752012f0"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-nemotron-dev-greedy-32k-v1/01_score_32k/output/artifacts/17fdf83c5bf748db93ccf0f3cb14042e/scores/files/items.jsonl",
+        "size": 153563,
+        "sha256": "d15ac4070ff0e04dc7d5066168ed1217dedf2b674568573d0107ff2581fc36dd"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-nemotron-dev-greedy-32k-v1/01_score_32k/output/manifest.json",
+        "size": 1364,
+        "sha256": "e07299ca9b13a575caf6c1446afe8d9f4faf97a74f3fb206bec73b28f32722e8"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/dfde04062d2a46b0bd981ae1baaefe9b/predictions/artifact.json",
+        "size": 2214,
+        "sha256": "7c79321632bfbf0073b2bc78839ac6337574bf69cea21d1a8df4d9d5ce1a9cf5"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/dfde04062d2a46b0bd981ae1baaefe9b/predictions/files/120df69497d2d9724dbf9260125eae88442ce4abaf2b0b8e8811554b58ff8f1d.jsonl",
+        "size": 1056486,
+        "sha256": "e69b64259cd2ed0e7c0f5d36ce7a45794f63392f0108aaabc9e41bcf62a42298"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/dfde04062d2a46b0bd981ae1baaefe9b/predictions/files/13c09c35f7e22f72e0a68c63d1172973cc702bed58b5f378e923f18ee3f662f8.jsonl",
+        "size": 867208,
+        "sha256": "694f58707299bbb98fa062852006fea61963786b9dcd357d717c20c2bd82b061"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/dfde04062d2a46b0bd981ae1baaefe9b/predictions/files/505845dac233cfe8c37b174336a9b8fce4b94afce9aa775ded9d2c8b63c9bd11.jsonl",
+        "size": 1043442,
+        "sha256": "68b8f1f0a2edc6dda0099b73e4bb392890460bea8bd960941376df90a5760c99"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/dfde04062d2a46b0bd981ae1baaefe9b/predictions/files/642b78732ee26448cb936c71c1a62fc8f63132a71e11d54465d7b0a27e4a59b2.jsonl",
+        "size": 998232,
+        "sha256": "35bfbd39c090d66f9b0e1e9eef378a109c80f1e20238013f45c1cecebaf108c8"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/dfde04062d2a46b0bd981ae1baaefe9b/predictions/files/6f24fb4541f96bfb38941c0d339b4efe83437c54c6edd7fce5dcafb46d5a9558.jsonl",
+        "size": 1053885,
+        "sha256": "662dad2cc0215f710e7fe872d1f7d6e36cf51c176b5d02ad17cb3119357ccfd9"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/dfde04062d2a46b0bd981ae1baaefe9b/predictions/files/9898522b6514c17a9a1fb9c37fd36221ec26df0009685ff815a00e1e5866a5d7.jsonl",
+        "size": 1013935,
+        "sha256": "ffa2fe36bbbbcfb70e1b00a96c062fe6bb13c71c6bcf0af66140611f2ad55e1f"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/dfde04062d2a46b0bd981ae1baaefe9b/predictions/files/a5c2219a307be4b47a31cbbe9c09131f2393174d7b2410d99fe6750f18dc6bc6.jsonl",
+        "size": 1021020,
+        "sha256": "a85b922b87c5aa4f96242f277b2c8b17ed4e6276e40673896de1ba32ae0ca826"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/dfde04062d2a46b0bd981ae1baaefe9b/predictions/files/f6edc580863162371c3449e67188bc10919efcb0ff20802fed78a9f96ca552c7.jsonl",
+        "size": 1136961,
+        "sha256": "c8320bbfc6ba5d2ac07be24599f94a563fa9e2fbbff5fe389cd637e253fe9c30"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/dfde04062d2a46b0bd981ae1baaefe9b/predictions/files/hardware.json",
+        "size": 434,
+        "sha256": "291ff6b20954488dbf0b961df5c89b219c846a15f49f9109f4ecead176548364"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/artifacts/dfde04062d2a46b0bd981ae1baaefe9b/predictions/files/manifest.json",
+        "size": 3071,
+        "sha256": "22da021dd5c410d9dcafa43ce3c23acbac6bf50d28c29c5b00b9f2abf24651b3"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/00_decode/output/manifest.json",
+        "size": 1190,
+        "sha256": "1a6dd01f421f4f750e543a40f62f1731d5479df8e736612158f7a6fc2615c443"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/01_score/output/artifacts/aefe3d1bd8bf48b297f86225851facf8/metrics/artifact.json",
+        "size": 714,
+        "sha256": "1b00f476c67fa3576a44f8d9c54108ecf33f5f8c4513719e3ded9f1550a0d59a"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/01_score/output/artifacts/aefe3d1bd8bf48b297f86225851facf8/metrics/files/metrics.json",
+        "size": 576,
+        "sha256": "f5ca72a7d6211f5985101a111aef0b9049342e57ff4d0b2e443b266638cf0109"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/01_score/output/artifacts/aefe3d1bd8bf48b297f86225851facf8/scores/artifact.json",
+        "size": 714,
+        "sha256": "6c78d8f33bf22664a14d5aa96870e478791765213136027419679580893a2858"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/01_score/output/artifacts/aefe3d1bd8bf48b297f86225851facf8/scores/files/items.jsonl",
+        "size": 735829,
+        "sha256": "6e815f456bf903f98098dc2942c9a5e876a64f27e8aacc1d6f2e849ad3a6ae3c"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/01_score/output/manifest.json",
+        "size": 1317,
+        "sha256": "e09a45e1fa292d847ccc26bb9f1a8c6e19a53adbd47b3156496e9e19b103669e"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/public-chat-grading-v1/public-final-metrics.json",
+        "size": 641,
+        "sha256": "b8491a21b2321e3ec8529429058ac30201f329804424b75a28218e37b2c85b0c"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/public-chat-grading-v1/public-final-scores.jsonl",
+        "size": 297550,
+        "sha256": "eae0cd50d818efbb5da1391a144a2d2f528188b81613e31fbca5388b658de34e"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/public-final-v1/metrics.json",
+        "size": 641,
+        "sha256": "b8491a21b2321e3ec8529429058ac30201f329804424b75a28218e37b2c85b0c"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/public-final-v1/scores.jsonl",
+        "size": 282179,
+        "sha256": "028eb6e04395e3e6c0ea9a1ba05c995c1b1084e9ea5d768992f1f25c3685f4b1"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b48-v1/00_prepare/output/artifacts/1fc380043c1343b0a894f803eaf286bf/train/artifact.json",
+        "size": 822,
+        "sha256": "0a89045c6d233f9c0bd5c5c98b77d38eb24480b2ca4ab7062839d25947e4e836"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b48-v1/00_prepare/output/artifacts/1fc380043c1343b0a894f803eaf286bf/train/files/preparation.json",
+        "size": 396,
+        "sha256": "a342cdef8b8fb3dc0a64f01e615744a308ac185e761cf2598812470f47b025a7"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b48-v1/00_prepare/output/manifest.json",
+        "size": 978,
+        "sha256": "6d9f23fec2f6a86ecb15d4b8abc895d42e6f02ce28a039b069a1751776dec9c6"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b48-v1/01_prepare_dev/output/artifacts/01d7d51018324173bf383d4da12160ce/validation/artifact.json",
+        "size": 829,
+        "sha256": "b69a619b18ab87f1b6310c4e6cba4614dc6a4b8daf04af6b5d6f9c185b594842"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b48-v1/01_prepare_dev/output/artifacts/01d7d51018324173bf383d4da12160ce/validation/files/preparation.json",
+        "size": 394,
+        "sha256": "ea8853697b1bab3486aa89028816fb7d5731edbf5571e126ad03df78f2241728"
+      },
+      {
+        "path": "campaign-results/plain-sft-qwen35-4b-nemotron-50k-b48-v1/01_prepare_dev/output/manifest.json",
+        "size": 994,
+        "sha256": "e27948178beab876cbd48b2d01c55151e70ea4f64b673a98fcf6e096193edf84"
+      },
+      {
+        "path": "campaign-results/study-38019e6a2e38-011/00_prepare/output/artifacts/df874e545ef34a61a9ecf6933de03791/train/artifact.json",
+        "size": 805,
+        "sha256": "7847baa6fa68e335f0b7c564f00891081d8afa9fa5cd491d907f1709cac9b834"
+      },
+      {
+        "path": "campaign-results/study-38019e6a2e38-011/00_prepare/output/artifacts/df874e545ef34a61a9ecf6933de03791/train/files/preparation.json",
+        "size": 396,
+        "sha256": "a342cdef8b8fb3dc0a64f01e615744a308ac185e761cf2598812470f47b025a7"
+      },
+      {
+        "path": "campaign-results/study-38019e6a2e38-011/00_prepare/output/manifest.json",
+        "size": 944,
+        "sha256": "ea9af8c6bb78702afbc1cae6188b9a49d9289c246087f9509e377fe35f6c886c"
+      },
+      {
+        "path": "campaign-results/study-38019e6a2e38-011/01_prepare_dev/output/artifacts/e4de79172cdf4ee19ba16e42ea8243d4/validation/artifact.json",
+        "size": 812,
+        "sha256": "ede3e961cc21a4c50df8b18c6eda838d27001a27f79246c34871dc8b92fc2ebd"
+      },
+      {
+        "path": "campaign-results/study-38019e6a2e38-011/01_prepare_dev/output/artifacts/e4de79172cdf4ee19ba16e42ea8243d4/validation/files/preparation.json",
+        "size": 394,
+        "sha256": "ea8853697b1bab3486aa89028816fb7d5731edbf5571e126ad03df78f2241728"
+      },
+      {
+        "path": "campaign-results/study-38019e6a2e38-011/01_prepare_dev/output/manifest.json",
+        "size": 960,
+        "sha256": "18e1ad8076826e5cde1fc7fefdc490e3f672c6689ee87b8803ba6db52cee1d4d"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/00_prepare/output/artifacts/eb1b939089464399b942e6711f6734aa/train/artifact.json",
+        "size": 805,
+        "sha256": "cb667e46047ca80c6a9b73f4a5d5fa759ee273941baf0791dbcbd4738c35ea6e"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/00_prepare/output/artifacts/eb1b939089464399b942e6711f6734aa/train/files/preparation.json",
+        "size": 396,
+        "sha256": "d02056293836a14c9f367f41e4e31252cb54bc68fbb6facaa0e22047cd915cb5"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/00_prepare/output/manifest.json",
+        "size": 944,
+        "sha256": "e8179c194d886ffc7dd0b7a70e32657dd5f5da259af10b026991980248fc7fb0"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/01_prepare_dev/output/artifacts/1e7bf86c472249458c48f5b619767274/validation/artifact.json",
+        "size": 812,
+        "sha256": "e8661976feaa490ccdc3d6a85f7d1d30e5b96c1a0f0a4e675bd3afdc261ce23e"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/01_prepare_dev/output/artifacts/1e7bf86c472249458c48f5b619767274/validation/files/preparation.json",
+        "size": 394,
+        "sha256": "fb81625f19a01a1ac9b9b5773bd2ed19c92e0de84644e8932f9519ea03fad90b"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/01_prepare_dev/output/manifest.json",
+        "size": 960,
+        "sha256": "52fb8c0b7a168543aad61aaaad2217ccf238cf7d0b40878d0e1afda5b60d474d"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/02_fit/output/artifacts/68b285b4deb442a2b0b9fd14c9dae006/checkpoint_index/artifact.json",
+        "size": 772,
+        "sha256": "970cb78d0540097537c8ad5feed058b70fed414f31452e0ff01c0c5ce9c2b272"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/02_fit/output/artifacts/68b285b4deb442a2b0b9fd14c9dae006/checkpoint_index/files/index.json",
+        "size": 13949,
+        "sha256": "b96d9c68258c148f71677481e0a5fd4f006c5fcf2a4c02843cc18fd42ae62fe0"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/02_fit/output/artifacts/68b285b4deb442a2b0b9fd14c9dae006/metrics/artifact.json",
+        "size": 1329,
+        "sha256": "dd828602499f854564a91870421ee75b864e4b99269da79547862585e59afe4e"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/02_fit/output/artifacts/68b285b4deb442a2b0b9fd14c9dae006/metrics/files/calibration.json",
+        "size": 1733,
+        "sha256": "265dc1dece8306a71ed0b233058ebf373c09f4f02b33647f3b4e39307362dfbb"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/02_fit/output/artifacts/68b285b4deb442a2b0b9fd14c9dae006/metrics/files/convergence.json",
+        "size": 6703,
+        "sha256": "3cb376c56f2b394ad6132ce7a67fe2171386100d88e41bdc5871f84d4a9a8c8b"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/02_fit/output/artifacts/68b285b4deb442a2b0b9fd14c9dae006/metrics/files/distributed.json",
+        "size": 130,
+        "sha256": "ffc785280293914552a985e7c28afdde977799e2bccb0d07a05ee0270d484593"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/02_fit/output/artifacts/68b285b4deb442a2b0b9fd14c9dae006/metrics/files/hardware.json",
+        "size": 486,
+        "sha256": "06a526de09e4b54a45bf110c0f912fe88d51636fec8267a7f6ed87f953fe26ea"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/02_fit/output/artifacts/68b285b4deb442a2b0b9fd14c9dae006/metrics/files/metrics.json",
+        "size": 819,
+        "sha256": "2fb996f992a1c96dc9756a45962e3ee7a6fdfc4f404215483daea84b54c4d85e"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/02_fit/output/artifacts/68b285b4deb442a2b0b9fd14c9dae006/metrics/files/training.jsonl",
+        "size": 190890,
+        "sha256": "92855e23d248c7b76a570f770ed4edbe8dcc17fe8bd10b6a21c50169983f6f86"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/02_fit/output/manifest.json",
+        "size": 1598,
+        "sha256": "7c03b17da104cf6f92d0d7dd189e2e7c74f4aeb9ebec0ce6f62bbbe6b430c24b"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000000100/native/artifact.json",
+        "size": 4669,
+        "sha256": "4a3c904097a3a9e24b47e5661b9e2e6226c2370a810998c243b20387f93c4aa5"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000000100/native/availability.json",
+        "size": 64,
+        "sha256": "279c35983878cc5e2f08ca09d9091ee1e0042c5826f453e332ec10643c5c8605"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000000200/native/artifact.json",
+        "size": 4669,
+        "sha256": "c0a338ede7945fcb6ec3949898159dbdccef5801b690b771bde91a5ca44a98db"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000000200/native/availability.json",
+        "size": 64,
+        "sha256": "74bdcd03c50c6b7b803464ed7e867dc762ed5f64ac828bcd94038c871e5aa6bc"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000000300/native/artifact.json",
+        "size": 4669,
+        "sha256": "2db2d9ae732b1f67be47cae55bd0542b77ff560f3cb87da2d326b6bd48a1bed9"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000000300/native/availability.json",
+        "size": 64,
+        "sha256": "6ef64560656b27a3684342c8a2d2a8de96e39a781cf8d75fb481044c8c374b39"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000000400/native/artifact.json",
+        "size": 4669,
+        "sha256": "5b4948829ca01102510598aec983eeec6c8f1a72ad8b89b3a02bfdaccacad4dc"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000000400/native/availability.json",
+        "size": 64,
+        "sha256": "b6d84762937d680a16135db992c3ea4729b7625ac8d424d8611c34c5bbf2c5a4"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000000500/hf/artifact.json",
+        "size": 1549,
+        "sha256": "62304306af9d4fb8b7529a85b8a5be0200f440259611363fe3638ad4efcacd07"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000000500/native/artifact.json",
+        "size": 4669,
+        "sha256": "93365e4a0001336a69f0f1cf858a26c7b86e247155ed8fab4a42c843fc2dbe19"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000000500/native/availability.json",
+        "size": 64,
+        "sha256": "a89a4907e4be48465567ec496a5cb6a0bc5c409efe752cb3a209ada0f609b400"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000000600/native/artifact.json",
+        "size": 4670,
+        "sha256": "df9a7f4494d7f07b1dd37c13e474c5d2ed3c71df59af96fc40244bc992627293"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000000600/native/availability.json",
+        "size": 63,
+        "sha256": "c91db60b04ea9c91c78b117b60a22d9a7a18b6d48a40fd6a5ff371a849bf7486"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000000700/native/artifact.json",
+        "size": 4670,
+        "sha256": "206ebdc903aa95ed21e78e3a84e88c663ead1c6925258be004f8bc21e4b81614"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000000700/native/availability.json",
+        "size": 64,
+        "sha256": "0dcb8ed2dbc6841472e54bcdc7020cc7d417afcc0b653889607f6a998286ec17"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000000800/native/artifact.json",
+        "size": 4670,
+        "sha256": "4d4741ff64156b3de0c9d62515b2f22d04e6f29d864cbd8d1a1691efec9ab3bb"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000000800/native/availability.json",
+        "size": 64,
+        "sha256": "273d3438380a184ba6378ca437414e1408a2f54ec5cebeba36bad3c039b39199"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000000900/native/artifact.json",
+        "size": 4670,
+        "sha256": "1dbda2e63aa7afb0bae3331bb69bdad5b03765f1155bbe13d5a7667c8376e132"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000000900/native/availability.json",
+        "size": 64,
+        "sha256": "666faea8fcc8ed8273c43f1aaba147b3a9d456d24a3afd9ca29b3a4026b231af"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000001000/hf/artifact.json",
+        "size": 1549,
+        "sha256": "39190f8c70e647588c302c9421f568385b1480767220d51ab2f201d2a6ac610e"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000001000/native/artifact.json",
+        "size": 4679,
+        "sha256": "53c2ebdac277994c7dbaeea57e0102c714605b14b6630a5bf3d84428d288f877"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000001000/native/availability.json",
+        "size": 64,
+        "sha256": "f3434b18b4478d533bed93d2af162034379b25098e42b736f48119db37f0085d"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000001100/native/artifact.json",
+        "size": 4679,
+        "sha256": "9bb1401843cf3c07027c83cee8a0a341b410cfda789ce323e06a9c03ef5d8e89"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000001100/native/availability.json",
+        "size": 64,
+        "sha256": "3b06c8d1961a269f346408fe014545754e29921470243b78cfa4675267aa8cf8"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000001200/native/artifact.json",
+        "size": 4679,
+        "sha256": "18054b174d5ec848c5330d790096e5377e22891abf0ba12ef8be4a1f0df20a9d"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000001200/native/availability.json",
+        "size": 64,
+        "sha256": "feaaad5efa5e82e46fe152ab576a4ecad8f166d41419af95224e82d4614c791d"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000001300/native/artifact.json",
+        "size": 4679,
+        "sha256": "f93492dbaef9534e45f184c371ef03e63e2138b6a8c8815ff18afb8215cc904b"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000001300/native/availability.json",
+        "size": 64,
+        "sha256": "ca3d1c284659ced93efe5715940a13cb1cd83e21961e332c28afcffcfb5226b6"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000001400/native/artifact.json",
+        "size": 4679,
+        "sha256": "52bc97e23ad8c54a7c01eb25e796ae8f76d4d32dfcedc3100d076730480ea91f"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000001400/native/availability.json",
+        "size": 64,
+        "sha256": "aceae502bb5f47d28a6cc6223175ba1dcdbb7cf851ab576bbf1e273f74305518"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000001500/hf/artifact.json",
+        "size": 1549,
+        "sha256": "978dce294d1c9d1fb84bf39880e0466f9509f2078a2d52c9cbc1bf7abdd6e855"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000001500/native/artifact.json",
+        "size": 4679,
+        "sha256": "31829bedc5b4d6ab81ddc37fb829a2940c9a2171d6cedace7d60716b2beca4c4"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000001500/native/availability.json",
+        "size": 64,
+        "sha256": "8b55d28b345f7c242b35dca43e3a2697b5d3c59d5293cfc439a4bcf22da3bbeb"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000001600/native/artifact.json",
+        "size": 4679,
+        "sha256": "eb5f5a0a68df4aa32ea01cef66ca886a47e7a040121c1a82a371f05ca5a0ddd3"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000001600/native/availability.json",
+        "size": 64,
+        "sha256": "b4c68f3c191a598acc372c6660a947eb8e7f0789600d6b5689cde4a93ab3b543"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000001700/native/artifact.json",
+        "size": 4679,
+        "sha256": "e629a89b54deb86684b418b07caf04c879d0d8481ec1dd1d635055eddda55118"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000001700/native/availability.json",
+        "size": 64,
+        "sha256": "f0dc561e82f46c1a03ad7438bb9ac1f49442d53144422e97291f9a2950c13722"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000001800/native/artifact.json",
+        "size": 4679,
+        "sha256": "0970eb0c1978e82ff8877a89a24d67e4780dfabee2e9ffeed7c8a398ea4fb63d"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000001800/native/availability.json",
+        "size": 63,
+        "sha256": "1d1b39ad1a5de31466955bec1919ac9458f11ff5e008d0b27d3e2a1305c84572"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000001900/native/artifact.json",
+        "size": 4679,
+        "sha256": "c3339fa5f737603654fe99e2f9daeef8cc6fb874f18452083c8676834d1c2026"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000001900/native/availability.json",
+        "size": 64,
+        "sha256": "5341ce92700b3b27588c460b6d411261b0d7ce00e88f036232f9a49421a2c904"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000002000/hf/artifact.json",
+        "size": 1549,
+        "sha256": "24c29b35c650420bda183ef81f32c4465cff135db1afafb526226da4a6235d1a"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000002000/native/artifact.json",
+        "size": 4679,
+        "sha256": "fed804a20e99163c7a26f84a681056dfba318c0ec92e02c37fd3c1730fc5a97a"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000002084/hf/artifact.json",
+        "size": 1549,
+        "sha256": "31696f619a3b45113237349fe6e2b2412e0ef9fcacc50bae3252a96c6a71badb"
+      },
+      {
+        "path": "campaign-results/study-6e3d64369321-011/fit/checkpoints/68b285b4deb442a2b0b9fd14c9dae006-r0/000000002084/native/artifact.json",
+        "size": 4679,
+        "sha256": "7d804195420ecde5bbc545dd8542d2b12dbe7a15c78f34018eefefad76df4359"
+      }
+    ]
+  },
+  {
+    "archive": "judgments.tar.gz",
+    "sha256": "06f52a299fe144239dfbf40fa641846e5610c97dd9aebb10f579b69aa87965f6",
+    "size": 1289755,
+    "members": [
+      {
+        "path": "run_artifacts/claude-judge/16k-149da630c4a34791a879/protocol.json",
+        "size": 758,
+        "sha256": "149da630c4a34791a8797caa494c03c77c64d06a0b4aa63a69b3ca950143724e"
+      },
+      {
+        "path": "run_artifacts/claude-judge/16k-149da630c4a34791a879/scores.jsonl",
+        "size": 805081,
+        "sha256": "3d07876973813f686ff0dedaa48cad4c7c839facfa09e6ff0f1f0c622af8610f"
+      },
+      {
+        "path": "run_artifacts/claude-judge/16k-149da630c4a34791a879/summary.json",
+        "size": 375,
+        "sha256": "93661b7c4cdb27b252adb9abffbfbca5eacc69f5f18ef407984c1eccf3c2a560"
+      },
+      {
+        "path": "run_artifacts/claude-judge/16k-5fa01e0b455c5189acd1/protocol.json",
+        "size": 734,
+        "sha256": "5fa01e0b455c5189acd165567159560dcf3eb3fdb511e1ea45265948b6853e09"
+      },
+      {
+        "path": "run_artifacts/claude-judge/16k-5fa01e0b455c5189acd1/scores.jsonl",
+        "size": 818606,
+        "sha256": "2e7cce0cde07c6f99780088cebc06b4bf07f9536f98432f7bbb43f0d33d35032"
+      },
+      {
+        "path": "run_artifacts/claude-judge/16k-5fa01e0b455c5189acd1/summary.json",
+        "size": 376,
+        "sha256": "fa44ecca61772ed974bd0035ebfbb5926b58d3e2d64501b1b867490d0ee1eb19"
+      },
+      {
+        "path": "run_artifacts/claude-judge/16k-8ff6b348d55f176e16cb/protocol.json",
+        "size": 736,
+        "sha256": "8ff6b348d55f176e16cb8ae764e5b6e3f669d2fa11fe5e82c1ea91e023f9413f"
+      },
+      {
+        "path": "run_artifacts/claude-judge/16k-8ff6b348d55f176e16cb/scores.jsonl",
+        "size": 806855,
+        "sha256": "6a7d902d8aff9ec1ac0d64563586bfea97aeeec5d04c726d4b12fa315b9412c1"
+      },
+      {
+        "path": "run_artifacts/claude-judge/16k-8ff6b348d55f176e16cb/summary.json",
+        "size": 376,
+        "sha256": "36545a4d750eaf55e8f7e5b5759db5e1099c82c85bb123e0b05482882b7ab33e"
+      },
+      {
+        "path": "run_artifacts/claude-judge/16k-b9dbe7e5fbd9e19d1fc7/protocol.json",
+        "size": 752,
+        "sha256": "b9dbe7e5fbd9e19d1fc7ef2053bf492da21334181213275332103a8e9f584cc1"
+      },
+      {
+        "path": "run_artifacts/claude-judge/16k-b9dbe7e5fbd9e19d1fc7/scores.jsonl",
+        "size": 851674,
+        "sha256": "8d3015a9736f15ba24a589a712c75efca0a9aea4cc64fdd970b5325fed4c4673"
+      },
+      {
+        "path": "run_artifacts/claude-judge/16k-b9dbe7e5fbd9e19d1fc7/summary.json",
+        "size": 376,
+        "sha256": "8dd20a1793b60eeceeafa9dd728df05646a167fc31e34a8f0893325e240393a6"
+      },
+      {
+        "path": "run_artifacts/claude-judge/16k-dfd1471c05770a87bde6/protocol.json",
+        "size": 699,
+        "sha256": "dfd1471c05770a87bde66439bb9b3f309fb6a3d505857a6d464abe3eab422c61"
+      },
+      {
+        "path": "run_artifacts/claude-judge/16k-dfd1471c05770a87bde6/scores.jsonl",
+        "size": 883756,
+        "sha256": "44368e43cf8eb9d4bf421becc3712c0b24d339d82d97aef294800bb360432a1e"
+      },
+      {
+        "path": "run_artifacts/claude-judge/16k-dfd1471c05770a87bde6/summary.json",
+        "size": 423,
+        "sha256": "5a322b1a6121b70118f03d23e4ff874a4e43b17d3fb9f06d3d26e96818d9f379"
+      },
+      {
+        "path": "run_artifacts/claude-judge/32k-677ce7e9a437d29aba9c/experiment-results.json",
+        "size": 730,
+        "sha256": "05f8a1f93c8ad3fef46068ac3f38dd82fefe9dfb52147171be2d93020876d20d"
+      },
+      {
+        "path": "run_artifacts/claude-judge/32k-677ce7e9a437d29aba9c/protocol.json",
+        "size": 734,
+        "sha256": "677ce7e9a437d29aba9c5e70eddaf85dff3fcb57715e3cf4300ee776f198b521"
+      },
+      {
+        "path": "run_artifacts/claude-judge/32k-677ce7e9a437d29aba9c/scores.jsonl",
+        "size": 857310,
+        "sha256": "95b07adb0872d40e89a96b0306100e47bd66b7511d614ae2c9f2213ee0acf5ca"
+      },
+      {
+        "path": "run_artifacts/claude-judge/32k-677ce7e9a437d29aba9c/summary.json",
+        "size": 373,
+        "sha256": "0a9853e69e33cc1a8e0cd91ec3b92be165110250cd9e3b1de16e7a0ec002e71f"
+      }
+    ]
+  },
+  {
+    "archive": "measurements.tar.gz",
+    "sha256": "974f481290a17caf1e5a8a2e8ef222fb01581d86e26e2adfd513c828bf2c80cd",
+    "size": 1817567,
+    "members": [
+      {
+        "path": "grader-replays/jsd-a5.jsonl",
+        "size": 75303,
+        "sha256": "9367d0fc1ee2d162056bc3b5f1c3b8d7e2fe5dbcfbb5761b1816f77dcc26fd52"
+      },
+      {
+        "path": "grader-replays/neftune-a5.jsonl",
+        "size": 75311,
+        "sha256": "1fc347f1cf2d90b6131a0216c1bb064374f734ba8180006995589bf69f1fea39"
+      },
+      {
+        "path": "grader-replays/plain-math500.jsonl",
+        "size": 70602,
+        "sha256": "91f4c51006bf2eff211cd4e07c341960c06cede386bd9363c0e6591b240e300d"
+      },
+      {
+        "path": "grader-replays/plain.jsonl",
+        "size": 75305,
+        "sha256": "c1cf52e09255e56c33ba034d8596f92fca5b27f3ec058c328258b05cef7db819"
+      },
+      {
+        "path": "grader-replays/raw-l2-a5.jsonl",
+        "size": 75325,
+        "sha256": "4995842fc40a6beef39739ee62fdf27a5cf4d208afb12f0901a294a6c4fd86c0"
+      },
+      {
+        "path": "run_artifacts/b300-50k/b300-compute-window.csv",
+        "size": 4843,
+        "sha256": "0237861f5bab21535fd44f497dca652a2c65f89e734c98c10320ecae475f747d"
+      },
+      {
+        "path": "run_artifacts/b300-50k/b300-system-audit.md",
+        "size": 6659,
+        "sha256": "2403c18b81fbedd4e1a710601dc76591d8910d03f75bd4b7d7a81df5fc4e7db9"
+      },
+      {
+        "path": "run_artifacts/b300-50k/b300-system-audit.png",
+        "size": 340402,
+        "sha256": "27e3cb4f3ccef3dd8d99be05f82768d85cfb77bb4df5af4f87eecd2d53205760"
+      },
+      {
+        "path": "run_artifacts/b300-50k/b300-utilization-window.csv",
+        "size": 3952,
+        "sha256": "4675d57babe0fc6f4d3cb190f84ca46f79c9ebd46187da4e7d5390d6daf43156"
+      },
+      {
+        "path": "run_artifacts/b300-50k/cpu-audit.json",
+        "size": 1721,
+        "sha256": "c0d71e36ab0f82ecff89747f7db1b694c76eecdd3f358045e51f25da6c4f2523"
+      },
+      {
+        "path": "run_artifacts/b300-50k/ebs-cloudwatch.json",
+        "size": 28780,
+        "sha256": "2aa9759a43e3608be6294ccf2e8b27752ec0bd0e2ad25f4b2c79665d8a7c54ed"
+      },
+      {
+        "path": "run_artifacts/b300-50k/first-hf-inventory.json",
+        "size": 2245,
+        "sha256": "921e1f80b6855b0f5a00c519b6811cc86ad77039e21ab8b5fc8c5abbd6c46775"
+      },
+      {
+        "path": "run_artifacts/b300-50k/first-hf-manifest.json",
+        "size": 1549,
+        "sha256": "62304306af9d4fb8b7529a85b8a5be0200f440259611363fe3638ad4efcacd07"
+      },
+      {
+        "path": "run_artifacts/b300-50k/fit-011-live-power.csv",
+        "size": 18659,
+        "sha256": "81516210f6fbdf63eda92c6820be9af2dc304e2f6a7a7b9f73e05845b8e01d00"
+      },
+      {
+        "path": "run_artifacts/b300-50k/fit-011-live-sm.csv",
+        "size": 9793,
+        "sha256": "033745e1ba2a7f11f6a635c3ab42f8229ca99afc8a98fda85d94a48173cc577c"
+      },
+      {
+        "path": "run_artifacts/b300-50k/live-training-timing.jsonl",
+        "size": 168933,
+        "sha256": "7ffc5172c170dfe0bb6b8cc83e598cc1258733b9632e694de5d1a070ee6aa055"
+      },
+      {
+        "path": "run_artifacts/b300-50k/qualified-kernels.json",
+        "size": 1811,
+        "sha256": "d91fe5e973ac1fdf45a0f1c175b7cb16c478d2bc7c93134a29e2c53522ae76cb"
+      },
+      {
+        "path": "run_artifacts/b300-50k/scoring-readiness.json",
+        "size": 156,
+        "sha256": "55ebb3632af539e049e0c28edacf393c4869c4ba54095956b85ce7535ab70075"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/batch-production/batch.json",
+        "size": 2599,
+        "sha256": "498d5b66f240ed82783d26878040d986c75556c7b82aeda88d65a59f2e7325ad"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/batch-production/capacity-centered_cosine-18-0.json",
+        "size": 333,
+        "sha256": "81a044c1401ea7b493abc044ce67c3a7d1771639323956129a77290e059faae9"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/batch-production/capacity-centered_logit_l2-18-0.json",
+        "size": 335,
+        "sha256": "4efb731cba4002fb80ffb6c96dded0dcc5513e789a2711c2de53450e3bd6b322"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/batch-production/capacity-jsd-1-0.json",
+        "size": 315,
+        "sha256": "7a35c25ddb7f9813514c95d77f912da8a50c1edfff5300639ca9e1602ee29d09"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/batch-production/capacity-jsd-16-0.json",
+        "size": 320,
+        "sha256": "c5a76f57cec0466c2acc99d37bc16b6e7f260debe276974342f2fc40f9e20b5b"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/batch-production/capacity-jsd-18-0.json",
+        "size": 320,
+        "sha256": "902f024b28cf582b91bdaf7593af9b575bb3810e43475ab05c2c5aeda440724a"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/batch-production/capacity-jsd-19-0.json",
+        "size": 320,
+        "sha256": "2a6a69903b9dad8e9633b32bd234f0f9ae79c96e97f733c614f8eb29280852da"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/batch-production/capacity-jsd-2-0.json",
+        "size": 315,
+        "sha256": "23aeb77063f3990a6f10943d30a1aff9ec1d7b15b11e29957845552ecf0ee84c"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/batch-production/capacity-jsd-20-0.json",
+        "size": 318,
+        "sha256": "0a63fd30292de70b6f302c6d8e3df0c6431ae0a01440e3977036e8480f36ae12"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/batch-production/capacity-jsd-24-0.json",
+        "size": 76,
+        "sha256": "9a716b61a65a765287f6487ab5347797e18de71be9e32f1558d2dcdb22c5631d"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/batch-production/capacity-jsd-32-0.json",
+        "size": 76,
+        "sha256": "bbec8a5b15058cb6baa14adc538879dd4774b10cfe943f1ce2f69001fec7c8a2"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/batch-production/capacity-jsd-4-0.json",
+        "size": 314,
+        "sha256": "b923c16acec2d35a82aabdd1bc5e7e47c720b9d1574974e0a22303e3195e8885"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/batch-production/capacity-jsd-8-0.json",
+        "size": 317,
+        "sha256": "56bb54d3868fba35c85b1b9957b1d24005fb966960079ef5d0be6f1a9956ff26"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/batch-production/capacity-raw_logit_l2-18-0.json",
+        "size": 330,
+        "sha256": "6b5e624c2d6d33b4d3d8d66f417b657dd2d1f439c1fa009a9878fd42e43a3687"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/batch-production/identity.json",
+        "size": 66,
+        "sha256": "52908e4ecbc7eb13ae955e82790ed573b050ff62eb5fa9c378183794482b60c5"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/batch-production/parent_receipts.json",
+        "size": 1739,
+        "sha256": "d9a0cc9e8eb084346920db7b945c2ca4519f5d779e545e87579e724c1988c1e4"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/batch-production/qualified-batch.json",
+        "size": 3324,
+        "sha256": "1a73de6fb1d80f637aad796f4cd03ae24db5684b438c77f44c6cc124b382b171"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/batch-production/speed-centered_logit_l2-1-288-bucket8.json",
+        "size": 354,
+        "sha256": "04af5dc18760818f8fc774c1ab99d49d188c942a7b9747f42ca4a8927a568a13"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/batch-production/speed-centered_logit_l2-1-288.json",
+        "size": 329,
+        "sha256": "ea4d9ef3acec5cb7b36919e277ccd3ec23607da5b89861355a24857420327854"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/batch-production/speed-centered_logit_l2-18-288-bucket8.json",
+        "size": 362,
+        "sha256": "f91d7c87d2a2c5d13412cac85a950df7e41415e2944eda9f09b682c5f36d06c6"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/batch-production/speed-centered_logit_l2-18-288.json",
+        "size": 337,
+        "sha256": "9b4965a392b8dce140581cbc1550182421bf91a745f7949ad83a58de51a194fb"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/batch-production/speed-centered_logit_l2-3-288-bucket8.json",
+        "size": 360,
+        "sha256": "0ae96f6046fb09051de829584f31c7e4bcda0cec6dd773ff29be5f975f5de4cf"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/batch-production/speed-centered_logit_l2-3-288.json",
+        "size": 334,
+        "sha256": "36b731381a23e240a59f82c98f46b838d8419d504aa26ac44948ec7e5b93c940"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/cell-00.json",
+        "size": 2475,
+        "sha256": "96c8c2be7e80260b0d88e2571dc0d8dd6e963268cef0f76e31e24415304df65f"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/cell-01.json",
+        "size": 2477,
+        "sha256": "bc7b294d51f02e2257ebe65d76aef54ed2826de14cdce15507c559e89d0b4605"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/cell-02.json",
+        "size": 2472,
+        "sha256": "25f8ef07d67e0f6ccb12a3c028ab2fae7f4f08247c1736a10a342a98049e47e8"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/cell-03.json",
+        "size": 2484,
+        "sha256": "384bc9aec5898ef8db7a59135f7a101e48963d0bdd6490e4a20b7edcaaa65e54"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/cell-04.json",
+        "size": 2478,
+        "sha256": "8857322a62af9ca03b7d9bd98d9fe6399050fa3c324e2d761cab1e39037bcabd"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/cell-05.json",
+        "size": 2479,
+        "sha256": "79af9d094200b2e8d9e0eb8b0fe97e28376c8d440438f982680121c30ca18e38"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/cell-06.json",
+        "size": 2487,
+        "sha256": "c5c70f3d3e22555005ddfe9a20028138bce23f4500fa84532b0d0247c5d590ee"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/cell-07.json",
+        "size": 2486,
+        "sha256": "1d77fd1d0252b5d93a856311a0d6cb2d29abc68d8ca57b7b74ca05b1546fe0fc"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/cell-08.json",
+        "size": 2482,
+        "sha256": "6b0ce386d5f8935932c4d1cf82d8698eb998a5aaeb25516093d5f3da94a03192"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/cell-09.json",
+        "size": 2480,
+        "sha256": "14198c180cd1df4b23dc141fc156b8c337e80095bd76b2e3d37b5f02345b75fa"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/cell-10.json",
+        "size": 2473,
+        "sha256": "96345d9c60f23792ecfbac2f9f1de66d0d1982092ff268c9cceb6d351f9e8fa9"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/cell-11.json",
+        "size": 2477,
+        "sha256": "87bd6903cdb50c38adf90ec965df278c2f980943ebb624549baf3ed05150e348"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/cell-12.json",
+        "size": 2483,
+        "sha256": "5f9811520bfdfb9f16fda6c192424117332f943a1d00a8051a6a0d0ca9e62ce1"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/cell-13.json",
+        "size": 2478,
+        "sha256": "f97649d2dd6de8b828f0245db1742a06647f5466eb246ecdd6adf2af3fd05c57"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/cell-14.json",
+        "size": 2483,
+        "sha256": "580dc9e54d9a973a3a298b296315db09817c8184bb7e473825296ec751435d86"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/cell-15.json",
+        "size": 2489,
+        "sha256": "8f6f761b4c53f6578e461b2662073e8fda80008e74cfb82e9d6ceda237bdd850"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/cell-16.json",
+        "size": 2484,
+        "sha256": "ee9b063d289455a9ea277d831ccca6779af0e2cb86abcb037d55384726cdf480"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/cell-17.json",
+        "size": 2486,
+        "sha256": "ffed14a46f3a51888119aeea4a76f268b1971abbfafa1c71817883fee5a07054"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/cell-18.json",
+        "size": 2493,
+        "sha256": "47004a8caf35a38007d02a3c32ade081bffdda75e7b39083fc5ae66f05bc0bee"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/cell-19.json",
+        "size": 2490,
+        "sha256": "660a4e41653cc2e665dabb4b2595febc8d7d05dde87c95a5fb90054dbc738477"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/cell-20.json",
+        "size": 2488,
+        "sha256": "ba282b8aea2c4cbc7f45f3807978597fa02eebd13069a0f2b9a4d716cab4b782"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/cell-21.json",
+        "size": 2483,
+        "sha256": "34d5224823fc53d893dab3d7e8bc3ccb04d554cb64b600f43bd8afdbf2ffd019"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/cell-22.json",
+        "size": 2472,
+        "sha256": "5164674f92b811bfb338f2005503ece1a072c0ea15993a34bbe9450b0196f69a"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/cell-23.json",
+        "size": 2474,
+        "sha256": "b1c90c0fc121db8c8bd864fcb09a5cb45aa4fa33f2da5a045c906699bac6568d"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_08b_base/sweep.json",
+        "size": 4040,
+        "sha256": "739a7e563bc2cf37d82e31f7759fd32cae7bd9aba72889969f9fe2264538cb40"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/cell-00.json",
+        "size": 2462,
+        "sha256": "af99e3ae20ec074c504fdde5218672c4241451e412a2f4ff12093c3f03068074"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/cell-01.json",
+        "size": 2469,
+        "sha256": "a22bace58ca12418ad76bed30646bb9ffadd9c0054f5e0ab26cfaca3242243ff"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/cell-02.json",
+        "size": 2470,
+        "sha256": "3bfdd0a6db92c8e7888f89840aa4437938574b6787ca55c3e0337c5d6be780a0"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/cell-03.json",
+        "size": 2477,
+        "sha256": "89abf22ca8cdf575013f2e701d81e678a5c3f058fb7eba13bc519ba0285153a7"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/cell-04.json",
+        "size": 2476,
+        "sha256": "d709580f0e951f53228288f6b398d8bddf7d32925dfa61ccbec5cc8381a85b89"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/cell-05.json",
+        "size": 2477,
+        "sha256": "919274b1c605707d7b2ab9627b924b5b9d3c4b822e4a19fc9bdb5993b3198e40"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/cell-06.json",
+        "size": 2472,
+        "sha256": "186f8ec4719b5a9c585d3549cee30ff6290954cddd542b9904ba87a261ac429d"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/cell-07.json",
+        "size": 2473,
+        "sha256": "f4b8f947cafccb62aa624ef392d4dbfa221153870dd081da50fac18fd4dd161f"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/cell-08.json",
+        "size": 2476,
+        "sha256": "88905694df6a371cd567e736e571ffe9b17eff00b64c4b67c21e12bd6985ac28"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/cell-09.json",
+        "size": 2478,
+        "sha256": "98c69d6e76722b29839123a22e0402eed2ce04c7973c501a32eddaede351dbee"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/cell-10.json",
+        "size": 2476,
+        "sha256": "3129353926bca9eb5890e10be62c45e215555837ab4588c993ffdf1829eb968c"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/cell-11.json",
+        "size": 2473,
+        "sha256": "b64ad28ef41e534db12045120756ee38e158cb068b415e8a50ac60883747e5f8"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/cell-12.json",
+        "size": 2479,
+        "sha256": "4dd34a6a67fab3b7285017746b69efa5fddcf189e89802c26b24e2eac1f84ae0"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/cell-13.json",
+        "size": 2476,
+        "sha256": "860c4e31555ee986bbb33631de2000c696b014afb124a024c928663a5d7edbf6"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/cell-14.json",
+        "size": 2473,
+        "sha256": "3f5d3fc48a385f319a83025718065358278741d0730a6d72dcde468cdb35680e"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/cell-15.json",
+        "size": 2485,
+        "sha256": "15692637a1a39e576d98545fa3f0f6fa10c9d396611626635cb54fc2a4f4b3f9"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/cell-16.json",
+        "size": 2484,
+        "sha256": "31913a34269d253607c301a58ecdb15136d67606c853feb52cd58faaa9bc80de"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/cell-17.json",
+        "size": 2485,
+        "sha256": "39cd634d02a8aaacf7b05250d36264e18352e96b02a5a6a41a373510f4cd40a0"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/cell-18.json",
+        "size": 2486,
+        "sha256": "12a039a1d7059ed36404a7fa99f14238342014485cce18b3987d23d88c280f7e"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/cell-19.json",
+        "size": 2482,
+        "sha256": "2e54afdbf3f45e38686cdb55cb7a65d709aec33d4502533ac1dd203cb0d4c0c5"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/cell-20.json",
+        "size": 2485,
+        "sha256": "21ee8414f521d30e2c03cfbf88aba6509fb538e78bf00254e60f0b6a7b93f93d"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/cell-21.json",
+        "size": 2481,
+        "sha256": "eeb3e6843beb5230b95ff98cea8afc78bba5974b16c70df488109c9391e9783b"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/cell-22.json",
+        "size": 2479,
+        "sha256": "e57ab08fa5f9129d223cb6398f6a84a728935b2c507abcedc83a20308b87fec9"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/cell-23.json",
+        "size": 2481,
+        "sha256": "b28419d92b841e977f99cb2a065a7fc5590a811fd06594b900a19c6c195ed876"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_4b_base/sweep.json",
+        "size": 4049,
+        "sha256": "d193d4b3950dce1e7069c0c86622d762c776c6ea8a4958d8ad61205f99584280"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/cell-00.json",
+        "size": 2490,
+        "sha256": "6206f9893cd258ed4f2dd717108510821b65be21579d3a2718a39a68c2eb6d66"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/cell-01.json",
+        "size": 2495,
+        "sha256": "e2743e9080620a11ecad7a21822ee2bba65a1fb963bad157346da27f19d18a58"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/cell-02.json",
+        "size": 2488,
+        "sha256": "409f4970b5aa4cd51ee4a313a2a29675cbffd7176747823507e3457599a64023"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/cell-03.json",
+        "size": 2494,
+        "sha256": "e2c63ee34c17f08b85965082be437b2481347f14c52d414e6639406573009d1e"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/cell-04.json",
+        "size": 2494,
+        "sha256": "b6d82564e37eae41b48e90527e45ec3368c5af2fde4232afa2ebcd936f85aa9f"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/cell-05.json",
+        "size": 2495,
+        "sha256": "268f04cd09a2f0108e184512dab209d7ea96fb5d1ce1df23132bbd38a21e6f71"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/cell-06.json",
+        "size": 2493,
+        "sha256": "5d87e0a5d214d3a993c41250f031b55946e7f346521b225dcbfe52bf688caa31"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/cell-07.json",
+        "size": 2494,
+        "sha256": "224224a2e57595eae28993617878b7259b7a7d839cc965cc437ba58ac39b358d"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/cell-08.json",
+        "size": 2494,
+        "sha256": "d4a78888a3f0c573fcf8ef93eeb15ed438e6fc9d160654cf281850b9242c32cf"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/cell-09.json",
+        "size": 2481,
+        "sha256": "07ad5185c22bf9815c03988e94a013450b97bf617fad7be5ccf01f3f79afdecd"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/cell-10.json",
+        "size": 2472,
+        "sha256": "9506694e7e88016681ee0cfb703b3d73eb69306310c421909d017ca931e7531e"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/cell-11.json",
+        "size": 2485,
+        "sha256": "685a58e35e40e1b89e7f13b1ab3dd99478858f45a990625c95f6ff613c70ced6"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/cell-12.json",
+        "size": 2502,
+        "sha256": "c526a222c88f74108dc058073e13b0dd6f0508ec38264211bf63edb57ec8c6e4"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/cell-13.json",
+        "size": 2503,
+        "sha256": "2a59e40f2494f1008ec77c977afb149d229b1fb0120ae9ee54e33e526f44c876"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/cell-14.json",
+        "size": 2503,
+        "sha256": "f5f8ee47f08180be460d31de3e418915ca492d885902d306a0936a1f5be9a08d"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/cell-15.json",
+        "size": 2506,
+        "sha256": "71bd0c0c687738ed697032369acc003c25879a0dda6db1f5d7b3cdfdd6a4f9ab"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/cell-16.json",
+        "size": 2505,
+        "sha256": "8c5da94d563fde81d6968c2f0bd1929327f8eb18ca5926d83514c4f57bb64445"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/cell-17.json",
+        "size": 2509,
+        "sha256": "43742a62a2bd6c246c59573631b8e8b71b43acb384cbf5b82c87aa548090e5c9"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/cell-18.json",
+        "size": 2501,
+        "sha256": "a1094d56f79cc6d840d4cad12d9c4c5b176dd951707ba9688fc246044dbc1db8"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/cell-19.json",
+        "size": 2506,
+        "sha256": "6fc34fdc29118d2865a4301ccf823cd0e53e201b886e4e629c22cc92333700a5"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/cell-20.json",
+        "size": 2505,
+        "sha256": "fd236e60b1ae31c183e0e269dc6b8a64443203a8035604df1ce7db885b9a4313"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/cell-21.json",
+        "size": 2491,
+        "sha256": "93cce6a58164cf48d812011b0580dd1a81d6cdd91b61b8b3dd9b438c39df0510"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/cell-22.json",
+        "size": 2496,
+        "sha256": "a2e59ac826e23b4228bbd75c62d3c4457688630bb0bd51e71640ab83492c6a81"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/cell-23.json",
+        "size": 2493,
+        "sha256": "dd3281a4bdf18b69360edb38561f25cb392e23ee9200cdd09582edd3d7c05160"
+      },
+      {
+        "path": "run_artifacts/b300-50k/separate-v1/qwen35_9b_base/sweep.json",
+        "size": 4009,
+        "sha256": "575b8940498f0e3f13024efc1709f29551bb3da09ff371df08f8a903d42450a6"
+      },
+      {
+        "path": "run_artifacts/b300-50k/spot-prices-live.json",
+        "size": 287,
+        "sha256": "2426bd62f806b689fc7d2108c7482a2224b119be015708decb6e037f37fb90ea"
+      },
+      {
+        "path": "run_artifacts/b300-50k/verified-export-500.json",
+        "size": 552,
+        "sha256": "abf5e18f86ece58ff794088873d5c92e7797ff7bfd4f57b1a5cdec82f434212d"
+      },
+      {
+        "path": "run_artifacts/b300-50k/verified-training-rosters.json",
+        "size": 175,
+        "sha256": "cc086402524e107c860e76296c942d9d4d08c127ef600e185103051bd13ed4a2"
+      },
+      {
+        "path": "run_artifacts/b300-50k/wandb-system.json",
+        "size": 7834885,
+        "sha256": "e262446deb1a3a12c6dd05717364f92205391862248d349db1b0b229a8ac7730"
+      },
+      {
+        "path": "run_artifacts/matched-4b-queue/entropy-sources.json",
+        "size": 3436,
+        "sha256": "9fdb277a36232c833a98874a50f2655ca0f01209297cb53508c6597ffa55525c"
+      },
+      {
+        "path": "run_artifacts/matched-4b-queue/latest.json",
+        "size": 5085,
+        "sha256": "bd897e0b8a0e56e81f11c0611474d0f48f890d6c63f0b85fb41f760d00016b51"
+      },
+      {
+        "path": "run_artifacts/matched-4b-queue/noise-range-audit.json",
+        "size": 567,
+        "sha256": "ba6410cf3bb6c263daaee511267c7fc64a921418f28b4f312adc6320de3af7ac"
+      },
+      {
+        "path": "run_artifacts/matched-4b-queue/plan.json",
+        "size": 587,
+        "sha256": "3d22b734dabeb5f978f5dbf7231f26ac057d5751484f541f5247c666fe3e48a9"
+      },
+      {
+        "path": "run_artifacts/matched-4b-queue/progress.jsonl",
+        "size": 596900,
+        "sha256": "0f33ba43cc4f45cd33e0bfa8935a0674352e2838f3fa3a7ea97f49b9270ea795"
+      },
+      {
+        "path": "run_artifacts/matched-4b-queue/public-latest.json",
+        "size": 2010,
+        "sha256": "7758634d02e3d130bba6c59d724374f53019b4fac40eccc5f62db738b0d2203e"
+      },
+      {
+        "path": "run_artifacts/neftune-4b-50k-a5/latest.json",
+        "size": 1340,
+        "sha256": "ec9c7e5d4095c81172bd148d1d4818d32d796f04de57802f31c099c4352c601e"
+      },
+      {
+        "path": "run_artifacts/neftune-4b-50k-a5/startup.jsonl",
+        "size": 5544,
+        "sha256": "f1cc74515dbf2a8f2b3fec975d68e8a3befe84421b8bb7b256e7a71aec822094"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/audit/RESULTS.md",
+        "size": 3624,
+        "sha256": "27779232fb303e0a75fcff6c777b3e93be48589fed5d4035c3fd78baace16cd9"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/audit/check.py",
+        "size": 6723,
+        "sha256": "e27f2ab95fef2e3839398bfc0ae6c7b92ccab328b23ca387a0e247032f199697"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/audit/cpu.log",
+        "size": 1114,
+        "sha256": "94529f507d8e173c1406a7ce4588802ae58c46705e7b70244a504a559a8c6004"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/audit/gpu.log",
+        "size": 4223,
+        "sha256": "be677d14d1f1abe9c2c385413de051455b08399f3253c5ebad2a0b96ab2d457d"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/audit/long_decode.log",
+        "size": 1435,
+        "sha256": "54f80c70e24265fef5f13652157ec55d74c41e10fbc2ffb00a83a2bc90610864"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/audit/long_decode.py",
+        "size": 2000,
+        "sha256": "8498f3cd61fecd8c4404503b066cf5e3dc2c7c623e928ef418c08d49e406d4a4"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/audit/region_loss.log",
+        "size": 1804,
+        "sha256": "07bcd49bbdd3fda40b4b1ca89fc37440dc352e70816195e19fe61f50ea166ea1"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/audit/region_loss.py",
+        "size": 1872,
+        "sha256": "65b21a706a13f02b0f9166a0bb7ef1775dc57d97c84e0defa25ff439e1d96415"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/benchmarks/gpu-samples.jsonl",
+        "size": 2466,
+        "sha256": "ed1b851a18498ff91c0027837f43d01336ed307aa1107c28f9a5535da8555ddb"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/benchmarks/public-final-metrics.json",
+        "size": 641,
+        "sha256": "b8491a21b2321e3ec8529429058ac30201f329804424b75a28218e37b2c85b0c"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/production-monitor.jsonl",
+        "size": 21326,
+        "sha256": "d98ce5056ac94c41b700fb91c952a48fc520660e0115a85a16556ad245d228f3"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/validation/REPORT.md",
+        "size": 4459,
+        "sha256": "6a2d255fbb90b12a1bda84c49f2b3f57406050c3048e2c5ee1d9a583d72eaf8d"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/validation/alternate-extraction.json",
+        "size": 282,
+        "sha256": "d3b0278a1e043cbdf6dba0ab7c7d270fb7d1e1c959992526c119aea6c7bbb65f"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/validation/alternate-extraction.log",
+        "size": 454,
+        "sha256": "6f94f4f972e9acba4e3262a8618c2d41d40b918c51ace89d332913fbd64b4938"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/validation/alternative_verifier.py",
+        "size": 1496,
+        "sha256": "7c819b6b26e1b1efe96b2c307e0aff6764379d17dc90f9dfad3ca8380c76b106"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/validation/base-control.json",
+        "size": 418,
+        "sha256": "0108942e3c1b8a6e01adf0c0d6c7133e78efe9eebe577a3dc752b8d23e1f22c1"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/validation/collect_base.py",
+        "size": 2258,
+        "sha256": "076e1e258c567b7dd379d8c9eb896f2b4cf10e28234512845fc4db1f76dc29e8"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/validation/nemo-symbolic-result.json",
+        "size": 1014,
+        "sha256": "582c09c056c559d16c08d172de63c227839189def2acaf5dd7639f72849853d4"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/validation/nemo-symbolic-test.log",
+        "size": 418,
+        "sha256": "ffec290b6e7f51c2ad3678b073627eab5937c38842485791234d1d40ace94585"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/validation/nemo_math_grader.py",
+        "size": 5587,
+        "sha256": "3878306ca260de66bc30135cd468e12a2789a4b2e8215f419e23031b1aeb23c4"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/validation/nemo_symbolic_test.py",
+        "size": 2514,
+        "sha256": "5b81e3e83ec55e4a1bdb0cb0f62901dd252faf1de0757083805721d15198d882"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/validation/objective-tests.log",
+        "size": 2798,
+        "sha256": "b59f1843c4e9e97f5941a5f9eb090dece307ad6cce736a43dea8da92de289d56"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/validation/zero2-check.log",
+        "size": 1681,
+        "sha256": "daf01564c586d5ce7f7d9cfc48f258ac76aa8ff021e58f789e3ae47cb2ff0040"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/validation/zero2-parity-result.json",
+        "size": 673,
+        "sha256": "da675ca1c73d00287e68a81363dde976ae079737045bf1b18806b3d1af6ab62a"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/validation/zero2-parity.log",
+        "size": 5128,
+        "sha256": "45f337feb2b36e55de645adc8d8e30281b117c6353846d5916e01e2d67ac3036"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/validation/zero2_parity.py",
+        "size": 4769,
+        "sha256": "3143a610fdc9e50284e61024b6cfd6bf6b42461ae380b463cd3335e5860efc87"
+      },
+      {
+        "path": "run_artifacts/qualification/local-3923667/ec2-prices.md",
+        "size": 803,
+        "sha256": "9ca042a10479de7be5dcfa19b14efe51a68125a0631d8697eae534c50039aac9"
+      },
+      {
+        "path": "run_artifacts/qualification/local-3923667/spot-prices.json",
+        "size": 1086,
+        "sha256": "180de39a91f20726af7ad9cf61dd3ba884c67d89bee80647cb4a8b329601773e"
+      },
+      {
+        "path": "run_artifacts/qualification/local-3923667/tests.log",
+        "size": 17338,
+        "sha256": "361048c6621d369ec4db792655e20551621c634f3310c0ada1e0264ba2424b8f"
+      },
+      {
+        "path": "run_artifacts/result-register/calibrations.json",
+        "size": 37380,
+        "sha256": "e332526596ad0fbdd809391b0ce0c95a47bb9e7b051b1278ea45c760480bf167"
+      },
+      {
+        "path": "run_artifacts/result-register/cluster-results.json",
+        "size": 9832,
+        "sha256": "e198493110805901aff283adf31172a7c57838f94cc925c4ccbde8f726f5c8b4"
+      },
+      {
+        "path": "run_artifacts/result-register/links.json",
+        "size": 3048,
+        "sha256": "7cc237fd7b2add99d0acfb1d82b421baabfd52b4753c652e67aaffd45c52ae39"
+      },
+      {
+        "path": "run_artifacts/result-register/nemotron-reference-audit.json",
+        "size": 29636,
+        "sha256": "c84ed9415049732841e0289a87597c65fcf90e53d3dafc37ab7a64b32054d229"
+      }
+    ]
+  },
+  {
+    "archive": "predictions.tar.gz",
+    "sha256": "4531da9311e3d3ac4426dc60456aad19e123f15f802d05118f5cfe0e3ae3cdba",
+    "size": 19359882,
+    "members": [
+      {
+        "path": "run_artifacts/matched-4b-queue/judges/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/excel.json",
+        "size": 616,
+        "sha256": "575f4e8f4fcdc2515065ff995210b1e13c84473443875b478ff7ce7c9fd1264d"
+      },
+      {
+        "path": "run_artifacts/matched-4b-queue/judges/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/judge.json",
+        "size": 846,
+        "sha256": "435a1752c37de923c267f3d891b657797f6b58b6d22e0836afd36d7c1e097b4a"
+      },
+      {
+        "path": "run_artifacts/matched-4b-queue/judges/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/predictions.jsonl",
+        "size": 15412624,
+        "sha256": "660848b277b7fe3914c4cbfcfbe16b52c91f5abc1a93f04a985ea5fd5a11cac8"
+      },
+      {
+        "path": "run_artifacts/matched-4b-queue/judges/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/excel.json",
+        "size": 622,
+        "sha256": "f809524b05e7ae23282c483aaff42e30a293d9f72f5b2f3debfbdfbb66908f17"
+      },
+      {
+        "path": "run_artifacts/matched-4b-queue/judges/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/judge.json",
+        "size": 855,
+        "sha256": "9063fb0f59cd01302ec009262d83df66755d9acadb3e5829cd47679cbdbe6746"
+      },
+      {
+        "path": "run_artifacts/matched-4b-queue/judges/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/predictions.jsonl",
+        "size": 16003547,
+        "sha256": "cbbe5593fd57aeb313d14031d3c363e22b592a8838e5f4af1d31079f91481694"
+      },
+      {
+        "path": "run_artifacts/matched-4b-queue/judges/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/excel.json",
+        "size": 604,
+        "sha256": "8724465a4136ad5ca325fe35817d6aed83dbe0015e85d3c623c872cebe9c5744"
+      },
+      {
+        "path": "run_artifacts/matched-4b-queue/judges/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/judge.json",
+        "size": 711,
+        "sha256": "b5db3f989ae38b6c2c154f40bb15f3ffee8e0ca4ff38ce99438c80e1ba53fea9"
+      },
+      {
+        "path": "run_artifacts/matched-4b-queue/judges/neftune-a5-qwen35-4b-nemotron-50k-b224-v1/predictions.jsonl",
+        "size": 15131131,
+        "sha256": "eb402ed3712e351eb80502f79a807cb707f6f168eec5aa884d9401e8d9195b06"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/benchmarks/raw/test.parquet",
+        "size": 1529199,
+        "sha256": "f5a93e21e3d8a655ee21a22c279cb96bccc1e9699cbe3a3b36bc0fc80aaed253"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/nemotron-32k/paired-predictions.html",
+        "size": 40951142,
+        "sha256": "412693c107ed2ac197c0cc2cdd5f82511eb3e84c95b1d48349a2ec79c837a9e9"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/nemotron-32k/paired-predictions.jsonl",
+        "size": 40686941,
+        "sha256": "8ac8e5ba99260541aced66e3749967ec7327e96b266911c5213c7522266fde56"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/nemotron-32k/paired-results.json",
+        "size": 3654,
+        "sha256": "5136e4cac21ef334c4f7dfd43fb4e26c683c5a662437711572b426502d6d8bde"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/nemotron-eval/predictions.html",
+        "size": 15216106,
+        "sha256": "1be414a1d9c500021cfea66db57eec32ee7609f00410e62de6d9447cf4bc7a1c"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/nemotron-eval/predictions.jsonl",
+        "size": 15075415,
+        "sha256": "57bc029d3c18e88e917d99ba601950dfb194ac18d5ad07a72291fedb6c28e8ed"
+      },
+      {
+        "path": "run_artifacts/plain-4b-50k/nemotron-eval/review.json",
+        "size": 5339,
+        "sha256": "dcbe1e4cb638b509dd588f1ccba4d0f0ca74b8348576e13724638e55660b8a7a"
+      }
+    ]
+  },
+  {
+    "archive": "tracking.tar.gz",
+    "sha256": "4ed7755788a55ee883867fc582865985186290205ba89eab68ae4c5abc6327a4",
+    "size": 120475,
+    "members": [
+      {
+        "path": "wandb/batch-343d9652a1b26f86/history.jsonl",
+        "size": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "wandb/batch-343d9652a1b26f86/summary.json",
+        "size": 274,
+        "sha256": "2604df24ff873e7491e1cecfd57a495061788f1844c209b1a5994559374205c8"
+      },
+      {
+        "path": "wandb/batch-735a7f72af2e639e/history.jsonl",
+        "size": 7972,
+        "sha256": "c413cccf0727f54f4e815cdc5886d616807d7bf1a86c649e9fd17c1bb51878e2"
+      },
+      {
+        "path": "wandb/batch-735a7f72af2e639e/summary.json",
+        "size": 1001,
+        "sha256": "6b1b001254f816e518a69e364bff31501e55596a505f32b47456b567b985c56a"
+      },
+      {
+        "path": "wandb/batch-dda734ddabdc0856/history.jsonl",
+        "size": 6535,
+        "sha256": "a9c53f9e4bc60db3a12749a8917de9f9d6c9151ecb36b937cb5144770e1067b7"
+      },
+      {
+        "path": "wandb/batch-dda734ddabdc0856/summary.json",
+        "size": 839,
+        "sha256": "3c4dc0beef6c713c8a95d0d3c494f04a10e35100f227bb5ba5edbddd175040ca"
+      },
+      {
+        "path": "wandb/cal-6814c16988a9cb87/history.jsonl",
+        "size": 132,
+        "sha256": "0bea305fe88e7ad167ead109c862157e8f4b4c533c8c6d15a0170ca868831e59"
+      },
+      {
+        "path": "wandb/cal-6814c16988a9cb87/summary.json",
+        "size": 322,
+        "sha256": "8f14be3b15c73aec5d113c104c415cfc5c3ed8017727949331ae15f7d62384d8"
+      },
+      {
+        "path": "wandb/cal-785fcd3dad930aef/history.jsonl",
+        "size": 66,
+        "sha256": "462ead8534b7ff5b628dc22bbe7a8e594838e551176df49a791d857be7cc584c"
+      },
+      {
+        "path": "wandb/cal-785fcd3dad930aef/summary.json",
+        "size": 321,
+        "sha256": "02e887154399b13e2bfe19f4497ddfbe181743da6df68501e0ec7e9ee7ce71fa"
+      },
+      {
+        "path": "wandb/cal-a0b5396e71fe31aa/history.jsonl",
+        "size": 66,
+        "sha256": "e77624c5dca278e6b1974f6bbdda9e77d75c80f5450372784377fc35f3661ee1"
+      },
+      {
+        "path": "wandb/cal-a0b5396e71fe31aa/summary.json",
+        "size": 322,
+        "sha256": "ffa5d3230ce205549cfb31e2a2ecb900cd30886715e96d1cd1c194910613e864"
+      },
+      {
+        "path": "wandb/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-fit-30c1ee06c2ce4c878ede8be6694ba393-r0/history.jsonl",
+        "size": 1184,
+        "sha256": "f40fec97813f3a42ffa92d9590e8cc35ed2ce29c76342944770f418c286d39bc"
+      },
+      {
+        "path": "wandb/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-fit-30c1ee06c2ce4c878ede8be6694ba393-r0/summary.json",
+        "size": 1704,
+        "sha256": "635ba62e2adf547ef476faaeeff5adff2c0ea759bbc3f16568161d0eff8d9d09"
+      },
+      {
+        "path": "wandb/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-fit-8740e064348a4f2192e02011b637b603-r0/history.jsonl",
+        "size": 26304,
+        "sha256": "8bc0a95ca0b527d4b83547984553df69f8968f6e6aa8f75d44801796736c93e1"
+      },
+      {
+        "path": "wandb/meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-fit-8740e064348a4f2192e02011b637b603-r0/summary.json",
+        "size": 4424,
+        "sha256": "27822f947da3d80bee74d46b0702c14c2287c337f6218b0b2d98ca53f0e2b04e"
+      },
+      {
+        "path": "wandb/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1-fit-6e8f986fe094432ba5ddd96985281559-r0/history.jsonl",
+        "size": 25696,
+        "sha256": "87211418260cd3799eaac7142649ec5a1938200197ff527802b122abc2a56fba"
+      },
+      {
+        "path": "wandb/meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1-fit-6e8f986fe094432ba5ddd96985281559-r0/summary.json",
+        "size": 4269,
+        "sha256": "69f9a2853a7444dfab2c12c34d243690d4fad770091325180ffe7b5256e94856"
+      },
+      {
+        "path": "wandb/neftune-a2p5-qwen35-4b-nemotron-50k-b224-v1-fit-d57502f973d74e0dab07fc144dbf91e9-r0/history.jsonl",
+        "size": 9434,
+        "sha256": "34eb4f68f740c5addb41e0e091fd2e4d5f2121d432193d19b5d4cd8ca203cec9"
+      },
+      {
+        "path": "wandb/neftune-a2p5-qwen35-4b-nemotron-50k-b224-v1-fit-d57502f973d74e0dab07fc144dbf91e9-r0/summary.json",
+        "size": 1485,
+        "sha256": "99b21bad6868fc1dc805ffcdcabb2205cefbd0fe143847b92a51b074a2b3f9cc"
+      },
+      {
+        "path": "wandb/neftune-a5-qwen35-4b-nemotron-50k-b224-v1-fit-a2f88f0038a84d86bc100a1e1d4afdb3-r0/history.jsonl",
+        "size": 125386,
+        "sha256": "a9811c3cd391bac0366e9f81c7b03f0a4f1505fd4126422276fb7e4ab315dbda"
+      },
+      {
+        "path": "wandb/neftune-a5-qwen35-4b-nemotron-50k-b224-v1-fit-a2f88f0038a84d86bc100a1e1d4afdb3-r0/summary.json",
+        "size": 3281,
+        "sha256": "0c068eb68fb8f821543aba905e1c81360a8d33533b0ec43178b869b150e1286c"
+      },
+      {
+        "path": "wandb/pipeline-base-qwen35-4b-nemotron-dev-greedy-16k-v1/history.jsonl",
+        "size": 463,
+        "sha256": "718fa9032c85f6580713659b1c65874f091bc646c6f885ae0c96194bcfb75182"
+      },
+      {
+        "path": "wandb/pipeline-base-qwen35-4b-nemotron-dev-greedy-16k-v1/summary.json",
+        "size": 1010,
+        "sha256": "336e685d46fa0fc10bd2dfc518e44ad19770686d0f2f0b7a833964a03d248600"
+      },
+      {
+        "path": "wandb/pipeline-meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/history.jsonl",
+        "size": 16462,
+        "sha256": "e918ab874c4278e77656dbf4d53b0b01e256935305d9fc516d62790c78672459"
+      },
+      {
+        "path": "wandb/pipeline-meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1/summary.json",
+        "size": 2752,
+        "sha256": "d0fe9362f0726db05defb4066081da5e8e880ba11d2ad79fc4c82ec570331d8c"
+      },
+      {
+        "path": "wandb/pipeline-meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/history.jsonl",
+        "size": 465,
+        "sha256": "18bcdc11d34a5ce09a2d2c7dfab61ac102aca350f8065f619152fb3c184e730a"
+      },
+      {
+        "path": "wandb/pipeline-meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/summary.json",
+        "size": 1071,
+        "sha256": "400946601b8d887806efa0d60e515df2a718d2554831e504af0e239453efece8"
+      },
+      {
+        "path": "wandb/pipeline-meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/history.jsonl",
+        "size": 10253,
+        "sha256": "a5031c154d410c9540f5685ff5bfef9ad41061d1379116968bcfac90d7d873e5"
+      },
+      {
+        "path": "wandb/pipeline-meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1/summary.json",
+        "size": 1847,
+        "sha256": "4d77eb25e680cefb76f1511ba5f1d989cd4337d2dbe5e10705a1494b70865fd9"
+      },
+      {
+        "path": "wandb/pipeline-meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/history.jsonl",
+        "size": 345,
+        "sha256": "6396600e23a42433bee66f6898cb7b02cfd1a4de9be755b1337bda54412d336b"
+      },
+      {
+        "path": "wandb/pipeline-meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/summary.json",
+        "size": 1082,
+        "sha256": "9c340e8374b06973321ce80dfa1ca86620dc06f44bcff4e4d182d4fd7db01133"
+      },
+      {
+        "path": "wandb/pipeline-neftune-a2p5-qwen35-4b-nemotron-50k-b224-v1/history.jsonl",
+        "size": 2933,
+        "sha256": "22e50700ce489719d8dac2da2ed9503c4a2d97981603e9b36f803612bf6718e9"
+      },
+      {
+        "path": "wandb/pipeline-neftune-a2p5-qwen35-4b-nemotron-50k-b224-v1/summary.json",
+        "size": 672,
+        "sha256": "6c193bd491ef5d842fb432404052afb0a2ef93cbc4e2865b4b930354db7c0c87"
+      },
+      {
+        "path": "wandb/pipeline-neftune-a5-qwen35-4b-nemotron-50k-b224-v1/history.jsonl",
+        "size": 9912,
+        "sha256": "a7767d60e3a74fabb4d71573c7a66d34886d76660a9e8ba856e424644a715cea"
+      },
+      {
+        "path": "wandb/pipeline-neftune-a5-qwen35-4b-nemotron-50k-b224-v1/summary.json",
+        "size": 2700,
+        "sha256": "1eff2100ef15c43450b97b046016cd5d2e159f7b7b497d687d5569f736389674"
+      },
+      {
+        "path": "wandb/pipeline-plain-sft-qwen35-4b-nemotron-50k-b224-v1/history.jsonl",
+        "size": 9795,
+        "sha256": "cb1ded87d15a49900826fe99b607b7defefcd5c6c0488088ee2d0f90bf8e54cc"
+      },
+      {
+        "path": "wandb/pipeline-plain-sft-qwen35-4b-nemotron-50k-b224-v1/summary.json",
+        "size": 2682,
+        "sha256": "b61221a50e0aa9d572c741630730c038b0e41b59e71e14dcf83185505e775ae9"
+      },
+      {
+        "path": "wandb/pipeline-plain-sft-qwen35-4b-nemotron-50k-b224-v1-nemotron-dev-greedy-32k-v1/history.jsonl",
+        "size": 926,
+        "sha256": "bd03ebcf4df7ab8fc8c8c46f942b3d118f432ff1c75e21bc6761060fc0079732"
+      },
+      {
+        "path": "wandb/pipeline-plain-sft-qwen35-4b-nemotron-50k-b224-v1-nemotron-dev-greedy-32k-v1/summary.json",
+        "size": 1050,
+        "sha256": "669e939eea40f1c5e0ee223d259bdb891eaf6119313f51274c2296e762be4e2f"
+      },
+      {
+        "path": "wandb/pipeline-plain-sft-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/history.jsonl",
+        "size": 461,
+        "sha256": "8fed5e81a0b4502d2d36f6d955885548affee5a49425f61a1ce9a6c19bb75022"
+      },
+      {
+        "path": "wandb/pipeline-plain-sft-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1/summary.json",
+        "size": 1020,
+        "sha256": "fa92efb3ff7f1cc806b144c49eea3135c125336f0a4b84c3c682e38a482184f0"
+      },
+      {
+        "path": "wandb/pipeline-plain-sft-qwen35-4b-nemotron-50k-b48-v1/history.jsonl",
+        "size": 348,
+        "sha256": "5bb57649065b56927a9408a8a637a8bc324474c69fe98ab2dbd7a21f9ffdcabd"
+      },
+      {
+        "path": "wandb/pipeline-plain-sft-qwen35-4b-nemotron-50k-b48-v1/summary.json",
+        "size": 653,
+        "sha256": "f5fd51ba1f07bdaccfcf4a3a92d8aef8185af174835bc550ffb8b9c526df6bdb"
+      },
+      {
+        "path": "wandb/pipeline-study-38019e6a2e38-011/history.jsonl",
+        "size": 4353,
+        "sha256": "b4cd8282948b23f55c2cb62025337a0ae899fd2abeb5dd4ee3c1b84bdd52cf43"
+      },
+      {
+        "path": "wandb/pipeline-study-38019e6a2e38-011/summary.json",
+        "size": 555,
+        "sha256": "d5ef1619064608291c007b8ac46ffa454d38effba1abfd8a62d4a75b98d0e71c"
+      },
+      {
+        "path": "wandb/pipeline-study-6e3d64369321-011/history.jsonl",
+        "size": 4704,
+        "sha256": "87402a84df576692a3f5b79c7f9d94482d5a5d105979a4c3a9530b6670f74083"
+      },
+      {
+        "path": "wandb/pipeline-study-6e3d64369321-011/summary.json",
+        "size": 2178,
+        "sha256": "39797e7c18233dfb8d773dda24bfc7357d5b2804e6dc44fd2bfbe3c85e69c1b8"
+      },
+      {
+        "path": "wandb/pipeline-study-6e3d64369321-011-rescore-turn-v1/history.jsonl",
+        "size": 22442,
+        "sha256": "783601a4c1aa9cd2f5ab29255d1e416d3d800210c89e39bc87c2d6522c78a10e"
+      },
+      {
+        "path": "wandb/pipeline-study-6e3d64369321-011-rescore-turn-v1/summary.json",
+        "size": 505,
+        "sha256": "b2ce553b8b30d11991ca094004868b97b0a270d4c306e29b316280489a0a651e"
+      },
+      {
+        "path": "wandb/pipeline-test/history.jsonl",
+        "size": 225,
+        "sha256": "74f12906c8cf430fa697b7577a5f0b92e7963b769eeb47984421ee973ff1ca34"
+      },
+      {
+        "path": "wandb/pipeline-test/summary.json",
+        "size": 451,
+        "sha256": "2c2765b94966f43a695c96c7f613d84d315a9c74dce8b9c23cdb8dc593bb144b"
+      },
+      {
+        "path": "wandb/plain-batch-check-4b-50k-b300-v1/history.jsonl",
+        "size": 1320,
+        "sha256": "18a209701d01033d13b6221c890f6c3a30c91cc863ed6bf8808c3a5cd2bd476b"
+      },
+      {
+        "path": "wandb/plain-batch-check-4b-50k-b300-v1/summary.json",
+        "size": 2935,
+        "sha256": "0d0dcf48b5bb65229d05c624982662703612282ab045c6bfc43fb6b71bc150a5"
+      },
+      {
+        "path": "wandb/plain-sft-qwen35-4b-nemotron-50k-b224-v1-fit-1a6ebea51bd345f795ff05ffd6293716-r0/history.jsonl",
+        "size": 189309,
+        "sha256": "32696a5db76399cb0c934f7f95526c9a15eb2f4ddbea371dcf325fb908663515"
+      },
+      {
+        "path": "wandb/plain-sft-qwen35-4b-nemotron-50k-b224-v1-fit-1a6ebea51bd345f795ff05ffd6293716-r0/summary.json",
+        "size": 7898,
+        "sha256": "0e33dba35fa1976360b5532339fa74c3d42998e67ed795f5eba0f6ce323cafcd"
+      },
+      {
+        "path": "wandb/study-38019e6a2e38-011-fit-3cbed1faf3f7412fb441e853f1989995-r0/history.jsonl",
+        "size": 49446,
+        "sha256": "4867eb02d4f13d48555c24c77e097ee440957a789c742927fedfc3b03d12ca7b"
+      },
+      {
+        "path": "wandb/study-38019e6a2e38-011-fit-3cbed1faf3f7412fb441e853f1989995-r0/summary.json",
+        "size": 1600,
+        "sha256": "b095f574efa7043e43da5ed417820ef564b493bd75e457c48c16aeda1751a2e1"
+      },
+      {
+        "path": "wandb/study-6e3d64369321-011-fit-638a2b4b6f4e45a2ac247575a393083b-r0/history.jsonl",
+        "size": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "wandb/study-6e3d64369321-011-fit-638a2b4b6f4e45a2ac247575a393083b-r0/summary.json",
+        "size": 385,
+        "sha256": "88f779f528008c6830ef9901323b27eccf62a72738cb717dd5f515bb096cbd3c"
+      },
+      {
+        "path": "wandb/study-6e3d64369321-011-fit-68b285b4deb442a2b0b9fd14c9dae006-r0/history.jsonl",
+        "size": 231181,
+        "sha256": "b335c70d446381a153ba4896e20ef152e03767d6d5c6a36d86934bbd541ab34f"
+      },
+      {
+        "path": "wandb/study-6e3d64369321-011-fit-68b285b4deb442a2b0b9fd14c9dae006-r0/summary.json",
+        "size": 1615,
+        "sha256": "1d7d48e90f8a22d012a7a3f7367e0fd54064fb6f9f8042638b7fbe08296d0f61"
+      },
+      {
+        "path": "wandb/study-6e3d64369321-011-fit-8e545425534d4425a27e36cc71fd3911-r0/history.jsonl",
+        "size": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "wandb/study-6e3d64369321-011-fit-8e545425534d4425a27e36cc71fd3911-r0/summary.json",
+        "size": 383,
+        "sha256": "b5d9318ea916f545d47fc5e90eacaa6ee875e8a42440130ebce69b162479d1e1"
+      },
+      {
+        "path": "wandb/trial-011-chat-end-check/history.jsonl",
+        "size": 240,
+        "sha256": "a6688f7f8cefe43e5de421e78dfd5a2998c63c5d2edf1a65816b98899237158a"
+      },
+      {
+        "path": "wandb/trial-011-chat-end-check/summary.json",
+        "size": 523,
+        "sha256": "adf44b4000f85cd158c58fbdaa49d28e0c7db3c8b697de96fca39ad45d58b09e"
+      },
+      {
+        "path": "wandb/trial-011-turn-end-fixed/history.jsonl",
+        "size": 106,
+        "sha256": "b875e154e5c8e5a19c19699d5ac07babf04fe6f55c48facbb8622114f80bdeb4"
+      },
+      {
+        "path": "wandb/trial-011-turn-end-fixed/summary.json",
+        "size": 369,
+        "sha256": "64e6036582b4feeadb4cc21a06062559314a50c6c5098c3ab9d67bb5b2d6564d"
+      }
+    ]
+  }
+]

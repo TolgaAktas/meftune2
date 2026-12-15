@@ -1,0 +1,5 @@
+arm,run_id,optimizer_step,tying_weight,entropy_nats_per_token_final_window,nemotron_judge_correct,nemotron_answers,nemotron_prompts,nemotron_accuracy_when_answered,nemotron_accuracy_all,gsm8k_strict_correct,gsm8k_flexible_correct,gsm8k_prompts,math500_correct,math500_prompts
+Plain SFT,plain-sft-qwen35-4b-nemotron-50k-b224-v1,224,0.0,0.48629366946527547,161,251,512,0.6414342629482072,0.314453125,670,1180,1319,448,500
+NEFTune α=5,neftune-a5-qwen35-4b-nemotron-50k-b224-v1,224,0.0,0.4863213945474142,153,247,512,0.6194331983805668,0.298828125,,,,,
+MEFTune JSD α=5,meftune-jsd-a5-r10-qwen35-4b-nemotron-50k-b224-v1,224,40.67824013745404,0.48467976188694206,159,255,512,0.6235294117647059,0.310546875,741,1183,1319,434,500
+MEFTune raw logit L2 α=5,meftune-raw-l2-a5-r10-qwen35-4b-nemotron-50k-b224-v1,224,0.1192834253520819,0.4863384741494488,150,243,512,0.6172839506172839,0.29296875,614,1181,1319,430,500

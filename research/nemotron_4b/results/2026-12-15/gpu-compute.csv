@@ -1,0 +1,3 @@
+market,instance_type,availability_zone,start_utc,shutdown_request_utc,instance_hours,estimated_compute_usd
+Spot,p6-b300.48xlarge,us-west-2a,2026-12-14T13:01:00Z,2026-12-14T21:07:00Z,8.1000,439.46
+Spot,p6-b300.48xlarge,us-west-2a,2026-12-15T00:14:14Z,2026-12-15T11:11:44Z,10.9583,594.50

@@ -1,0 +1,683 @@
+{
+  "summary": {
+    "baseline": "run_artifacts/claude-judge/16k-5fa01e0b455c5189acd1/scores.jsonl",
+    "versions": {
+      "math-verify": "0.9.0",
+      "antlr4-python3-runtime": "4.11.0"
+    },
+    "formats": {
+      "bare_math": 36,
+      "math_and_prose": 7,
+      "latex_environment": 10,
+      "plain_text": 2
+    },
+    "empty_raw_references_among_baseline_answers": 55,
+    "recovered_references": 11,
+    "replayed_on_same_labels": {
+      "run_artifacts/claude-judge/16k-5fa01e0b455c5189acd1/scores.jsonl": {
+        "answered": 11,
+        "new_matches": 2,
+        "judge_agrees": 2,
+        "still_missed_by_verifier": 4
+      },
+      "run_artifacts/claude-judge/16k-8ff6b348d55f176e16cb/scores.jsonl": {
+        "answered": 7,
+        "new_matches": 1,
+        "judge_agrees": 1,
+        "still_missed_by_verifier": 4
+      },
+      "run_artifacts/claude-judge/16k-b9dbe7e5fbd9e19d1fc7/scores.jsonl": {
+        "answered": 7,
+        "new_matches": 1,
+        "judge_agrees": 1,
+        "still_missed_by_verifier": 4
+      },
+      "run_artifacts/claude-judge/16k-149da630c4a34791a879/scores.jsonl": {
+        "answered": 7,
+        "new_matches": 1,
+        "judge_agrees": 1,
+        "still_missed_by_verifier": 3
+      }
+    }
+  },
+  "rows": {
+    "216f7dd0877cf803ee4600d43d00b72e7d95de7a1795dda3d2f16fa0af63e03d": {
+      "baseline_line": 3,
+      "reference": "\\displaystyle CD=\\frac{\\sqrt6-\\sqrt2}{2}",
+      "format": "bare_math",
+      "parsed_expression": [
+        "Eq(c*d, (-sqrt(2) + sqrt(6))/2)"
+      ],
+      "comparisons": {
+        "run_artifacts/claude-judge/16k-5fa01e0b455c5189acd1/scores.jsonl": {
+          "answered": true,
+          "matched": true,
+          "judge_correct": true
+        },
+        "run_artifacts/claude-judge/16k-8ff6b348d55f176e16cb/scores.jsonl": {
+          "answered": true,
+          "matched": true,
+          "judge_correct": true
+        },
+        "run_artifacts/claude-judge/16k-b9dbe7e5fbd9e19d1fc7/scores.jsonl": {
+          "answered": true,
+          "matched": true,
+          "judge_correct": true
+        },
+        "run_artifacts/claude-judge/16k-149da630c4a34791a879/scores.jsonl": {
+          "answered": true,
+          "matched": true,
+          "judge_correct": true
+        }
+      }
+    },
+    "eff60b6c68136c59d13b73b984f76584eb419db83a6e11eca4901b8bb2bc8833": {
+      "baseline_line": 30,
+      "reference": "\\; \\bigl(\\cos y-\\sin x-1\\bigr)^{2}\\,\\bigl(\\cos y+\\sin x-1\\bigr)^{5}=C \\;",
+      "format": "bare_math",
+      "parsed_expression": [
+        "Eq((-sin(x) + cos(y) - 1)**2*(sin(x) + cos(y) - 1)**5, c)"
+      ],
+      "comparisons": {
+        "run_artifacts/claude-judge/16k-5fa01e0b455c5189acd1/scores.jsonl": {
+          "answered": true,
+          "matched": true,
+          "judge_correct": true
+        },
+        "run_artifacts/claude-judge/16k-8ff6b348d55f176e16cb/scores.jsonl": {
+          "answered": false,
+          "matched": false,
+          "judge_correct": false
+        },
+        "run_artifacts/claude-judge/16k-b9dbe7e5fbd9e19d1fc7/scores.jsonl": {
+          "answered": false,
+          "matched": false,
+          "judge_correct": false
+        },
+        "run_artifacts/claude-judge/16k-149da630c4a34791a879/scores.jsonl": {
+          "answered": false,
+          "matched": false,
+          "judge_correct": false
+        }
+      }
+    },
+    "25441a525ec14e247c3095590673b4443a5085fbad59e24338c8c81dbf3c9c8b": {
+      "baseline_line": 37,
+      "reference": "\\text{The locus of }H\\text{ is the hyperbola with centre }M,\n\\text{ vertices }B,C,\\text{ and asymptotes through }M\\text{ perpendicular\nto }BC\\text{ and to }l.",
+      "format": "math_and_prose",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "69d3475c47515336a64e4c56df4817e44fcc9d736c6505d3111b9890a5ca4f1d": {
+      "baseline_line": 56,
+      "reference": "\\displaystyle\n\\ker T=\\{0\\},\\qquad \n\\operatorname{Im} T=\\operatorname{span}\\{1,\\;x,\\;x^{2}\\}=P_{2}\\subseteq P_{3}.",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "1a624067eb79d23364b5050deab81e7ce8e6b77527f9a469c116bfb56b305fae": {
+      "baseline_line": 65,
+      "reference": "\\;\n\\text{The required circle is the inverse (with centre }T\\text{ and radius }\\sqrt{R_1R_2}\\text{) of the unique\ncircle of radius }\\frac{|R_2-R_1|}{2}\\text{ whose centre lies on the mid\u2011line between the parallel images of }\\omega_1,\\omega_2\n\\text{ and which is tangent to the inverted third circle.}\\;",
+      "format": "math_and_prose",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "9d57dd612749041a822c831c377ea9f28b86d1c3d0a9962107e64014d42012ec": {
+      "baseline_line": 97,
+      "reference": "\\displaystyle\\frac{n(n+1)}{2}",
+      "format": "bare_math",
+      "parsed_expression": [
+        "(n*(n + 1))/2"
+      ],
+      "comparisons": {
+        "run_artifacts/claude-judge/16k-5fa01e0b455c5189acd1/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": false
+        },
+        "run_artifacts/claude-judge/16k-8ff6b348d55f176e16cb/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": false
+        },
+        "run_artifacts/claude-judge/16k-b9dbe7e5fbd9e19d1fc7/scores.jsonl": {
+          "answered": false,
+          "matched": false,
+          "judge_correct": false
+        },
+        "run_artifacts/claude-judge/16k-149da630c4a34791a879/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": false
+        }
+      }
+    },
+    "34f65b95463c503b12e64653d0606d652e6cb7787c6120af889348e8af2c930d": {
+      "baseline_line": 106,
+      "reference": "\\dfrac{25}{3}",
+      "format": "bare_math",
+      "parsed_expression": [
+        "25/3"
+      ],
+      "comparisons": {
+        "run_artifacts/claude-judge/16k-5fa01e0b455c5189acd1/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": false
+        },
+        "run_artifacts/claude-judge/16k-8ff6b348d55f176e16cb/scores.jsonl": {
+          "answered": false,
+          "matched": false,
+          "judge_correct": false
+        },
+        "run_artifacts/claude-judge/16k-b9dbe7e5fbd9e19d1fc7/scores.jsonl": {
+          "answered": false,
+          "matched": false,
+          "judge_correct": false
+        },
+        "run_artifacts/claude-judge/16k-149da630c4a34791a879/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": false
+        }
+      }
+    },
+    "9ff3146fd489c1b4036573621cc7a4ec3ad514936dd080e859370a6d827a4c63": {
+      "baseline_line": 121,
+      "reference": "G(x,s)=\n-\\frac{\n\\bigl(\\displaystyle\\int_{-1}^{\\min\\{x,s\\}}\\frac{dt}{a(t)}\\bigr)\n\\bigl(\\displaystyle\\int_{\\max\\{x,s\\}}^{1}\\frac{dt}{a(t)}\\bigr)}\n{\\displaystyle\\int_{-1}^{1}\\frac{dt}{a(t)}}",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "5e23f3429a8e5bcc5fc5acb9ea8d42ab3909a851130cf1eaee005c439fae2d63": {
+      "baseline_line": 142,
+      "reference": "\\displaystyle\nP_{x,y}\n=\\sum_{i=x}^{x+y-1}\n   \\frac{\\displaystyle\\binom{8}{i}\\,\\binom{8}{\\,x+y-1-i\\,}}\n        {\\displaystyle\\binom{16}{\\,x+y-1\\,}}",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "bca4dac53ce33c02fd710bb51aec2ead997ad59236b96ff4d60d059a6930988d": {
+      "baseline_line": 145,
+      "reference": "\\begin{aligned}\nu(x,1)&\\neq0 \\;\\text{for}\\; x\\in(-5,-1)\\cup(1,5),\\\\[4pt]\nu(x,4)&\\neq0 \\;\\text{for}\\; x\\in(-8,8).\n\\end{aligned}",
+      "format": "latex_environment",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "698459797cef1e5cc0df85fc54a0859dcbb00f49943cc7334f4a5a0303503240": {
+      "baseline_line": 193,
+      "reference": "\\,N=\\varphi(x),\\qquad B=\\dfrac{2^{\\varphi(x)}-1}{x}\\,",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "76fa5350c60d0116627a3a059f5e6ae3186d2af51581fe3ceb3c7fc8e18f1878": {
+      "baseline_line": 215,
+      "reference": "D_{6}\\;\\cong\\;S_{3}\\;\\cong\\;GL_{2}(\\mathbf F_{2})",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "de456f18466ed8409fe1bd1ef0e7d207c8f8c0115d282715cb2c97d14a07964e": {
+      "baseline_line": 217,
+      "reference": "\\displaystyle \\delta=\\sqrt{1+\\varepsilon^{2}}-1",
+      "format": "bare_math",
+      "parsed_expression": [
+        "Eq(delta, sqrt(varepsilon**2 + 1) - 1)"
+      ],
+      "comparisons": {
+        "run_artifacts/claude-judge/16k-5fa01e0b455c5189acd1/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": true
+        },
+        "run_artifacts/claude-judge/16k-8ff6b348d55f176e16cb/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": true
+        },
+        "run_artifacts/claude-judge/16k-b9dbe7e5fbd9e19d1fc7/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": true
+        },
+        "run_artifacts/claude-judge/16k-149da630c4a34791a879/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": true
+        }
+      }
+    },
+    "1a72db44dcd6821509c19aeb71d6ba1ce20bceeb0595ff1fe1a632e46f94fd20": {
+      "baseline_line": 219,
+      "reference": "\\left(\\frac{100\\sqrt3}{3}\\ \\text{(opposite }30^{\\circ}),\\ \\frac{200\\sqrt3}{3}\\ \\text{(hypotenuse)}\\right)",
+      "format": "math_and_prose",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "c50f4f33748681b7bef4479e9d833485a93d6b2128d1355d63116e3f32521593": {
+      "baseline_line": 221,
+      "reference": "\\begin{aligned}\n&\\mathbb Z_{1188},\\\\\n&\\mathbb Z_{3}\\oplus\\mathbb Z_{396},\\\\\n&\\mathbb Z_{3}\\oplus\\mathbb Z_{3}\\oplus\\mathbb Z_{132},\\\\\n&\\mathbb Z_{2}\\oplus\\mathbb Z_{594},\\\\\n&\\mathbb Z_{6}\\oplus\\mathbb Z_{198},\\\\\n&\\mathbb Z_{3}\\oplus\\mathbb Z_{6}\\oplus\\mathbb Z_{66}\\; .\n\\end{aligned}",
+      "format": "latex_environment",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "e21eef43d797d70870aaebcca3e49be5a91b0e26fb7f85c9edab268b5fb30d34": {
+      "baseline_line": 222,
+      "reference": "\\text{A non\u2011zero   }M\\succeq0\\text{ exists  iff  }f\\text{ is strongly convex. In that case }M\n\\text{ can be chosen as any PSD matrix satisfying } \nf(x)-\\frac12x^{\\!T}Mx\\;\\hbox{ convex (equivalently }\\partial f\\hbox{ is strongly monotone).}",
+      "format": "math_and_prose",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "ca5253fb56cb54c4c039093ec5359a1a299d8145fc2b28fbb5899f08ccebd391": {
+      "baseline_line": 230,
+      "reference": "\\mathbf f=\\nabla\\Phi",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "7d13c08f870f25b44bf71c4872368c3978d693fe9fefdf3125c18b6aa28b74b5": {
+      "baseline_line": 241,
+      "reference": "\\begin{aligned}\nx_{1}(t)&=A+Bt\n        +C\\cos(\\omega_{1}t)+D\\sin(\\omega_{1}t)\n        +E\\cos(\\omega_{2}t)+F\\sin(\\omega_{2}t),\\\\[4pt]\nx_{2}(t)&=A+Bt\n        -\\frac{2m}{M}\\Bigl[E\\cos(\\omega_{2}t)+F\\sin(\\omega_{2}t)\\Bigr],\\\\[4pt]\nx_{3}(t)&=A+Bt\n        -C\\cos(\\omega_{1}t)-D\\sin(\\omega_{1}t)\n        +E\\cos(\\omega_{2}t)+F\\sin(\\omega_{2}t),\n\\end{aligned}",
+      "format": "latex_environment",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "6d7ed77b86f963c290a22ed5f58b1f9da6d34259c635e85100c9ea6412503a0b": {
+      "baseline_line": 245,
+      "reference": "\\begin{aligned}\nf :\\mathbb{R}^{3}\\to\\mathbb{R}^{3}, &\\quad f(x,y,z)=(0,y,z),\\\\[4pt]\ng :\\mathbb{R}^{3}\\to\\mathbb{R}^{3}, &\\quad g(x,y,z)=(x,0,0).\n\\end{aligned}",
+      "format": "latex_environment",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "ccfdf322168c650305a070963e6054c2f2a596ee4a7bbef48eb00fc7aa2f6711": {
+      "baseline_line": 248,
+      "reference": "\\begin{aligned}\nF(x) &=\\tilde Q\\,\\bigl(\\tilde R+x\\,A V^{T}\\bigr)          \\\\\n     &=\\underbrace{\\tilde Q\\,G_{1}(x)G_{2}(x)\\cdots G_{k}(x)}\n                    _{Q(x)}\\;\n       \\underbrace{G_{k}^{T}(x)\\cdots G_{1}^{T}(x)\\,\n                 \\bigl(\\tilde R+x\\,A V^{T}\\bigr)}_{R(x)},\n\\end{aligned}",
+      "format": "latex_environment",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "1d049c24b46178fdd6082c2e707927978b093c024fe5f99373ac9d7258fe4372": {
+      "baseline_line": 251,
+      "reference": "\\,y(x)=C,\\qquad C\\in\\mathbb{R}\\,",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "7ef60b07a9334ce34ee68952de19ecec28420465083641f916287ec0dc4998f4": {
+      "baseline_line": 258,
+      "reference": "\\,x=\\frac{\\pi}{4}+2\\pi k\\,,\\qquad k\\in\\mathbb Z\\,",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "af5731e25a384a8cc3f33933fac373ae85daa8947589473df9341053829ceb33": {
+      "baseline_line": 260,
+      "reference": "P=\\dfrac{2\\ell}{\\pi d}",
+      "format": "bare_math",
+      "parsed_expression": [
+        "Eq(p, (2*ell)/((pi*d)))"
+      ],
+      "comparisons": {
+        "run_artifacts/claude-judge/16k-5fa01e0b455c5189acd1/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": true
+        },
+        "run_artifacts/claude-judge/16k-8ff6b348d55f176e16cb/scores.jsonl": {
+          "answered": false,
+          "matched": false,
+          "judge_correct": false
+        },
+        "run_artifacts/claude-judge/16k-b9dbe7e5fbd9e19d1fc7/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": true
+        },
+        "run_artifacts/claude-judge/16k-149da630c4a34791a879/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": true
+        }
+      }
+    },
+    "bab191a19c5ac9cdf3bc1e88db8ab2127633b5f3e86c26311ba8d14c2cc815d7": {
+      "baseline_line": 279,
+      "reference": "\\; S_{n}(n)\\sim \\frac{e}{e-1}\\,n^{\\,n}\\qquad (n\\to\\infty). \\;",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "ee6faf592870e0498c2bcf25861b93d72e1d731f1427294a240ade5db520a38c": {
+      "baseline_line": 283,
+      "reference": "\\begin{aligned}\nr^{*}&=\\min_{c\\in\\operatorname{int}(P)}\\;\\max_{v\\in V}\\|c-v\\|_{2} ,\\\\[2pt]\nc^{*}&=\\operatorname*{arg\\,min}_{c\\in\\operatorname{int}(P)}\\;\\max_{v\\in V}\\|c-v\\|_{2},\n\\end{aligned}",
+      "format": "latex_environment",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "d4ee7b43db8ba184bc9d50ac87c5b533962b5948aad8d7f8ca0044601fab74f7": {
+      "baseline_line": 285,
+      "reference": "\\;Pr(A\\cup B')=\\frac23+Pr(A\\cap B),\\qquad\n\\text{but the equality }Pr(A\\cup B')=Pr(A'\\cap B)\\text{ forces }Pr(A\\cap B)=-\\frac16,\n\\text{ which is impossible. Hence }Pr(A\\cap B)\\text{ cannot exist.}\\;",
+      "format": "math_and_prose",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "2e233b538ab0d7f7c174360bb1dbf11392985ba11c81774aebeab5d916ba8ec3": {
+      "baseline_line": 292,
+      "reference": "\\begin{aligned}\n\\mathbf E(\\mathbf r)=\n\\begin{cases}\n\\dfrac{\\displaystyle\\sigma_{0}a^{3}}{\\displaystyle\\varepsilon_{0}\\,r^{5}}\n\\Bigl(xz\\,\\hat{\\mathbf x}+yz\\,\\hat{\\mathbf y}\n+\\bigl(z^{2}-\\dfrac{r^{2}}{3}\\bigr)\\hat{\\mathbf z}\\Bigr),\n& r>a,\\\\[10pt]\n-\\displaystyle\\frac{\\sigma_{0}}{3\\varepsilon_{0}}\\;\\hat{\\mathbf z},\n& r<a,\n\\end{cases}\n\\qquad r\\equiv\\sqrt{x^{2}+y^{2}+z^{2}} .\n\\end{aligned}",
+      "format": "latex_environment",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "a468f3071e921517e7f0906cc9fd13a81e0eda41d63570ec10d2db52b3fd44f9": {
+      "baseline_line": 308,
+      "reference": "\\;\n\\psi_{|\\omega|}(x)=\\sqrt{|\\omega|}\\;Q\\!\\big(\\sqrt{|\\omega|}\\,|x|\\big)\n\\;",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "13e149877902a46825fc1943272663bf0e043fc2e8b1159bd448286cdd01ac48": {
+      "baseline_line": 313,
+      "reference": "\\,r(\\theta)=\\cos\\theta+\\sin\\theta\n      \\pm\\sqrt{(\\cos\\theta+\\sin\\theta)^{2}-1}\n      =\\cos\\theta+\\sin\\theta\\pm\\sqrt{\\sin2\\theta}\\,",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "fca9262558e83ef9871114b65e06bc09c99063e538f4c76824dde4737f5a1119": {
+      "baseline_line": 315,
+      "reference": "\\displaystyle\n(\\mathbf M^{-1})_{ij}= \n\\begin{cases}\n\\displaystyle\n\\frac{(-1)^{i+j}}{b}\\,\n\\frac{U_{i-1}\\!\\big(\\frac{a}{2b}\\big)\\,\n      U_{\\,n-j}\\!\\big(\\frac{a}{2b}\\big)}\n      {U_{n}\\!\\big(\\frac{a}{2b}\\big)},\n & i\\le j,\\\\[2ex]\n(\\mathbf M^{-1})_{ji}, & i>j,\n\\end{cases}",
+      "format": "latex_environment",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "5d85e6b0d6c8480f8b4dc475b8efc4639d9cb4795004534725f152327b080882": {
+      "baseline_line": 325,
+      "reference": "\\displaystyle I_{K}(A_{K}^{n})=\n      \\bigl(x_{1}^{\\,|K|}-x_{1},\\;x_{2}^{\\,|K|}-x_{2},\\;\\dots ,\n            x_{n}^{\\,|K|}-x_{n}\\bigr),\\qquad\n      A_{K}^{n}\\text{ is not irreducible when }|K|<\\infty.",
+      "format": "math_and_prose",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "8f2e4817fdfb117f3a4490846c8292aeb5bb2f23df8f2f89551953a74e168b28": {
+      "baseline_line": 327,
+      "reference": "\\displaystyle \nf^{-1}(y)=\\sqrt[3]{\\frac{y}{2}+\\sqrt{\\frac{y^{2}}{4}-1}}\n          +\\sqrt[3]{\\frac{y}{2}-\\sqrt{\\frac{y^{2}}{4}-1}}",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "c36dcea8ccccf0f805d00954ed1b132930e0de34ad2e2b0caaa82b4598c013df": {
+      "baseline_line": 333,
+      "reference": "\\,I(p,n)=\\frac{2\\pi}{3}\\Big[(1-p+p)^{n}\n+(1-p+p e^{2\\pi i/3})^{n}\n+(1-p+p e^{4\\pi i/3})^{n}\\Big]",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "acb946ed942d9212ff1bf490783fdba61a1a303480d85feb4100c476fcacc33e": {
+      "baseline_line": 348,
+      "reference": "\\displaystyle \\Re(q)<-\\alpha",
+      "format": "bare_math",
+      "parsed_expression": [
+        "\\Re(q) < -alpha"
+      ],
+      "comparisons": {
+        "run_artifacts/claude-judge/16k-5fa01e0b455c5189acd1/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": true
+        },
+        "run_artifacts/claude-judge/16k-8ff6b348d55f176e16cb/scores.jsonl": {
+          "answered": false,
+          "matched": false,
+          "judge_correct": false
+        },
+        "run_artifacts/claude-judge/16k-b9dbe7e5fbd9e19d1fc7/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": true
+        },
+        "run_artifacts/claude-judge/16k-149da630c4a34791a879/scores.jsonl": {
+          "answered": false,
+          "matched": false,
+          "judge_correct": false
+        }
+      }
+    },
+    "c51201dc0cecd998168cd9161348e24633140a9b39205fae2d54cc35c4f9eb01": {
+      "baseline_line": 359,
+      "reference": "\\; \\{(x,y)\\in\\mathbb R^2\\mid \\sin x>\\cos y+\\tfrac12\\cos ^2y\\}\\;",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "985dc83805ecbfd85066929c62c494624a64472d7249218c43f6cae35a425932": {
+      "baseline_line": 363,
+      "reference": "\\,x^{*}= \\bigl(A^{T}A+\\lambda^{*}\\, \\operatorname{diag}(1,1,0,0,0)\\bigr)^{-1}A^{T}b\\,",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "089c7a9b8764f659765cdbdd452fdb7a85c6ea79994e4ca08284e50a143e4dc4": {
+      "baseline_line": 368,
+      "reference": "\\;\nx\\;=\\;\n\\frac{a\\,(b-1)}\n     {(b-1)\\,W\\!\\Bigl(\\dfrac{1}{\\,b-1\\,}\n                \\exp\\!\\bigl(\\tfrac{1}{\\,b-1\\,}\\bigr)\\Bigr)-1}\n\\;",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "153f1c799b5dcc2d48a41c3fb9f894e7adff17c322fa6ea22d269cfbc94139b5": {
+      "baseline_line": 377,
+      "reference": "U(s)=\\frac{s^{2}+4}{s^{4}+2s^{2}+3}\\,Y(s)",
+      "format": "bare_math",
+      "parsed_expression": [
+        "Eq(U(s), (s**2 + 4)*Y(s)/(s**4 + 2*s**2 + 3))"
+      ],
+      "comparisons": {
+        "run_artifacts/claude-judge/16k-5fa01e0b455c5189acd1/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": false
+        },
+        "run_artifacts/claude-judge/16k-8ff6b348d55f176e16cb/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": true
+        },
+        "run_artifacts/claude-judge/16k-b9dbe7e5fbd9e19d1fc7/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": true
+        },
+        "run_artifacts/claude-judge/16k-149da630c4a34791a879/scores.jsonl": {
+          "answered": false,
+          "matched": false,
+          "judge_correct": false
+        }
+      }
+    },
+    "51e3dab1657bed0389319bb6f4c19a4112a502865d2e2f369641ac5c365a40fb": {
+      "baseline_line": 382,
+      "reference": "\\;\\lambda_j(k)=\\lambda_j - k^{2}\\,(V^{-1})_{j3}\\,V_{3j}+O(k^{4})\\;",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "f6bb017efc44ed1ffac7b5466596995d4ebf9aeeaa98411679121509e0aaa9bb": {
+      "baseline_line": 392,
+      "reference": "\\,\\bigl(3-\\bigl(\\frac{-1}{p}\\bigr)\\bigr)p^{2}\n        -\\bigl(2-\\bigl(\\frac{-1}{p}\\bigr)\\bigr)\\,",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "687a4d63acd254161f27aacc21234e7186e00b3e3da16e17b422ac5aad61de58": {
+      "baseline_line": 393,
+      "reference": "\\displaystyle \n\\int x\\sin (n_{1}x)\\sin (n_{2}x)\\,dx\n=\n\\frac12\\Bigg[\n\\frac{x\\sin\\!\\big((n_{1}-n_{2})x\\big)}{\\,n_{1}-n_{2}\\,}\n+\\frac{\\cos\\!\\big((n_{1}-n_{2})x\\big)}{(n_{1}-n_{2})^{2}}\n-\\frac{x\\sin\\!\\big((n_{1}+n_{2})x\\big)}{\\,n_{1}+n_{2}\\,}\n-\\frac{\\cos\\!\\big((n_{1}+n_{2})x\\big)}{(n_{1}+n_{2})^{2}}\n\\Bigg]+C\\;(n_{1}\\neq\\pm n_{2}) .",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "c21a44fbe45489df248804f7790b106f9f43178509a443a4a1c5e8dcf9e52c88": {
+      "baseline_line": 396,
+      "reference": "\\begin{aligned}\n\\frac{d}{dx}\\Bigl[\\frac{Z}{I-Z}\\Bigl(\\frac{Z}{I-Z}\\Bigr)^{T}\\Bigr]\n=&\\;\\Bigl[Z'(I-Z)^{-1}+Z(I-Z)^{-1}Z'(I-Z)^{-1}\\Bigr]\\,\n\\Bigl[Z(I-Z)^{-1}\\Bigr]^{T}\\\\[4pt]\n&\\;+\\;Z(I-Z)^{-1}\\,\n\\Bigl[Z'(I-Z)^{-1}+Z(I-Z)^{-1}Z'(I-Z)^{-1}\\Bigr]^{T},\n\\end{aligned}",
+      "format": "latex_environment",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "0da2e156100a489b7683063bfaa3735773a072c1da2b95636eaf4458227ed36e": {
+      "baseline_line": 397,
+      "reference": "\\,z_i = z_{i-1} - \\frac{y_j-y_k}{\\displaystyle\\sum_{m=j}^{k-1}x_m}\\,",
+      "format": "bare_math",
+      "parsed_expression": [
+        "Eq(z_i, z_{i-1} - (y_j - y_k)/Sum(x_m, (m, j, k - 1)))"
+      ],
+      "comparisons": {
+        "run_artifacts/claude-judge/16k-5fa01e0b455c5189acd1/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": true
+        },
+        "run_artifacts/claude-judge/16k-8ff6b348d55f176e16cb/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": true
+        },
+        "run_artifacts/claude-judge/16k-b9dbe7e5fbd9e19d1fc7/scores.jsonl": {
+          "answered": false,
+          "matched": false,
+          "judge_correct": false
+        },
+        "run_artifacts/claude-judge/16k-149da630c4a34791a879/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": true
+        }
+      }
+    },
+    "f7691ff83cfa8df86c99b2b3ea83d04f574257ac42a7bd678afbf98031eab5c3": {
+      "baseline_line": 400,
+      "reference": "\\displaystyle \n\\int \\psi^{\\,x^{\\phi/\\psi}}\\,dx\n   =x\\;{}_1F_{1}\\!\\Bigl(\\frac{\\psi}{\\phi}\\;\n         ;\\;1+\\frac{\\psi}{\\phi}\\;\n         ;\\;(\\ln\\psi)\\,x^{\\phi/\\psi}\\Bigr)+C",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "24f86847e4857fdb84a10169220493faf194a07e97dc88ff59b92daac3f3afb7": {
+      "baseline_line": 401,
+      "reference": "\\displaystyle\n\\text{Smooth coefficients alone do not guarantee }u\\text{ is smooth.  }u\\text{ becomes }C^\\infty \n\\text{ (up to the boundary for }t>0\\text{) only when the right\u2013hand side }f,\n\\text{ the initial datum }\\psi,\\text{ and the boundary datum }g\n\\text{ are themselves smooth and compatible. Otherwise }u\\text{ remains at most }C^{2,1}.",
+      "format": "math_and_prose",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "f3185cfa5e07aa6d099abbd581f26d60a2700cd14bfd5a6193b214b838aff988": {
+      "baseline_line": 407,
+      "reference": "\\operatorname{Bias}\\bigl(1/\\bar X\\bigr)=\\frac{1}{(n-1)\\lambda},\n\\qquad \n\\operatorname{Var}\\bigl(1/\\bar X\\bigr)=\\frac{n^{2}}{(n-1)^{2}(n-2)\\lambda^{2}}",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "11aade352ea9ae9cf41ae152874f1d7252b9e6b3e86ff0e2820ea0e2a04e6b18": {
+      "baseline_line": 408,
+      "reference": "x\\in\\big[\\max\\{0,-\\sqrt{1-y^{2}}\\},\\;\\min\\{1,\\sqrt{1-y^{2}}\\}\\big]",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "053e2153b077361b44d0001ec7c8d8eb684bd311a37f1f88ec73fcb09728ba58": {
+      "baseline_line": 414,
+      "reference": "\\;\n\\frac{\\partial P}{\\partial x_i}\n=\\iint_{(x-x_i)^2+(y-y_i)^2\\le\\delta}\n\\Bigl(\\frac{\\partial f}{\\partial x}+\\frac{\\partial f}{\\partial x_i}\\Bigr)\n\\,dx\\,dy\\;",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "fdc0ce00e8ad32cfdceedba5accd465b9ea6cf5acbb0f1be3781cfe93a1b7e8d": {
+      "baseline_line": 434,
+      "reference": "F(1.96)\\approx0.97",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "309147393168da45582cef9b8f9a230c16322b9df2e6e9ce84a1c8a40550f67d": {
+      "baseline_line": 443,
+      "reference": "Non-trivial examples exist.",
+      "format": "plain_text",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "aea750e589cbccaa41ba1fdf9cc2a5f7c041e7300ce8ef9e34d972a7f193680f": {
+      "baseline_line": 446,
+      "reference": "\\begin{cases}\n\\text{A scalar primitive }F(\\mathbf w)\\text{ exists iff }\\mathbf H=\\mathbf H^{T}.\\\\[4pt]\n\\text{If }\\mathbf H\\text{ is symmetric, then } \n\\displaystyle F(\\mathbf w)=\\frac12\\,\\mathbf w^{T}\\mathbf H\\,\\mathbf w-\\mathbf b^{T}\\mathbf w+C.\\\\[8pt]\n\\text{For a non\u2011symmetric }\\mathbf H\\text{ (as assumed), no such scalar }F\\text{ exists.}\n\\end{cases}",
+      "format": "latex_environment",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "3d649da2127992f53c4d46329ef9bf3dc5f88d9a80d4c8968e007734fc33a962": {
+      "baseline_line": 458,
+      "reference": "\\,d(F_{1},S)=\\sqrt{(x-3)^{2}+y^{2}+z^{2}}\\,",
+      "format": "bare_math",
+      "parsed_expression": [
+        "Eq(d(f_1, s), sqrt(y**2 + z**2 + (x - 3)**2))"
+      ],
+      "comparisons": {
+        "run_artifacts/claude-judge/16k-5fa01e0b455c5189acd1/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": false
+        },
+        "run_artifacts/claude-judge/16k-8ff6b348d55f176e16cb/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": true
+        },
+        "run_artifacts/claude-judge/16k-b9dbe7e5fbd9e19d1fc7/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": false
+        },
+        "run_artifacts/claude-judge/16k-149da630c4a34791a879/scores.jsonl": {
+          "answered": false,
+          "matched": false,
+          "judge_correct": false
+        }
+      }
+    },
+    "140c883160757a4089690a31ff1cb20cf4e858e298c8001352befdec5a4cd64e": {
+      "baseline_line": 471,
+      "reference": "(0,\\;1,\\;0)",
+      "format": "bare_math",
+      "parsed_expression": [
+        "(0, 1, 0)"
+      ],
+      "comparisons": {
+        "run_artifacts/claude-judge/16k-5fa01e0b455c5189acd1/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": false
+        },
+        "run_artifacts/claude-judge/16k-8ff6b348d55f176e16cb/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": false
+        },
+        "run_artifacts/claude-judge/16k-b9dbe7e5fbd9e19d1fc7/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": false
+        },
+        "run_artifacts/claude-judge/16k-149da630c4a34791a879/scores.jsonl": {
+          "answered": true,
+          "matched": false,
+          "judge_correct": false
+        }
+      }
+    },
+    "231d9449e431634d3da745a91cec21f252eae492fd03e5c40760b2aa75d7b75e": {
+      "baseline_line": 481,
+      "reference": "\\,x\\approx\\pm0.897539461280487\\,",
+      "format": "bare_math",
+      "parsed_expression": [],
+      "comparisons": {}
+    },
+    "a7385131c8a3290edf2bd58b04cda240e95ec2910d8e78b8710bdbd939506b80": {
+      "baseline_line": 493,
+      "reference": "No",
+      "format": "plain_text",
+      "parsed_expression": [],
+      "comparisons": {}
+    }
+  }
+}
