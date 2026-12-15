@@ -14,7 +14,12 @@ class EvalHistoryTests(unittest.TestCase):
         path = "owner/project/group-fit-attempt"
         remote = MagicMock(group="group", job_type="sft", path=path.split("/"))
         history = []
-        remote.scan_history.side_effect = lambda keys: [{POINT: point[POINT]} for point in history]
+        def scan(keys, use_cache=True):
+            self.assertFalse(use_cache)
+            return [{}, *({POINT: point[POINT]} for point in history)]
+
+        remote.scan_history = scan
+        remote.history.return_value = []  # Older points can be absent from a sample.
         row = {"source_id": "math/dev", "decoding_profile": "greedy", "draws": 10, "eligible": 8,
                "correct": 4, "accuracy": .5}
         points = [history_row("score", step, str(step), [row], "panel") for step in (224, 100)]
@@ -33,6 +38,20 @@ class EvalHistoryTests(unittest.TestCase):
             remote.group = "unrelated"
             with self.assertRaisesRegex(ValueError, "outside"):
                 publish_run(path, "group", points, Path(tmp))
+
+    def test_recent_history_confirms_upload_while_full_scan_lags(self):
+        path = "owner/project/group-fit-attempt"
+        remote = MagicMock(group="group", job_type="sft", path=path.split("/"))
+        remote.scan_history = lambda keys: []  # Earlier W&B client without a disk cache.
+        point = history_row("score", 224, "final", [], "panel")
+        remote.history.side_effect = [[], [], [point], [point]]
+        with TemporaryDirectory() as tmp, patch("wandb.Api") as api, patch("wandb.init") as start, \
+                patch("meftune.orchestration.eval_history.sleep") as wait:
+            api.return_value.run.return_value = remote
+            for _ in range(2):
+                publish_run(path, "group", [point], Path(tmp))
+            start.return_value.__enter__.return_value.log.assert_called_once_with(point)
+            wait.assert_called_once()
 
     def test_external_score_routes_only_matching_checkpoints_and_correct_generation(self):
         entity = "owner"

@@ -2,6 +2,7 @@
 
 import argparse
 import fcntl
+import inspect
 import json
 import os
 import re
@@ -70,13 +71,19 @@ def publish_run(path, group, rows, directory):
     with (directory / "eval-history.lock").open("ab") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
 
-        def observed():
+        def observed(wanted):
             remote = wandb.Api(timeout=30).run(path)
             if remote.group != group or remote.job_type != "sft" or list(remote.path) != path.split("/"):
                 raise ValueError("Refusing to write outside the recorded SFT run")
-            return {row[POINT] for row in remote.scan_history(keys=[POINT])}
+            # Sampled history can expose a recent upload before the full scan has caught up.
+            seen = {row.get(POINT) for row in remote.history(keys=[POINT], pandas=False)}
+            if not wanted <= seen:
+                # Older W&B clients scan directly and have no local history-cache option.
+                options = {"use_cache": False} if "use_cache" in inspect.signature(remote.scan_history).parameters else {}
+                seen.update(row.get(POINT) for row in remote.scan_history(keys=[POINT], **options))
+            return seen
 
-        existing = observed()
+        existing = observed({r[POINT] for r in rows})
         pending = [r for r in sorted(rows, key=lambda r: r[AXIS]) if r[POINT] not in existing]
         if not pending:
             return
@@ -89,11 +96,14 @@ def publish_run(path, group, rows, directory):
                 # W&B appends after training history. The custom axis carries the original optimizer step.
                 run.log(row)
         expected = {r[POINT] for r in pending}
-        for _ in range(6):
-            if expected <= observed():
+        for delay in (0, 2, 4, 8, 16, 30):
+            if delay:
+                sleep(delay)
+            missing = expected - observed(expected)
+            if not missing:
                 return
-            sleep(3)
-        raise RuntimeError("W&B has not confirmed all evaluation history rows; retry publication")
+        raise RuntimeError(f"W&B sync finished for {path}. History readback is still pending for "
+                           f"{', '.join(sorted(missing))}. Retry publication from the saved evaluation.")
 
 
 def publish_evaluation(workspace, stage, training_workspaces=(), entity=None):
