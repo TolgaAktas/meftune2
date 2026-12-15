@@ -1,6 +1,25 @@
-# What the original MEFTune sweeps tell us about tying strength
+# What the original MEFTune sweeps tell us about noise and tying strength
 
 The old project found a tradeoff worth testing on Nemotron. At fixed noise strength, stronger hidden-state L2 tying raised training entropy across three Alpaca runs. Accuracy peaked at the weakest of the three settings. The setting transferred to Nemotron still trailed plain SFT. Our experiment uses a different base model, ties vocabulary logits and calibrates weights from gradients, so the old results suggest comparisons to run rather than numerical weights to adopt. The tables below transcribe the original project's reports at commit `b2a3b3c`. [Old sweep and selection results](https://github.com/TolgaAktas/meftune/blob/b2a3b3c94fd1026c8489be7daf52294574532465/docs/ONBOARDING.md#L275-L345)
+
+## How much noise reaches a Nemotron token?
+
+The old long-form recipe changed the noise rule as well as its multiplier. Our length-scaled noise draws each embedding coordinate uniformly from ±α/√(Ld), where L is the rendered document length and d is the embedding width. The root-mean-square (RMS) length of the noise vector added to one eligible token in one view is **α/√(3L)**. A four-times-longer example gets half the perturbation per token. The old fixed-reference recipe used **α = 10 and L_ref = 512**, giving **0.2552** at every document length. The values below use the first 25,000 examples in the frozen Nemotron tuning order, totaling 121,891,938 tokens. [Current noise implementation](../../../src/meftune/objectives/noise.py) · [Frozen tuning membership](../memberships/tune.parquet) · [Old noise calculation](https://github.com/TolgaAktas/meftune/blob/b2a3b3c94fd1026c8489be7daf52294574532465/docs/noise-geometry-experiments.md#L26-L38)
+
+| Document length | One-view RMS at α = 5 | One-view RMS at α = 10 | Length-scaled α needed to reach 0.2552 |
+|---|---:|---:|---:|
+| 1,238 (10th percentile of examples) | 0.0820 | 0.1641 | 15.5 |
+| 3,497 (median example) | 0.0488 | 0.0976 | 26.1 |
+| 7,448 (median length seen by a token) | 0.0334 | 0.0669 | 38.1 |
+| 13,499 (95th percentile of examples) | 0.0248 | 0.0497 | 51.3 |
+| 16,384 (configured cap) | 0.0226 | 0.0451 | 56.6 |
+
+Two checks connect those units to our actual runs.
+
+- **Realized perturbation during training.** Across the full 50k membership the formula predicts a pooled token RMS of 0.04133 at α = 5 before masking and rounding. Both completed 4B runs, NEFTune α = 5 and MEFTune JSD α = 5, logged **0.04134**. For each final training attempt, sum the squared perturbations after BF16 addition and divide by the sum of noised coordinates over all 23 logging windows through step 224. Multiply that ratio by the embedding width (2,560) before taking the square root. [Training metrics](../../../src/meftune/training/sft/metrics.py) · [Registered run IDs](../sft_queue.yaml)
+- **Size relative to a clean embedding.** We sampled 4,096 token positions uniformly without replacement from the 25k prefix (NumPy default RNG, seed 17), excluded the three end-of-text and chat boundary IDs 248044–248046, and retained 4,093 positions. For each, we divided the predicted per-token RMS by the L2 norm of its actual base embedding in Qwen3.5-4B-Base revision `1001bb4d826a52d1f399e183466143f4da7b741b`. Under length scaling the median ratio was **4.9% at α = 5**, **9.7% at α = 10**, and **29.2% at α = 30**. The legacy fixed-reference rule would give **36.9%** on these same positions. The middle 80% spanned **3.3–8.7%** at α = 5, **19.5–52.3%** at α = 30, and **30.2–44.4%** under the legacy rule. These ratios describe input perturbations at initialization. [Pinned base model](https://huggingface.co/Qwen/Qwen3.5-4B-Base/tree/1001bb4d826a52d1f399e183466143f4da7b741b)
+
+**Proposed range check.** On the same 25k Nemotron examples, use length-scaled α ∈ {5, 15, 30} and one fixed-reference anchor (α = 10 at reference 512, or equivalently α = 14.14 at our reference 1,024). Length-scaled α ≈ 31 matches the old pooled RMS on this corpus, while still perturbing shorter documents more and longer documents less. Use the same tying loss and λ for an α comparison, then vary λ at a fixed α to measure the effect of tying. Include a two-noisy-view, λ = 0 control at the shortlisted α. Keep α = 5 as the low anchor and compare final benchmark accuracy, answer coverage and entropy. The old NEFTune-only 20k experiment reported MATH-500 scores of 77.8% with length scaling and 76.6% with fixed-reference scaling. Stronger delivered noise deserves a test in the paired method, but its benefit remains an empirical question. [Current sweep settings](../../../configs/sweeps/nemotron_4b.yaml) · [Configured reference length](../../../configs/sweeps/nemotron_calibration.yaml) · [Old scaling comparison](https://github.com/TolgaAktas/meftune/blob/b2a3b3c94fd1026c8489be7daf52294574532465/docs/ONBOARDING.md#L376-L388)
 
 ## Where changing only the weight made a difference
 
