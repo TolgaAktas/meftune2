@@ -86,8 +86,9 @@ class ClaudeJudgeTest(unittest.TestCase):
                  patch.dict(os.environ, {"ANTHROPIC_API_KEY": "from-environment"}), \
                  patch("sys.stdin.isatty", return_value=True), patch("getpass.getpass", return_value="from-terminal") as prompt, \
                  contextlib.redirect_stdout(io.StringIO()):
-                with patch("sys.argv", argv), self.assertRaises(SystemExit):
+                with patch("sys.argv", argv), contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
                     judge.main()
+                self.assertIn("1 unfinished verdict. Rerun with --retry-capped-at 4096", err.getvalue())
                 prompt.assert_not_called()
                 self.assertEqual(calls[0][2], "from-environment")
                 with patch("sys.argv", argv + ["--prompt-for-key", "--retry-capped-at", "4096"]):

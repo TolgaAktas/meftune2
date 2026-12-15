@@ -149,6 +149,19 @@ def summarize(panel, scores):
     return rows, summary
 
 
+def retry_hint(scores):
+    caps = [r["judge_max_output_tokens"] for r in scores.values()
+            if r["correct"] is None and r["judge_finish_reason"] == "length"
+            and r["judge_max_output_tokens"]]
+    if not caps:
+        return "Inspect the latest NeMo log and rerun to retry unfinished verdicts."
+    next_cap = max(4096, 2 * max(caps))
+    noun = "verdict" if len(caps) == 1 else "verdicts"
+    return (f"Claude reached its output limit on {len(caps)} unfinished {noun}. "
+            f"Rerun with --retry-capped-at {next_cap} to allow a longer verdict. "
+            "Add --prompt-for-key to enter a key at a hidden terminal prompt.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path(__file__).with_suffix(".yaml"))
@@ -178,8 +191,11 @@ def main():
     print(json.dumps({"samples": len(panel), "routes": dict(Counter(r["route"] for r in panel.values())),
                       "model": model, "workspace": str(work)}), flush=True)
     if args.dry_run:
-        _, summary = summarize(panel, collect(work, panel))
+        scores = collect(work, panel)
+        _, summary = summarize(panel, scores)
         print(f"{summary['judge_unresolved']} of {len(panel)} rows still need a verdict.")
+        if scores and summary["judge_unresolved"]:
+            print(retry_hint(scores))
         return
     work.mkdir(exist_ok=True, parents=True)
     with (work / "judge.lock").open("a") as lock:
@@ -195,7 +211,7 @@ def main():
                 if not args.prompt_for_key:
                     key = os.getenv("ANTHROPIC_API_KEY")
                 if key:
-                    print("Using ANTHROPIC_API_KEY from the environment.", flush=True)
+                    print("Using ANTHROPIC_API_KEY from the environment. No key entry is needed.", flush=True)
                 else:
                     if not sys.stdin.isatty():
                         parser.exit(1, "Open an interactive terminal for the hidden key prompt.\n")
@@ -227,7 +243,7 @@ def main():
         write_json(work / "summary.json", summary)
         print(json.dumps(summary), flush=True)
         if rc or summary["judge_unresolved"]:
-            parser.exit(1, "Incomplete judge output. Inspect the latest NeMo log and rerun to retry unfinished verdicts.\n")
+            parser.exit(1, f"Incomplete judge output. {retry_hint(scores)}\n")
         tracking = cfg["tracking"]
         os.environ["WANDB_BASE_URL"] = tracking["base_url"]
         stage = f"claude_judge_{args.variant}" + (f"_pilot_{len(panel)}" if args.limit else "")
