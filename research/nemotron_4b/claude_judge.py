@@ -21,6 +21,7 @@ RUNTIME = ARTIFACTS / "runtime/bin/python"
 REVISION = "b123c1ac994f105a0624c099725229bfd1fd19d8"
 ENDPOINT = "https://api.anthropic.com/v1/"
 EFFORT_LEVELS = ("low", "medium", "high", "xhigh", "max")
+FINAL_ANSWER_METRICS = ("accuracy_on_final_answers", "correct_final_answers", "final_answers", "final_answer_coverage")
 VERDICT = re.compile(r"\s*Judge?ment:\s*(Yes|No)[.!]?\s*", re.IGNORECASE)
 
 
@@ -138,17 +139,22 @@ def summarize(panel, scores):
     for sid, sample in panel.items():
         rows.append(scores.get(sid, {**sample, "correct": None, "judgement": None}))
     eligible = [r for r in rows if r["symbolic_grade"] != "invalid_reference"]
+    answered = [r for r in rows if r["predicted_answer"]]
     resolved = sum(r["correct"] is not None for r in rows)
     summary = {
         "samples": len(rows), "judge_unresolved": len(rows) - resolved,
         "correct": sum(r["correct"] is True for r in rows),
-        "no_final_answer": sum(r["route"] == "no_final_answer" for r in rows),
+        "final_answers": len(answered), "final_answer_coverage": len(answered) / len(rows),
+        "no_final_answer": len(rows) - len(answered),
         "length_limited_with_final": sum(r["candidate_finish_reason"] == "length" and bool(r["predicted_answer"]) for r in rows),
         "exact_match": sum(r["route"] == "exact_match" for r in rows),
         "symbolic_eligible": len(eligible),
         "symbolic_correct": sum(r["symbolic_grade"] == "correct" for r in eligible),
     }
     if resolved == len(rows):
+        correct_answered = sum(r["correct"] is True for r in answered)
+        summary["correct_final_answers"] = correct_answered
+        summary["accuracy_on_final_answers"] = correct_answered / len(answered) if answered else None
         summary["panel_accuracy"] = summary["correct"] / len(rows)
         if eligible:
             summary["accuracy_on_symbolic_eligible"] = sum(r["correct"] for r in eligible) / len(eligible)
@@ -266,12 +272,22 @@ def main():
         print(json.dumps(summary), flush=True)
         if rc or summary["judge_unresolved"]:
             parser.exit(1, f"Incomplete judge output. {retry_hint(scores, retry_cap)}\n")
+        accuracy = summary["accuracy_on_final_answers"]
+        display = f"{accuracy:.2%}" if accuracy is not None else "undefined"
+        print(f"Accuracy when a final answer was present: {display} "
+              f"({summary['correct_final_answers']}/{summary['final_answers']}). "
+              f"Final-answer coverage: {summary['final_answers']}/{summary['samples']} "
+              f"({summary['final_answer_coverage']:.2%}).", flush=True)
         tracking = cfg["tracking"]
         os.environ["WANDB_BASE_URL"] = tracking["base_url"]
         stage = f"claude_judge_{args.variant}" + (f"_pilot_{len(panel)}" if args.limit else "")
-        endpoint = {"source_id": "nemotron", "decoding_profile": f"{model}-{effort}" if effort else model, **summary}
-        point = history_row(stage, tracking["step"], tracking["checkpoint"], [endpoint], panel_id)
-        publish_run(tracking["run"], tracking["group"], [point], work / "tracking")
+        endpoint = {"source_id": "nemotron", "decoding_profile": f"{model}-{effort}" if effort else model}
+        # Keep the historical panel metrics' point ID stable when backfilling saved verdicts.
+        primary = {key: summary[key] for key in FINAL_ANSWER_METRICS}
+        diagnostics = {key: value for key, value in summary.items() if key not in primary}
+        points = [history_row(stage, tracking["step"], tracking["checkpoint"], [{**endpoint, **metrics}], panel_id)
+                  for metrics in (primary, diagnostics)]
+        publish_run(tracking["run"], tracking["group"], points, work / "tracking")
         print(f"Published checkpoint {tracking['step']} to {tracking['run']}", flush=True)
 
 

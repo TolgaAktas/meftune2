@@ -56,6 +56,17 @@ class ClaudeJudgeTest(unittest.TestCase):
             _, counts = judge.summarize(panel, judge.collect(root, panel))
             self.assertEqual(counts["judge_unresolved"], 4)
             self.assertNotIn("panel_accuracy", counts)
+            self.assertNotIn("accuracy_on_final_answers", counts)
+            self.assertEqual(counts["final_answer_coverage"], 3 / 4)
+
+    def test_no_final_answers_has_zero_coverage_and_undefined_accuracy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            empty = judge.load_panel(predictions(Path(tmp) / "panel"), "16k", None)["empty"]
+            _, summary = judge.summarize({"empty": empty}, {"empty": {**empty, "correct": False}})
+            self.assertEqual(summary["final_answer_coverage"], 0)
+            self.assertEqual(summary["correct_final_answers"], 0)
+            self.assertIsNone(summary["accuracy_on_final_answers"])
+            self.assertEqual(summary["panel_accuracy"], 0)
 
     def test_explicit_prompt_and_larger_cap_for_one_unfinished_verdict(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -223,6 +234,10 @@ class ClaudeJudgeTest(unittest.TestCase):
                 self.assertFalse(body.get("tools"))
             summary = json.loads(next(root.rglob("summary.json")).read_text())
             self.assertEqual(summary["panel_accuracy"], 0.5)
+            self.assertEqual(summary["accuracy_on_final_answers"], 2/3)
+            self.assertEqual(summary["correct_final_answers"], 2)
+            self.assertEqual(summary["final_answers"], 3)
+            self.assertEqual(summary["final_answer_coverage"], 3/4)
             self.assertEqual(summary["accuracy_on_symbolic_eligible"], 1/3)
             self.assertEqual(summary["length_limited_with_final"], 1)
             self.assertEqual(summary["extended_cap_rows"], 1)
