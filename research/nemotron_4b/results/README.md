@@ -2,6 +2,8 @@
 
 The [analysis of the original MEFTune sweeps](LEGACY_SWEEPS.md) records the weights that ran on Alpaca and Nemotron, their accuracy and entropy, and how the old loss-value calibration compares with our gradient calibration.
 
+The [proposed 25k-example sweep](../SWEEP_25K.md) uses these measurements to select three noise levels, test tying at a fixed noise level, and price the matched controls on one eight-B300 host.
+
 The [experiment results workbook](../../../outputs/01a275b3-433d-7b92-9a48-0f563f359961/Experiment%20results.xlsx) records completed training runs, development and public benchmark scores, and the calibration measurements. The Evaluations tab joins scores by training run and optimizer step. Generation budget, benchmark, scorer and population label the columns. Correct counts and denominators follow the score columns. A regrade of saved predictions appears beside the other scores for its checkpoint. The publisher keeps the individual measurements and protocol notes in the hidden Evaluation records tab.
 
 On 14 December 2026, eight B300 GPUs calibrated 72 configurations on the original pinned Qwen3.5 base checkpoints. Each GPU independently handled three cells per model. Each cell used eight ordered training examples, with no optimizer updates. The same examples rendered to 7,874, 1,390, 5,132, 3,975, 7,027, 2,393, 2,723 and 11,562 tokens on each model. Their token IDs matched across the three tokenizers. We used two independently noised views with seed 17, BF16, the production attention kernels, 128-row output-head chunks and non-reentrant decoder-layer recomputation in evaluation mode.
