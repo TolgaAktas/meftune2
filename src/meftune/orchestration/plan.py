@@ -91,6 +91,13 @@ def validate_stage(stage: StageConfig, models: list[ModelConfig]) -> None:
         if stage.kind in {"sft", "rl", "infer"} and stage.kind not in model.supported_stages:
             raise ConfigError(f"{path}.inputs: model '{model.source}' does not support {stage.kind}")
     if isinstance(stage, SFT):
+        if stage.checkpoints.get("final_eval_only"):
+            opts = stage.sft_config
+            if opts.get("save_strategy") != "no" or stage.convergence_every_steps or opts.get("eval_strategy", "no") != "no":
+                raise ConfigError(f"{path}: final-evaluation-only tuning requires disabling periodic saves and evaluation")
+            ds = opts.get("deepspeed") or {}
+            if not isinstance(ds, dict) or ds.get("zero_optimization", {}).get("stage", 0) not in (0, 1, 2) or opts.get("fsdp"):
+                raise ConfigError(f"{path}: temporary weights require replicated parameters (CPU, DDP or ZeRO 0–2)")
         keep = stage.checkpoints.get("native", {}).get("s3_keep_last")
         if keep is not None and (type(keep) is not int or keep < 1):
             raise ConfigError(f"{path}.checkpoints.native.s3_keep_last: expected a positive integer or null")
@@ -328,6 +335,12 @@ def build_plan(config: ExperimentConfig) -> RunPlan:
         for name, kind in outputs.items():
             origin = models[0] if models and kind in {"model", "checkpoint_index"} else None
             available[f"stage://{stage.id}/{name}"] = _Reference(kind, stage.id, model=origin)
+
+    for fit in stages:
+        if fit.kind == "sft" and fit.settings["checkpoints"].get("final_eval_only"):
+            decoders = {s.id for s in stages if s.kind == "infer" and fit.id in s.dependencies}
+            if not any(s.kind == "evaluate" and decoders.intersection(s.dependencies) for s in stages):
+                raise ConfigError(f"{fit.id}: temporary tuning weights require downstream decoding and scoring")
 
     payload = {
         "schema_version": 1,

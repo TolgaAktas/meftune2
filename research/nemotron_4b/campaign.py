@@ -36,7 +36,7 @@ def campaign(bindings_path, study_root, common, trial_only, sweep_file):
                 overrides.append(f"artifacts.{name}.{field}={json.dumps(bindings[name][field])}")
         return overrides
 
-    trial = compose_experiment("registered_trial", [
+    trial = compose_experiment("registered_tuning_final_only", [
         *common, *trial_only, *bound({"tune": "tune", "dev": "development"})
     ])
     final_inputs = bound({"train": "full_sft", "dev": "development"})

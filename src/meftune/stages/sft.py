@@ -135,6 +135,7 @@ class SFTStageTrainer:
             objective=cfg.objective,
             chunk_size=cfg.head_chunk_rows,
         )
+        evaluation_only = cfg.checkpoints.get("final_eval_only", False)
         from meftune.training.sft.metrics import Metrics
 
         model_binding = next(iter(inputs.bindings.get("model", [])), {})
@@ -193,7 +194,7 @@ class SFTStageTrainer:
             name = f"{step:012d}/job.json"
             return (sealed_base / name).is_file() or (queue_base / name).is_file()
 
-        if trainer.is_world_process_zero():
+        if trainer.is_world_process_zero() and not evaluation_only:
             store_root = getattr(context, "store_root", None) or str(workspace.parents[3])
             queue = CheckpointQueue(
                 queue_base,
@@ -240,7 +241,7 @@ class SFTStageTrainer:
                         write_json(workspace / "metrics/distributed.json", observed)
 
             trainer.add_callback(RecordEngine())
-        if getattr(context, "spot_warnings", False):
+        if getattr(context, "spot_warnings", False) and not evaluation_only:
             from transformers import TrainerCallback
 
             class WarningSave(TrainerCallback):
@@ -259,7 +260,7 @@ class SFTStageTrainer:
                     return control
 
             trainer.add_callback(WarningSave())
-        trainer.checkpoint_handoff = handoff
+        trainer.checkpoint_handoff = None if evaluation_only else handoff
         entries = []
         try:
             recovered = getattr(context, "recovery", None)
@@ -273,7 +274,13 @@ class SFTStageTrainer:
             else:
                 result = trainer.train(resume_from_checkpoint=str(location) if native_resume else None)
             step = trainer.state.global_step
-            if (
+            if evaluation_only:
+                from meftune.artifacts.tuning_weights import export_for_evaluation
+
+                entry = export_for_evaluation(trainer, tokenizer, location, workspace, context, owner, step)
+                if entry is not None:
+                    entries.append(entry)
+            elif (
                 not (recovered and recovered["final"])
                 and not already_saved(step)
             ):
@@ -321,6 +328,7 @@ class SFTStageTrainer:
                     **result.metrics,
                     **convergence,
                     "step": step,
+                    "examples_per_epoch": len(dataset),
                     "parent": parent,
                     "validation_nll": nll,
                     "gpu_hours": hours,

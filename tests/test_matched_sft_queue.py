@@ -28,6 +28,8 @@ class MatchedQueueTests(unittest.TestCase):
             _, plan = sft_queue.matched_plan(queue, arm, common, root / "configs", control)
             fit = next(s.settings for s in plan.stages if s.kind == "sft")
             args = fit["sft_config"]
+            self.assertTrue(fit["checkpoints"]["final_eval_only"])
+            self.assertEqual((args["save_strategy"], args["eval_strategy"], fit["convergence_every_steps"]), ("no", "no", 0))
             self.assertEqual(8 * args["gradient_accumulation_steps"] * args["per_device_train_batch_size"], 224)
             if arm["objective"] == "meftune":
                 self.assertIn({"scheme": "neftune", **{k: arm[k] for k in ("loss", "alpha", "weight")}},

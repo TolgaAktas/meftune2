@@ -110,13 +110,16 @@ class PipelineSmokeTests(unittest.TestCase):
     def test_train_export_decode_grade(self):
         self.check_pipeline()
 
+    def test_final_eval_only_releases_weights_after_scoring(self):
+        self.check_pipeline(final_eval_only=True)
+
     @unittest.skipUnless(
         os.environ.get("MEFTUNE_TEST_CPU_VLLM_PYTHON"), "provide a vLLM CPU interpreter"
     )
     def test_train_export_and_grade_with_native_vllm(self):
         self.check_pipeline(cpu_engine=os.environ["MEFTUNE_TEST_CPU_VLLM_PYTHON"])
 
-    def check_pipeline(self, cpu_engine=None):
+    def check_pipeline(self, cpu_engine=None, final_eval_only=False):
         from test_curate import example
 
         with (
@@ -155,7 +158,9 @@ class PipelineSmokeTests(unittest.TestCase):
             fit.attention_backend = "eager"
             fit.wandb_enabled = False
             fit.inputs["validation"] = fit.inputs["data"]
-            fit.convergence_every_steps = 1
+            fit.convergence_every_steps = 0 if final_eval_only else 1
+            if final_eval_only:
+                fit.checkpoints["final_eval_only"] = True
             fit.convergence_panel_size = 2
             fit.sft_config = {
                 "use_cpu": True,
@@ -184,15 +189,27 @@ class PipelineSmokeTests(unittest.TestCase):
             self.assertEqual([s["status"] for s in ledger["stages"]], ["succeeded"] * 5)
             fit_metrics = read_output(ledger, fit.id, "metrics", "metrics.json")
             self.assertEqual(fit_metrics["step"], 2)
-            curve = read_output(ledger, fit.id, "metrics", "convergence.json")
-            self.assertTrue(curve["complete"])
-            self.assertEqual(curve["training_overlap"], 2)
-            self.assertEqual([p["examples"] for p in curve["points"]], [0, 3, 6])
-            self.assertGreater(
-                curve["points"][-1]["input_tokens"], curve["points"][1]["input_tokens"]
-            )
+            if final_eval_only:
+                self.assertFalse(list(run.rglob("convergence.json")))
+                self.assertFalse(list(run.rglob("checkpoint_jobs")))
+                self.assertFalse(list(run.rglob("optimizer.pt")))
+                self.assertEqual(fit_metrics["examples_per_epoch"], 6)
+            else:
+                curve = read_output(ledger, fit.id, "metrics", "convergence.json")
+                self.assertTrue(curve["complete"])
+                self.assertEqual(curve["training_overlap"], 2)
+                self.assertEqual([p["examples"] for p in curve["points"]], [0, 3, 6])
+                self.assertGreater(
+                    curve["points"][-1]["input_tokens"], curve["points"][1]["input_tokens"]
+                )
             index = read_output(ledger, fit.id, "checkpoint_index", "index.json")
             (checkpoint,) = index["checkpoints"]
+            if final_eval_only:
+                self.assertNotIn("native", checkpoint)
+                manifest = Path(checkpoint["model"]["manifest"])
+                self.assertTrue(manifest.is_file())
+                self.assertFalse((manifest.parent / "files").exists())
+                self.assertEqual(reconcile(run, retry_failed=False)["status"], "succeeded")
             predictions = read_output(ledger, decode.id, "predictions", "manifest.json")
             self.assertEqual(predictions["models"], [checkpoint["model"]["digest"]])
             self.assertEqual(predictions["rows"], 2)

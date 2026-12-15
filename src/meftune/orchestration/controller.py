@@ -191,5 +191,8 @@ def reconcile(run, *, retry_failed):
                 if tracking is not None:
                     tracking("stage/" + spec["id"], stage_summary(record, run))
         ledger["status"] = "succeeded"
+        from meftune.artifacts.tuning_weights import release_evaluated_weights
+
+        release_evaluated_weights(run, plan, ledger)
         write_json(run / "ledger.json", ledger)
         return ledger

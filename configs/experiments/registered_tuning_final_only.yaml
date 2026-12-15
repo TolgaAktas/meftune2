@@ -1,0 +1,11 @@
+# @package _global_
+defaults:
+  - registered_trial
+  - _self_
+_fit:
+  convergence_every_steps: 0
+  checkpoints:
+    final_eval_only: true
+  sft_config:
+    save_strategy: 'no'
+    eval_strategy: 'no'
