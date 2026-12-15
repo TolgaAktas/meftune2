@@ -103,6 +103,18 @@ Include answered-only accuracy, final-answer coverage and logged training entrop
 
 The [matched 4B queue](sft_queue.yaml) runs JSD, raw-logit L2 and the two remaining one-view NEFTune noise strengths in order. Each fit uses the plain-SFT roster, learning-rate schedule, effective batch of 224 and final greedy evaluation. The queue stores all four plans before launching the first fit. Replaying it checks their fingerprints and resumes from the per-stage ledgers. The W&B evaluation receipt identifies the training run and final step for each score.
 
+For each final checkpoint, use the following three evaluations with zero-shot chat, greedy decoding, tools disabled and a 16,384-token output allowance. Report the training entropy alongside the scores. The same frozen prompts and extraction rules apply to every arm.
+
+| Evaluation population | Scorer | Report |
+| --- | --- | --- |
+| 512 held-out Nemotron SFT prompts | NeMo math judge with Claude Fable 5.2 at `xhigh` | Accuracy among responses with a final answer, final-answer coverage and all-prompt accuracy |
+| 1,319 GSM8K test prompts | lm-evaluation-harness GSM8K strict-match and flexible-extract | Both accuracies with the full 1,319 denominator |
+| 500 MATH-500 test prompts | lm-evaluation-harness last-box extraction and Math-Verify equivalence | Accuracy over all 500 problems |
+
+For the public benchmarks, grade the final section after the last closing reasoning marker, as in the archived plain-SFT evaluation. A missing final section earns zero. The [public benchmark runner](public_benchmarks.py) uses the plain-SFT panel and decoder configuration, verifies the final checkpoint and prompt identities, saves per-example scores, and publishes at the final step on the training W&B run. Its receipt allows publication retries to reuse completed generations. The CPU judge consumes saved Nemotron final predictions independently of GPU scheduling.
+
+The matched screen uses these public sets for transfer monitoring. Once their scores inform an experiment choice, reserve a fresh evaluation set for an independent confirmation claim. The earlier five-shot GSM8K protocol uses different prompts.
+
 From the repository root, run the CPU environment setup once on a new machine with `uv` installed, then preview or run the judge. The project Python environment supplies the controller and W&B. The isolated environment supplies the pinned NeMo Skills math judge.
 
 ```sh

@@ -67,9 +67,8 @@ def main():
         spec = importlib.util.spec_from_file_location("eval_history", args.publisher)
         publisher = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(publisher)
-        publish_evaluation = publisher.publish_evaluation
     else:
-        from meftune.orchestration.eval_history import publish_evaluation
+        from meftune.orchestration import eval_history as publisher
     queue = yaml.safe_load(args.queue.read_text())
     control = read(args.control / "plan.json")
     if (args.control.name != queue["control"] or control["fingerprint"] != queue["control_fingerprint"]
@@ -107,10 +106,16 @@ def main():
                 raise RuntimeError(f"Incomplete pipeline for {name}")
             receipt = args.workspace / (name + ".evaluation.json")
             if not receipt.exists():
-                posted = publish_evaluation(run, "score", entity=queue["entity"])
+                posted = publisher.publish_evaluation(run, "score", entity=queue["entity"])
                 if len(posted) != 1 or list(posted.values()) != [[queue["expected_step"]]]:
                     raise RuntimeError(f"Unexpected W&B publication for {name}: {posted}")
                 write_json(receipt, posted)
+            if queue.get("public_reference"):
+                if __package__:
+                    from .public_benchmarks import evaluate
+                else:
+                    from public_benchmarks import evaluate
+                evaluate(run, args.control.parent / queue["public_reference"], publisher, queue["entity"])
             print(f"Completed {name}", flush=True)
 
 
