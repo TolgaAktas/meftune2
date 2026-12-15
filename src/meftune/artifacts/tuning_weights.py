@@ -27,15 +27,19 @@ def export_for_evaluation(trainer, tokenizer, source, workspace, context, owner,
         return {"step": step, "final": True, "model": asdict(ref)}
 
 
-def release_evaluated_weights(run, plan, ledger):
+def release_evaluated_weights(run, plan, ledger, *, public_checkpoint=None):
     if ledger["status"] != "succeeded":
         return
     for spec in plan["stages"]:
         if spec["kind"] != "sft" or not spec["settings"]["checkpoints"].get("final_eval_only"):
             continue
+        if spec["settings"]["checkpoints"].get("public_reference") and public_checkpoint is None:
+            continue
         record = next(s for s in ledger["stages"] if s["id"] == spec["id"])
         _, stage = load_ref(ArtifactRef(**record["manifest"]))
         ref = ArtifactRef(**stage["outputs"]["final_model"])
+        if public_checkpoint is not None and public_checkpoint != ref.digest:
+            raise ValueError("Public scores belong to another checkpoint")
         _, doc = load_ref(ref)
         attempt = record["attempts"][-1]["attempt_id"]
         workspace = (run / record["path"] / "attempts" / attempt).resolve()

@@ -103,9 +103,9 @@ Include answered-only accuracy, final-answer coverage and logged training entrop
 
 The [matched 4B queue](sft_queue.yaml) runs JSD, raw-logit L2 and the two remaining one-view NEFTune noise strengths in order. Each fit uses the plain-SFT roster, learning-rate schedule, effective batch of 224 and final greedy evaluation. The queue stores all four plans before launching the first fit. Replaying it checks their fingerprints and resumes from the per-stage ledgers. The W&B evaluation receipt identifies the training run and final step for each score.
 
-The remaining 50,000-example tuning trials use one final Nemotron development evaluation to select the recipe. Each trial trains on its full roster, measures the final validation NLL and exports weights on the training host just long enough to decode the 512 development prompts. Once scoring succeeds, the controller removes the local weights. The trial saves predictions, scores, training entropy and the final model digest. It skips recovery checkpoints, convergence probes and public benchmarks. An interruption during training restarts that trial from the base model.
+Each remaining 50,000-example tuning trial trains on its full roster, measures its final validation NLL and exports final weights locally for decoding. It skips intermediate saves and convergence probes. The controller keeps the temporary weights until the Nemotron predictions are committed and the public benchmark scores have been published for the same checkpoint. It then removes the weights. Predictions, per-example scores, training entropy and the model digest are retained. An interruption during training restarts the trial from the base model.
 
-For the full-data training checkpoints, use the following three evaluations with zero-shot chat, greedy decoding, tools disabled and a 16,384-token output allowance. Report the training entropy alongside the scores. The same frozen prompts and extraction rules apply to every arm.
+For the final weights of every matched tuning trial and each full-data training run, use the following three evaluations with zero-shot chat, greedy decoding, tools disabled and a 16,384-token output allowance. Report the training entropy alongside the scores. The same frozen prompts and extraction rules apply to every arm.
 
 | Evaluation population | Scorer | Report |
 | --- | --- | --- |
@@ -125,7 +125,7 @@ python -m research.nemotron_4b.public_benchmarks --entity tolgaaktas \
   "$FULL_TRAINING_WORKSPACE"
 ```
 
-The plain 50k baseline also has historical public-test scores. Use the held-out Nemotron panel to choose parameters across the matched sweep. The earlier five-shot GSM8K protocol uses different prompts.
+The plain 50k baseline also has historical public-test scores. Compare the three final evaluations across the matched sweep. If public-test performance influences the recipe choice, use fresh data for independent confirmation. The earlier five-shot GSM8K protocol uses different prompts.
 
 From the repository root, run the CPU environment setup once on a new machine with `uv` installed, then preview or run the judge. The project Python environment supplies the controller and W&B. The isolated environment supplies the pinned NeMo Skills math judge.
 

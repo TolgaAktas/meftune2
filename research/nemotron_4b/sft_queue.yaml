@@ -2,6 +2,7 @@
 experiment: registered_plain_sft
 control: plain-sft-qwen35-4b-nemotron-50k-b224-v1
 final_eval_only: true
+public_reference: plain-sft-qwen35-4b-nemotron-50k-b224-v1-public-chat-v1
 control_fingerprint: f04e54e054fa08337951efb8cf3332e236a9bd52ddf4860e044dff86ee320ba8
 effective_batch: 224
 expected_step: 224

@@ -32,6 +32,8 @@ def matched_plan(queue, arm, common, config_dir, control):
     if evaluation_only:
         overrides.extend(["++_fit.checkpoints.final_eval_only=true", "_fit.sft_config.save_strategy=no",
                           "_fit.convergence_every_steps=0", "++_fit.sft_config.eval_strategy=no"])
+        if queue.get("public_reference"):
+            overrides.append(f"++_fit.checkpoints.public_reference={queue['public_reference']}")
     cfg = compose_experiment(queue["experiment"], overrides, config_dir)
     cfg.tracking.name_prefix = "SFT tuning"
     cfg.tracking.name_suffixes = ["Nemotron Math 50k"]
@@ -52,6 +54,8 @@ def matched_plan(queue, arm, common, config_dir, control):
     settings["sft_config"].update(per_device_train_batch_size=arm["microbatch"], gradient_accumulation_steps=accum)
     if evaluation_only:
         settings["checkpoints"]["final_eval_only"] = True
+        if queue.get("public_reference"):
+            settings["checkpoints"]["public_reference"] = queue["public_reference"]
         settings["convergence_every_steps"] = 0
         settings["sft_config"].update(save_strategy="no", eval_strategy="no")
     expected["tracking"].update({k: getattr(cfg.tracking, k) for k in ("name_prefix", "name_suffixes", "tags")})
@@ -118,6 +122,15 @@ def main():
                 if len(posted) != 1 or list(posted.values()) != [[queue["expected_step"]]]:
                     raise RuntimeError(f"Unexpected W&B publication for {name}: {posted}")
                 write_json(receipt, posted)
+            if queue.get("public_reference"):
+                from meftune.artifacts.tuning_weights import release_evaluated_weights
+                if __package__:
+                    from .public_benchmarks import evaluate
+                else:
+                    from public_benchmarks import evaluate
+                result = evaluate(run, args.control.parent / queue["public_reference"], publisher, queue["entity"])
+                release_evaluated_weights(run, read(run / "plan.json"), read(run / "ledger.json"),
+                                          public_checkpoint=result["checkpoint"])
             print(f"Completed {name}", flush=True)
 
 

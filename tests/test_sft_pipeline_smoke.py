@@ -113,13 +113,16 @@ class PipelineSmokeTests(unittest.TestCase):
     def test_final_eval_only_releases_weights_after_scoring(self):
         self.check_pipeline(final_eval_only=True)
 
+    def test_wait_for_public_scores_before_releasing_tuning_weights(self):
+        self.check_pipeline(final_eval_only=True, public=True)
+
     @unittest.skipUnless(
         os.environ.get("MEFTUNE_TEST_CPU_VLLM_PYTHON"), "provide a vLLM CPU interpreter"
     )
     def test_train_export_and_grade_with_native_vllm(self):
         self.check_pipeline(cpu_engine=os.environ["MEFTUNE_TEST_CPU_VLLM_PYTHON"])
 
-    def check_pipeline(self, cpu_engine=None, final_eval_only=False):
+    def check_pipeline(self, cpu_engine=None, final_eval_only=False, public=False):
         from test_curate import example
 
         with (
@@ -161,6 +164,8 @@ class PipelineSmokeTests(unittest.TestCase):
             fit.convergence_every_steps = 0 if final_eval_only else 1
             if final_eval_only:
                 fit.checkpoints["final_eval_only"] = True
+                if public:
+                    fit.checkpoints["public_reference"] = "public-baseline"
             fit.convergence_panel_size = 2
             fit.sft_config = {
                 "use_cpu": True,
@@ -208,6 +213,13 @@ class PipelineSmokeTests(unittest.TestCase):
                 self.assertNotIn("native", checkpoint)
                 manifest = Path(checkpoint["model"]["manifest"])
                 self.assertTrue(manifest.is_file())
+                if public:
+                    from meftune.artifacts.tuning_weights import release_evaluated_weights
+                    plan = json.loads((run / "plan.json").read_bytes())
+                    with self.assertRaisesRegex(ValueError, "another checkpoint"):
+                        release_evaluated_weights(run, plan, ledger, public_checkpoint="wrong")
+                    self.assertTrue((manifest.parent / "files").is_dir())
+                    release_evaluated_weights(run, plan, ledger, public_checkpoint=checkpoint["model"]["digest"])
                 self.assertFalse((manifest.parent / "files").exists())
                 self.assertEqual(reconcile(run, retry_failed=False)["status"], "succeeded")
             predictions = read_output(ledger, decode.id, "predictions", "manifest.json")
