@@ -1,7 +1,9 @@
 # Saved step-224 generations of plain SFT. Paths are relative to the repository.
 predictions: run_artifacts/plain-4b-50k/nemotron-32k/paired-predictions.jsonl
 predictions_sha256: 8ac8e5ba99260541aced66e3749967ec7327e96b266911c5213c7522266fde56
-model: claude-sonnet-4-6
+model: claude-fable-5-2
+reasoning_effort: xhigh
+reasoning_max_output_tokens: 32768
 max_output_tokens: 1024
 retry_capped_at: 32768
 concurrency: 4

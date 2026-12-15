@@ -20,6 +20,7 @@ ARTIFACTS = ROOT / "run_artifacts/claude-judge"
 RUNTIME = ARTIFACTS / "runtime/bin/python"
 REVISION = "b123c1ac994f105a0624c099725229bfd1fd19d8"
 ENDPOINT = "https://api.anthropic.com/v1/"
+EFFORT_LEVELS = ("low", "medium", "high", "xhigh", "max")
 VERDICT = re.compile(r"\s*Judge?ment:\s*(Yes|No)[.!]?\s*", re.IGNORECASE)
 
 
@@ -56,7 +57,7 @@ def load_panel(cfg, variant, limit):
     return panel
 
 
-def run_nemo(python, work, pending, model, max_tokens, concurrency, key, *, endpoint=ENDPOINT):
+def run_nemo(python, work, pending, model, max_tokens, concurrency, key, effort=None, *, endpoint=ENDPOINT):
     version_check = (
         "from importlib.metadata import distribution; import json; "
         "print(json.loads(distribution('nemo-skills').read_text('direct_url.json'))['vcs_info']['commit_id'])"
@@ -65,7 +66,7 @@ def run_nemo(python, work, pending, model, max_tokens, concurrency, key, *, endp
     if actual_revision != REVISION:
         raise ValueError("NeMo Skills revision differs from the judge protocol. Rerun setup_claude_judge.sh.")
     work.mkdir()
-    write_json(work / "settings.json", {"max_output_tokens": max_tokens})
+    write_json(work / "settings.json", {"max_output_tokens": max_tokens, "model": model, "reasoning_effort": effort})
     fields = ("sample_id", "problem", "expected_answer", "predicted_answer")
     requests = [{k: row[k] for k in fields} for row in pending]
     write_bytes(work / "input.jsonl", b"".join(encoded(row) + b"\n" for row in requests))
@@ -73,13 +74,16 @@ def run_nemo(python, work, pending, model, max_tokens, concurrency, key, *, endp
         str(python), "-m", "nemo_skills.inference.llm_math_judge",
         f"++input_file={json.dumps(str(work/'input.jsonl'))}",
         f"++output_file={json.dumps(str(work/'output.jsonl'))}",
-        "++server.server_type=openai", f"++server.base_url={endpoint}",
+        f"++server.server_type={'anthropic' if effort else 'openai'}", f"++server.base_url={endpoint}",
         f"++server.model={json.dumps(model)}", "++server.api_key_env_var=ANTHROPIC_API_KEY",
         "++inference.temperature=null", "++inference.top_p=null", "++inference.endpoint_type=chat",
         f"++inference.tokens_to_generate={max_tokens}", f"++max_concurrent_requests={concurrency}",
         "++add_generation_stats=true",
     ]
     env = {**os.environ, "ANTHROPIC_API_KEY": key or "", "LITELLM_LOCAL_MODEL_COST_MAP": "True"}
+    if effort:
+        command += ["++server.model_class=claude_messages.ClaudeMessages", f"++server.effort={effort}"]
+        env["PYTHONPATH"] = os.pathsep.join(filter(None, (str(Path(__file__).resolve().parent), env.get("PYTHONPATH"))))
     env.pop("OPENAI_CUSTOM_HEADERS", None)
     workspace_id = env.get("ANTHROPIC_WORKSPACE_ID")
     if workspace_id:
@@ -123,6 +127,8 @@ def collect(work, panel):
                       "judge_max_output_tokens": cap if expected["route"] == "judge" else None,
                       "judge_input_tokens": row.get("num_input_tokens"),
                       "judge_output_tokens": row.get("num_generated_tokens")}
+            if row.get("judge_response_model"):
+                record["judge_response_model"] = row["judge_response_model"]
             scores[sid] = record
     return scores
 
@@ -169,6 +175,8 @@ def main():
     parser.add_argument("--config", type=Path, default=Path(__file__).with_suffix(".yaml"))
     parser.add_argument("--variant", choices=["16k", "32k"], default="16k")
     parser.add_argument("--model", help="Claude model ID, overriding the panel config")
+    parser.add_argument("--effort", choices=("default", *EFFORT_LEVELS),
+                        help="Native Anthropic reasoning effort. 'default' replays the legacy provider protocol.")
     parser.add_argument("--limit", type=int, help="Judge the first N rows as a separate pilot")
     parser.add_argument("--dry-run", action="store_true", help="Read and count rows locally without contacting services")
     parser.add_argument("--prompt-for-key", action="store_true", help="Use a hidden terminal prompt in place of the environment key")
@@ -177,22 +185,33 @@ def main():
     args = parser.parse_args()
     cfg = yaml.safe_load(args.config.read_bytes())
     model = args.model or cfg["model"]
+    effort = args.effort or cfg.get("reasoning_effort")
+    if effort == "default":
+        effort = None
+    if effort is not None and effort not in EFFORT_LEVELS:
+        parser.error("Unknown Anthropic reasoning_effort")
+    initial_cap = cfg.get("reasoning_max_output_tokens", cfg["max_output_tokens"]) if effort else cfg["max_output_tokens"]
     if args.limit is not None and args.limit < 1:
         parser.error("--limit must be positive")
-    if min(cfg["concurrency"], cfg["max_output_tokens"]) < 1:
+    if min(cfg["concurrency"], initial_cap) < 1:
         parser.error("concurrency and max_output_tokens must be positive")
     retry_cap = args.retry_capped_at if args.retry_capped_at is not None else cfg.get("retry_capped_at")
-    if retry_cap is not None and retry_cap <= cfg["max_output_tokens"]:
+    if retry_cap == initial_cap and args.retry_capped_at is None:
+        retry_cap = None
+    if retry_cap is not None and retry_cap <= initial_cap:
         parser.error("The retry cap must exceed the original output token limit")
     panel = load_panel(cfg, args.variant, args.limit)
     panel_id = digest(encoded(list(panel)))
     protocol = {"revision": REVISION, "prompt": "judge/math", "endpoint": ENDPOINT, "model": model,
-                "variant": args.variant, "max_output_tokens": cfg["max_output_tokens"],
+                "variant": args.variant, "max_output_tokens": initial_cap,
                 "policy": "after-first-think-close-v1", "panel": panel_id,
                 "predictions_sha256": cfg["predictions_sha256"], "tracking": cfg["tracking"]}
+    if effort:
+        protocol.update(endpoint=ENDPOINT + "messages", reasoning_effort=effort)
     work = ARTIFACTS / (args.variant + "-" + digest(encoded(protocol))[:20])
     print(json.dumps({"samples": len(panel), "routes": dict(Counter(r["route"] for r in panel.values())),
-                      "model": model, "workspace": str(work)}), flush=True)
+                      "model": model, "reasoning_effort": effort, "max_output_tokens": initial_cap,
+                      "workspace": str(work)}), flush=True)
     if args.dry_run:
         scores = collect(work, panel)
         _, summary = summarize(panel, scores)
@@ -223,7 +242,7 @@ def main():
                         parser.exit(1, "No key entered.\n")
             batches = {}
             for sample in pending:
-                cap = cfg["max_output_tokens"]
+                cap = initial_cap
                 previous = scores.get(sample["sample_id"], {})
                 if retry_cap and previous.get("judge_finish_reason") == "length":
                     cap = retry_cap
@@ -231,7 +250,7 @@ def main():
             for cap, batch in batches.items():
                 attempt = work / f"attempt-{len(list(work.glob('attempt-*'))) + 1:05d}"
                 print(f"Processing {len(batch)} rows with a {cap}-token judge cap. NeMo log: {attempt/'nemo.log'}", flush=True)
-                rc = run_nemo(RUNTIME, attempt, batch, model, cap, cfg["concurrency"], key)
+                rc = run_nemo(RUNTIME, attempt, batch, model, cap, cfg["concurrency"], key, effort)
                 if rc:
                     break
             scores = collect(work, panel)
@@ -239,7 +258,7 @@ def main():
             rc = 0
         rows, summary = summarize(panel, scores)
         extended = [row["judge_max_output_tokens"] for row in rows
-                    if (row.get("judge_max_output_tokens") or 0) > cfg["max_output_tokens"]]
+                    if (row.get("judge_max_output_tokens") or 0) > initial_cap]
         if extended:
             summary.update(extended_cap_rows=len(extended), largest_judge_cap=max(extended))
         write_bytes(work / "scores.jsonl", b"".join(encoded(r) + b"\n" for r in rows))
@@ -250,7 +269,7 @@ def main():
         tracking = cfg["tracking"]
         os.environ["WANDB_BASE_URL"] = tracking["base_url"]
         stage = f"claude_judge_{args.variant}" + (f"_pilot_{len(panel)}" if args.limit else "")
-        endpoint = {"source_id": "nemotron", "decoding_profile": model, **summary}
+        endpoint = {"source_id": "nemotron", "decoding_profile": f"{model}-{effort}" if effort else model, **summary}
         point = history_row(stage, tracking["step"], tracking["checkpoint"], [endpoint], panel_id)
         publish_run(tracking["run"], tracking["group"], [point], work / "tracking")
         print(f"Published checkpoint {tracking['step']} to {tracking['run']}", flush=True)

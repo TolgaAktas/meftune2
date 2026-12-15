@@ -67,7 +67,7 @@ class ClaudeJudgeTest(unittest.TestCase):
             cfgpath.write_text(json.dumps(cfg))
             calls = []
 
-            def simulate(python, work, pending, model, cap, concurrency, key):
+            def simulate(python, work, pending, model, cap, concurrency, key, effort):
                 work.mkdir()
                 calls.append(([r["sample_id"] for r in pending], cap, key))
                 if len(calls) > 1:  # First attempt emulates a legacy run without a per-attempt limit receipt.
@@ -101,6 +101,63 @@ class ClaudeJudgeTest(unittest.TestCase):
                              (0, 1, 4096))
 
     @unittest.skipUnless(judge.RUNTIME.is_file(), "install the optional NeMo judge runtime")
+    def test_native_effort_on_wire(self):
+        calls = []
+
+        class Endpoint(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                calls.append((self.path, self.headers["Authorization"], self.headers["anthropic-workspace-id"], body))
+                events = [
+                    {"type": "message_start", "message": {"id": "msg_test", "type": "message", "role": "assistant",
+                     "model": "claude-fable-5-2", "content": [], "stop_reason": None, "stop_sequence": None,
+                     "usage": {"input_tokens": 103, "output_tokens": 1}}},
+                    {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}},
+                    {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": "Judgement: Yes"}},
+                    {"type": "content_block_stop", "index": 0},
+                    {"type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": None},
+                     "usage": {"output_tokens": 28}},
+                    {"type": "message_stop"},
+                ]
+                raw = "".join(f"event: {event['type']}\ndata: {json.dumps(event)}\n\n" for event in events).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+
+        with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(("127.0.0.1", 0), Endpoint) as server:
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            root = Path(tmp)
+            panel = judge.load_panel(predictions(root / "panel"), "16k", 1)
+            work = root / "attempt-00001"
+            try:
+                with patch.dict(os.environ, {"ANTHROPIC_WORKSPACE_ID": "wrkspc_test"}):
+                    rc = judge.run_nemo(judge.RUNTIME, work, list(panel.values()), "claude-fable-5-2",
+                                        32768, 1, "test-key", "xhigh", endpoint=f"http://127.0.0.1:{server.server_port}/v1/")
+                self.assertEqual(rc, 0, (work / "nemo.log").read_text()[-3500:])
+            finally:
+                server.shutdown()
+                thread.join()
+            self.assertEqual(len(calls), 1)
+            path, key, workspace, body = calls[0]
+            self.assertEqual((path, key, workspace), ("/v1/messages", "Bearer test-key", "wrkspc_test"))
+            self.assertEqual(body["model"], "claude-fable-5-2")
+            self.assertEqual(body["output_config"], {"effort": "xhigh"})
+            self.assertEqual(body["thinking"], {"type": "adaptive"})
+            self.assertEqual(body["max_tokens"], 32768)
+            self.assertTrue(body["stream"])
+            self.assertFalse({"tools", "temperature", "top_p"} & body.keys())
+            self.assertNotIn("PRIVATE WORK", str(body))
+            row = judge.collect(root, panel)["prose"]
+            self.assertTrue(row["correct"])
+            self.assertEqual((row["judge_response_model"], row["judge_output_tokens"]), ("claude-fable-5-2", 28))
+
+    @unittest.skipUnless(judge.RUNTIME.is_file(), "install the optional NeMo judge runtime")
     def test_pinned_nemo_cli_and_resume(self):
         calls = []
         class Endpoint(BaseHTTPRequestHandler):
@@ -128,7 +185,7 @@ class ClaudeJudgeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(("127.0.0.1", 0), Endpoint) as server:
             root = Path(tmp)
             defaults = judge.yaml.safe_load(Path(judge.__file__).with_suffix(".yaml").read_bytes())
-            cfg = {**defaults, **predictions(root / "panel"), "model": "claude-test", "concurrency": 2,
+            cfg = {**defaults, **predictions(root / "panel"), "model": "claude-test", "reasoning_effort": None, "concurrency": 2,
                    "tracking": {"base_url": "https://local.invalid", "run": "e/p/r", "group": "g",
                                 "step": 224, "checkpoint": "abc"}}
             cfgpath = root / "config.json"
