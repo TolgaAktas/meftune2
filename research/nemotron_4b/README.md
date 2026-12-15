@@ -97,6 +97,8 @@ At completion, `earliest_sustained` is the first measured point whose loss and e
 
 ### Claude judging of the saved Nemotron panel
 
+The [matched 4B queue](sft_queue.yaml) runs JSD, raw-logit L2 and the two remaining one-view NEFTune noise strengths in order. Each fit uses the plain-SFT roster, learning-rate schedule, effective batch of 224 and final greedy evaluation. The queue stores all four plans before launching the first fit. Replaying it checks their fingerprints and resumes from the per-stage ledgers. The W&B evaluation receipt identifies the training run and final step for each score.
+
 From the repository root, run the CPU environment setup once on a new machine with `uv` installed, then preview or run the judge. The project Python environment supplies the controller and W&B. The isolated environment supplies the pinned NeMo Skills math judge.
 
 ```sh
@@ -114,3 +116,10 @@ To reopen the historical Sonnet evaluation, pass `--model claude-sonnet-4-6 --ef
 Each Claude request contains the question, reference answer and the student's final section following the closing reasoning marker. A response that reached the token cap after starting a final section is graded and flagged. NeMo prefills an empty answer as incorrect and an exact text match as correct. The original symbolic score stays available alongside the semantic verdict. The summary reports accuracy across all 512 and on the subset eligible for the original symbolic grader.
 
 The script prints its directory under `run_artifacts/claude-judge/`. It stores sample IDs, final answers and verdicts in `scores.jsonl`, counts and accuracies in `summary.json`, and the scoring configuration in `protocol.json`. Each attempt retains the upstream raw output and log. Rerun the same command after an interruption, malformed verdict, or W&B failure to pick up from the saved results. Completed metrics are appended under the original SFT run's checkpoint step. [Upstream judge](https://github.com/NVIDIA-NeMo/Skills/blob/b123c1ac994f105a0624c099725229bfd1fd19d8/nemo_skills/inference/llm_math_judge.py)
+
+For another completed run on this registered panel, use its original `plan.json` and `ledger.json` together with read access to the published S3 artifacts. The exporter matches the final model digest to its checkpoint index, filters predictions to that model, verifies the frozen prompt panel, and derives the destination W&B run from the fit attempt. The following commands run on a CPU host.
+
+```sh
+.venv/bin/python -m research.nemotron_4b.final_judge_panel "$TRAINING_WORKSPACE" "$JUDGE_OUTPUT"
+.venv/bin/python research/nemotron_4b/claude_judge.py --config "$JUDGE_OUTPUT/judge.json"
+```
