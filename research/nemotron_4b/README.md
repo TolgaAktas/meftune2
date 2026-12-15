@@ -97,6 +97,8 @@ At completion, `earliest_sustained` is the first measured point whose loss and e
 
 ### Claude judging of the saved Nemotron panel
 
+In the experiment workbook, a training arm's label gives the method, active noise and tie parameters, model, view count and global batch. Use the applied tying weight from the fit metrics for runs with calibration. The Training sheet records `entropy_nats` from the last `metrics/training.jsonl` interval ending at the final optimizer step. It averages full-vocabulary next-token entropy over supervised training tokens and over views. Evaluation rows link to that same training measurement for the checkpoint. The base model has no SFT interval.
+
 The [matched 4B queue](sft_queue.yaml) runs JSD, raw-logit L2 and the two remaining one-view NEFTune noise strengths in order. Each fit uses the plain-SFT roster, learning-rate schedule, effective batch of 224 and final greedy evaluation. The queue stores all four plans before launching the first fit. Replaying it checks their fingerprints and resumes from the per-stage ledgers. The W&B evaluation receipt identifies the training run and final step for each score.
 
 From the repository root, run the CPU environment setup once on a new machine with `uv` installed, then preview or run the judge. The project Python environment supplies the controller and W&B. The isolated environment supplies the pinned NeMo Skills math judge.
