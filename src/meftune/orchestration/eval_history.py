@@ -81,6 +81,18 @@ def publish_run(path, group, rows, directory):
                 # Older W&B clients scan directly and have no local history-cache option.
                 options = {"use_cache": False} if "use_cache" in inspect.signature(remote.scan_history).parameters else {}
                 seen.update(row.get(POINT) for row in remote.scan_history(keys=[POINT], **options))
+            # A resumed run may index the endpoint's numeric series before its shared point-ID series.
+            missing = wanted - seen
+            series = set()
+            for row in rows:
+                if row[POINT] in missing:
+                    metric = next((k for k, v in row.items() if k != AXIS and isinstance(v, (int, float))), None)
+                    if metric:
+                        series.add(metric)
+            for metric in series:
+                seen.update(row.get(POINT) for row in remote.history(keys=[metric, POINT], pandas=False))
+                if wanted <= seen:
+                    break
             return seen
 
         existing = observed({r[POINT] for r in rows})

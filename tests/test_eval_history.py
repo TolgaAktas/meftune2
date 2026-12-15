@@ -53,6 +53,19 @@ class EvalHistoryTests(unittest.TestCase):
             start.return_value.__enter__.return_value.log.assert_called_once_with(point)
             wait.assert_called_once()
 
+    def test_replay_verifies_point_in_its_numeric_series_before_upload(self):
+        path = "owner/project/group-fit-attempt"
+        remote = MagicMock(group="group", job_type="sft", path=path.split("/"))
+        metric = "eval/judge/nemotron/fable-xhigh/correct"
+        point = history_row("judge", 224, "final", [
+            {"source_id": "nemotron", "decoding_profile": "fable-xhigh", "correct": 161}], "panel")
+        remote.scan_history.return_value = []
+        remote.history.side_effect = lambda keys, pandas: [point] if keys == [metric, POINT] else []
+        with TemporaryDirectory() as tmp, patch("wandb.Api") as api, patch("wandb.init") as start:
+            api.return_value.run.return_value = remote
+            publish_run(path, "group", [point], Path(tmp))
+            start.assert_not_called()
+
     def test_external_score_routes_only_matching_checkpoints_and_correct_generation(self):
         entity = "owner"
         with TemporaryDirectory() as tmp, patch.dict(os.environ, {"WANDB_MODE": "online"}):
