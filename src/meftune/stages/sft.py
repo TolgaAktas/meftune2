@@ -137,7 +137,10 @@ class SFTStageTrainer:
         )
         from meftune.training.sft.metrics import Metrics
 
-        trainer.stage_metrics = Metrics(trainer, context, cfg.tracking_project, cfg.wandb_enabled)
+        model_binding = next(iter(inputs.bindings.get("model", [])), {})
+        model_settings = model_binding.get("settings") or cfg.artifact_model_config or {}
+        trainer.stage_metrics = Metrics(trainer, context, cfg.tracking_project, cfg.wandb_enabled,
+                                       model_source=model_settings.get("source", ""))
         dev = None
         if validation := inputs.artifacts.get("validation"):
             (val,) = validation

@@ -11,6 +11,7 @@ from pathlib import Path
 import yaml
 
 from meftune.artifacts.store import digest, encoded, write_json
+from meftune.orchestration.run_labels import run_labels
 
 
 def select_batch(results, max_device_fraction):
@@ -24,7 +25,27 @@ def select_batch(results, max_device_fraction):
     return winner, winner["useful_tokens_s"] / results[0]["useful_tokens_s"]
 
 
-def train(args, spec):
+def plain_probe_settings(plan):
+    from meftune.configuration.compose import typed
+    from meftune.configuration.schema import SFT
+
+    fit, = [s for s in plan["stages"] if s["kind"] == "sft"]
+    raw = {k: fit[k] for k in ("id", "kind", "inputs", "resources")}
+    stage = typed(SFT, {**raw, "outputs": list(fit["outputs"]), **fit["settings"]}, fit["id"])
+    obj = stage.objective
+    if (obj.num_views != 1 or obj.noise.scheme != "none" or obj.noise.alpha != 0 or
+            obj.tying.weight != 0 or stage.gradient_ratio is not None or stage.recipe_ref):
+        raise ValueError("Plain batch measurement requires one noise-free view without tying, calibration or a recipe")
+    binding = fit["inputs"]["model"]
+    if not binding.startswith("config://"):
+        raise ValueError("Plain batch measurement needs a bound base model")
+    spec = dict(model=plan["bindings"][binding.removeprefix("config://")]["settings"],
+                max_length=stage.sft_config["max_length"], seed=stage.sft_config["seed"],
+                attention=stage.attention_backend, head_chunk_rows=stage.head_chunk_rows)
+    return stage, spec
+
+
+def train(args, spec, stage=None):
     import torch
     import torch.distributed as dist
     import pyarrow.parquet as pq
@@ -35,13 +56,21 @@ def train(args, spec):
     from meftune.configuration.compose import compose_experiment
     from meftune.training.sft.trainer import ObjectiveSFTTrainer
 
-    cfg = compose_experiment("sft_only", config_dir=args.config.parent.parent)
-    stage = cfg.stages[-1]
+    plain = stage is not None
+    if not plain:
+        cfg = compose_experiment("sft_only", config_dir=args.config.parent.parent)
+        stage = cfg.stages[-1]
+        stage.objective.noise.scheme, stage.objective.noise.alpha = "neftune", 5.0
+        stage.objective.tying.loss, stage.objective.tying.weight = args.loss, args.weight
     model = spec["model"]
-    path = snapshot_download(model["source"], revision=model["revision"], local_files_only=True)
+    path = model["source"]
+    if not Path(path).is_dir():
+        path = snapshot_download(path, revision=model["revision"], local_files_only=True)
     tok = AutoTokenizer.from_pretrained(path, local_files_only=True)
     micro, world = args.micro, int(os.environ["WORLD_SIZE"])
     accum = 3 if args.mode == "speed" and micro == 1 else 1
+    if plain:
+        accum = stage.sft_config["gradient_accumulation_steps"]
     batch = world * micro * accum
     if args.mode == "capacity":
         source = pq.ParquetFile(args.capacity_data or args.data)
@@ -74,13 +103,12 @@ def train(args, spec):
            "gradient_accumulation_steps": accum, "output_dir": str(args.output / "scratch"),
            "train_sampling_strategy": "sequential", "num_train_epochs": 1, "seed": spec["seed"],
            "report_to": "none", "save_strategy": "no", "logging_strategy": "no", "disable_tqdm": True,
-           "learning_rate": 2e-5, "optim": "adamw_torch", "dataloader_num_workers": 2}
+           "learning_rate": stage.sft_config.get("learning_rate", 2e-5),
+           "optim": stage.sft_config.get("optim", "adamw_torch"),
+           "dataloader_num_workers": stage.sft_config.get("dataloader_num_workers", 2)}
     options = SFTConfig(**fit)
     net = AutoModelForImageTextToText.from_pretrained(path, dtype=torch.bfloat16, attn_implementation=spec["attention"])
-    obj = stage.objective
-    obj.noise.scheme, obj.noise.alpha = "neftune", 5.0
-    obj.tying.loss, obj.tying.weight = args.loss, args.weight
-    trainer = ObjectiveSFTTrainer.for_prepared(net, data, tok, options, objective=obj, chunk_size=spec["head_chunk_rows"])
+    trainer = ObjectiveSFTTrainer.for_prepared(net, data, tok, options, objective=stage.objective, chunk_size=spec["head_chunk_rows"])
     dev = trainer.args.device
     counters = torch.zeros(3, device=dev, dtype=torch.int64)
     original = trainer.compute_loss
@@ -115,6 +143,8 @@ def train(args, spec):
     # Include CUDA/NCCL allocations outside PyTorch as observed at the end of fit.
     used = torch.cuda.max_memory_reserved(dev) + max(0, total - free - torch.cuda.memory_reserved(dev))
     size = torch.tensor([used / total, used / 2**30, torch.cuda.max_memory_allocated(dev) / 2**30], device=dev)
+    per_rank = [torch.empty_like(size) for _ in range(world)]
+    dist.all_gather(per_rank, size)
     dist.all_reduce(size, op=dist.ReduceOp.MAX)
     engine = trainer.model_wrapped
     if (engine.zero_optimization_stage(), engine.train_micro_batch_size_per_gpu(), engine.train_batch_size()) != (2, micro, batch):
@@ -126,15 +156,18 @@ def train(args, spec):
         write_json(args.output / args.trial_file, dict(mode=args.mode, loss=args.loss, micro=micro, accumulation=accum,
             global_batch=batch, length_bucket_updates=args.bucket_updates, examples=examples, useful_tokens=tokens, padding_tokens=padded_total-tokens,
             seconds=seconds.item(), useful_tokens_s=tokens/seconds.item(), fraction=size[0].item(),
+            peak_device_gb_per_rank=[r[1].item() * 2**30 / 1e9 for r in per_rank],
             peak_device_gib=size[1].item(), peak_allocated_gib=size[2].item(), fits=True))
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--config", required=True, type=Path)
+    source = p.add_mutually_exclusive_group(required=True)
+    source.add_argument("--config", type=Path)
+    source.add_argument("--plain-plan", type=Path, help="Frozen plain SFT plan for a torchrun batch measurement")
     p.add_argument("--data", required=True, type=Path)
     p.add_argument("--capacity-data", type=Path, help="Prepared model-matched data containing an intact exact-cap example")
-    p.add_argument("--sweep", required=True, type=Path)
+    p.add_argument("--sweep", type=Path)
     p.add_argument("--output", required=True, type=Path)
     p.add_argument("--devices", type=int, default=8)
     p.add_argument("--bucket-updates", type=int, default=0)
@@ -145,9 +178,19 @@ def main():
     p.add_argument("--examples", type=int)
     p.add_argument("--trial-file")
     args = p.parse_args()
+    if args.plain_plan:
+        stage, spec = plain_probe_settings(json.loads(args.plain_plan.read_bytes()))
+        if not args.micro or not args.trial_file or not args.mode or (args.mode == "speed" and not args.examples):
+            p.error("specify a microbatch, measurement mode, trial file and speed cohort size")
+        args.loss = "none"
+        args.output.mkdir(parents=True, exist_ok=True)
+        return train(args, spec, stage)
+    if not args.sweep:
+        p.error("--config requires --sweep")
     cfg = yaml.safe_load(args.config.read_text())
     grid = json.loads(args.sweep.read_text())
     cfg = {**yaml.safe_load((args.config.parent / cfg["calibration"]).read_text()), **cfg}
+    labels = cfg.pop("tracking", {})
     spec = {**cfg, "model": grid["model"]}
     if args.micro is not None:
         return train(args, spec)
@@ -167,7 +210,7 @@ def main():
     write_json(identity_file, identity)
     import wandb
     run = wandb.init(project=cfg["tracking_project"], id="batch-"+identity[:16], resume="allow",
-                     name="batch-qualification-"+grid["model"]["source"].split("/")[-1], job_type="batch-qualification")
+                     **run_labels(labels, "batch-qualification", model=grid["model"]["source"]), job_type="batch-qualification")
     def probe(mode, micro, loss="jsd", examples=0, buckets=0):
         stem = f"{mode}-{loss}-{micro}-{examples}" + (f"-bucket{buckets}" if buckets else "")
         target = args.output / (stem + ".json")

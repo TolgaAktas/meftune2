@@ -4,6 +4,10 @@ defaults:
   - override /deployment: ec2_b300
   - override /meftune@_fit.objective: plain_sft
   - _self_
+tracking:
+  name_prefix: Benchmark
+  name_suffixes: [Nemotron Math 50k]
+  tags: [benchmark, dataset:nemotron-math, cohort:50k]
 deployment:
   ec2:
     effective_batch_examples: 48

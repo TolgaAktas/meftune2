@@ -79,6 +79,7 @@ def execute(attempt: Path):
         recovery,
         ec2 or bool(request.get("spot_queue_url")),
         request.get("ec2_deployment"),
+        request.get("tracking_labels"),
     )
     inputs = StageInputs(request["bindings"], {})
     for port, entries in request["artifacts"].items():

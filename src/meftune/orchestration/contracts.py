@@ -129,6 +129,7 @@ class StageContext:
     recovery: dict | None = None
     spot_warnings: bool = False
     execution_profile: dict | None = None
+    tracking_labels: dict | None = None
 
 
 @dataclass(frozen=True)

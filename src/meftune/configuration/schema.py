@@ -222,6 +222,12 @@ class Inference(StageConfig):
 class Tracking:
     project: str = MISSING
     enabled: bool = True
+    name_prefix: str = ""
+    name_suffixes: list[str] = field(default_factory=list)
+    tags: list[str] = field(default_factory=list)
+
+    def labels(self):
+        return {key: getattr(self, key) for key in ("name_prefix", "name_suffixes", "tags") if getattr(self, key)}
 
 
 @dataclass

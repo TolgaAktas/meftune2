@@ -14,6 +14,7 @@ import yaml
 
 from meftune.artifacts.store import digest, encoded, write_json
 from meftune.configuration.compose import compose_experiment
+from meftune.orchestration.run_labels import run_labels
 
 
 def cells(grid):
@@ -133,6 +134,7 @@ def main():
     parser.add_argument("--worker", type=int)
     args = parser.parse_args()
     cfg = yaml.safe_load(args.config.read_text())
+    labels = cfg.pop("tracking", {})
     grid = yaml.safe_load((args.config.parent / cfg["grid"]).read_text())
     if args.bindings:
         panel = registered_panel(args.bindings, grid, cfg["examples"])
@@ -168,7 +170,7 @@ def main():
         write_json(out / "sweep.json", space)
         if cfg.get("tracking_project"):
             import wandb
-            with wandb.init(project=cfg["tracking_project"], name=f"lambda-calibration-{name}",
+            with wandb.init(project=cfg["tracking_project"], **run_labels(labels, "calibration", model=model["source"]),
                             id="cal-" + space["calibration_digest"][:16], resume="allow", job_type="calibration",
                             config={"model": model, "seed": cfg["seed"], "data_digest": panel["data_digest"]}) as run:
                 table = wandb.Table(columns=["noise", "tie", "alpha", "conversion", "lambda_min", "lambda_max", "peak_allocated_gib"])

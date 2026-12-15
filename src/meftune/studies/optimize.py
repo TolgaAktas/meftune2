@@ -212,6 +212,8 @@ def run_study(experiment, space, root, *, candidate_index=None):
         if inventory.get("producer", {}).get("fence") != roster_hash:
             raise ConfigError(f"Artifact {name!r} differs from the registered roster")
     scope = public_settings(asdict(experiment))
+    # Cosmetic overrides must not create another Optuna study or repeat paid trials.
+    scope["tracking"] = {"project": experiment.tracking.project, "enabled": experiment.tracking.enabled}
     if experiment.deployment.ec2 is None:
         scope["deployment"].pop("ec2", None)  # Preserve existing study fingerprints.
     ids = {s.kind: s.id for s in experiment.stages}
@@ -226,6 +228,9 @@ def run_study(experiment, space, root, *, candidate_index=None):
 
     def run(number, candidate):
         cfg = deepcopy(experiment)
+        cfg.tracking.name_prefix = cfg.tracking.name_prefix or "Tuning"
+        cfg.tracking.name_suffixes.append(f"Trial {number:03d}")
+        cfg.tracking.tags.append("tuning")
         fit = next(s for s in cfg.stages if s.kind == "sft")
         configure(fit, candidate)
         name = (

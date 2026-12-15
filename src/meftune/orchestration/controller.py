@@ -69,6 +69,11 @@ def worker_request(plan, ledger, spec, attempt_id):
         "bindings": bindings,
         "artifacts": artifacts,
     }
+    if spec["kind"] == "sft":
+        tracking = plan.get("tracking", {})
+        labels = {k: tracking[k] for k in ("name_prefix", "name_suffixes", "tags") if tracking.get(k)}
+        if labels:
+            request["tracking_labels"] = labels
     if any(ref["kind"] == "model" for refs in artifacts.values() for ref in refs):
         root = Path(ledger["submission_directory"]) / plan["run_root"]
         request["model_cache"] = str(root / ".cache" / "models")

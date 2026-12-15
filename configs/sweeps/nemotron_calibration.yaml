@@ -8,3 +8,6 @@ attention: flash_attention_4
 head_chunk_rows: 128
 max_length: 16384
 tracking_project: meftune2
+tracking:
+  name_suffixes: [Nemotron Math]
+  tags: [dataset:nemotron-math]

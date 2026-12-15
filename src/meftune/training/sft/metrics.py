@@ -2,6 +2,7 @@
 
 import json
 import os
+from dataclasses import asdict
 from pathlib import Path
 from time import monotonic
 
@@ -47,7 +48,7 @@ def interval(values, elapsed):
 
 
 class Metrics:
-    def __init__(self, trainer, context, project, enabled):
+    def __init__(self, trainer, context, project, enabled, *, model_source=""):
         self.trainer = trainer
         self.main = trainer.is_world_process_zero()
         self.root = Path(context.workspace) / "metrics"
@@ -61,10 +62,20 @@ class Metrics:
             self.root.mkdir(exist_ok=True)
             if enabled and os.environ.get("WANDB_MODE") != "disabled":
                 from meftune.orchestration.tracking import open_run
+                from meftune.orchestration.run_labels import experiment_labels
 
+                stage = getattr(context, "stage", None)
+                settings = {"objective": asdict(stage.objective), "gradient_ratio": stage.gradient_ratio} if stage else {}
+                labels = experiment_labels(
+                    getattr(context, "tracking_labels", None) or {}, "sft",
+                    [{"kind": "sft", "settings": settings}], stage_id=context.stage_id,
+                    model=model_source, deployment=getattr(context, "execution_profile", None),
+                    attempt=context.attempt_id,
+                )
                 self.wandb = open_run(
                     Path(context.workspace) / "tracking", project=project, group=context.run_id, job_type="sft",
                     id=f"{context.run_id}-{context.stage_id}-{context.attempt_id}",
+                    **labels,
                 )
 
     def add(self, stats, inputs, views):

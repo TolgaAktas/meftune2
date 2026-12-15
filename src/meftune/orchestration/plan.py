@@ -332,7 +332,7 @@ def build_plan(config: ExperimentConfig) -> RunPlan:
     payload = {
         "schema_version": 1,
         "run_root": config.run_root,
-        "tracking": asdict(config.tracking),
+        "tracking": {"project": config.tracking.project, "enabled": config.tracking.enabled, **config.tracking.labels()},
         "bindings": bindings,
         "stages": stages,
     }

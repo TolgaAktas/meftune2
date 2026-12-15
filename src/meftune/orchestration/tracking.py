@@ -9,6 +9,7 @@ from threading import Event, Thread
 from time import time
 
 from meftune.artifacts.store import write_json
+from meftune.orchestration.run_labels import pipeline_labels
 
 HEARTBEAT_SECONDS = 60
 
@@ -82,7 +83,7 @@ def pipeline_run(workspace, plan, ledger):
         system_metrics=False,
         project=plan["tracking"]["project"],
         id="pipeline-" + run_id,
-        name=run_id,
+        **pipeline_labels(plan),
         group=run_id,
         job_type="pipeline",
         config={

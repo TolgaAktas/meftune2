@@ -10,9 +10,56 @@ from unittest.mock import MagicMock, patch
 from meftune.configuration.compose import compose_experiment
 from meftune.orchestration.plan import build_plan
 from meftune.orchestration.tracking import open_run, pipeline_run, stage_summary
+from meftune.orchestration.run_labels import experiment_labels, pipeline_labels
 
 
 class PipelineTrackingTests(unittest.TestCase):
+    def test_benchmark_labels_compose_through_hydra_and_distinguish_stage(self):
+        from dataclasses import asdict
+
+        bound = [f"artifacts.{key}.{field}={value}" for key in ("tune", "dev")
+                 for field, value in (("digest", "a" * 64), ("manifest", "/test/artifact.json"))]
+        plan = asdict(build_plan(compose_experiment("registered_plain_sft", [*bound,
+                     "tracking.name_suffixes=[Nemotron Math 50k,replicate 2]"])))
+        pipeline = pipeline_labels(plan)
+        common = "Benchmark | Qwen3.5-4B-Base | Plain SFT | B48 | Nemotron Math 50k | replicate 2"
+        self.assertEqual(pipeline["name"], common + " | Pipeline")
+        self.assertIn("dataset:nemotron-math", pipeline["tags"])
+        fit = next(s for s in plan["stages"] if s["kind"] == "sft")
+        training = experiment_labels(plan["tracking"], "sft", [fit], model="Qwen/Qwen3.5-4B-Base",
+                                     deployment=plan["deployment"], stage_id="fit", attempt="a-r1")
+        self.assertEqual(training["name"], common + " | Training (restart 1)")
+        self.assertIn("role:sft", training["tags"])
+        self.assertNotIn("role:pipeline", training["tags"])
+
+    def test_worker_request_carries_custom_labels_and_accepts_older_plans(self):
+        from meftune.orchestration.controller import worker_request
+
+        ledger = {"stages": [], "run_id": "r", "plan_fingerprint": "p", "code_fingerprint": "c", "store_root": "/tmp"}
+        spec = {"id": "fit", "kind": "sft", "inputs": {}}
+        plan = {"tracking": {"project": "meftune2", "tags": ["benchmark"]}}
+        request = worker_request(plan, ledger, spec, "attempt")
+        self.assertEqual(request["tracking_labels"], {"tags": ["benchmark"]})
+        del plan["tracking"]["tags"]
+        self.assertNotIn("tracking_labels", worker_request(plan, ledger, spec, "attempt"))
+
+    def test_sweep_labels_only_show_active_axes(self):
+        obj = {"num_views": 1, "noise": {"scheme": "neftune", "alpha": 5.0},
+               "tying": {"loss": "none", "weight": 0.0}}
+        settings = {"objective": obj}
+        def label():
+            return experiment_labels({"tags": ["role:sft"]}, "sft", [{"kind":"sft", "settings":settings}])
+        self.assertEqual(label()["name"], "NEFTune | neftune α=5 | Training")
+        self.assertEqual(label()["tags"].count("role:sft"), 1)
+        obj["num_views"] = 2
+        self.assertIn("Two-view CE", label()["name"])
+        obj["tying"] = {"loss":"jsd", "weight":0.125}
+        self.assertIn("jsd λ=0.125", label()["name"])
+        settings["gradient_ratio"] = 0.1
+        self.assertIn("jsd r=0.1", label()["name"])
+        settings["recipe_ref"] = "/test/recipe.json"
+        self.assertNotIn("jsd", label()["name"])
+
     def test_wandb_sdk_files_are_outside_published_sft_metrics(self):
         from meftune.artifacts.manifest import capture_outputs
         from meftune.orchestration.contracts import StageResult

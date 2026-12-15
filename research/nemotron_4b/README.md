@@ -1,5 +1,33 @@
 # Frozen 4B study (EXP-01 and EXP-02)
 
+### Finding runs in W&B
+
+The display name puts the model, training method and active sweep settings between an optional prefix and ordered suffixes. The final label identifies the pipeline, training stage or standalone measurement. For example, the baseline controller appears as `Benchmark | Qwen3.5-4B-Base | Plain SFT | B48 | Nemotron Math 50k | Pipeline`. Open the group to see its training metrics. Filter across groups with tags such as `role:sft`, `method:plain-sft`, `tie:jsd` or `gpu:b300`. The pipeline record includes evaluation summaries.
+
+Set these fields under `tracking` in an experiment YAML, or pass Hydra overrides such as `'tracking.name_suffixes=[Nemotron Math 50k,replicate 2]'`.
+
+```yaml
+tracking:
+  name_prefix: Benchmark
+  name_suffixes: [Nemotron Math 50k]
+  tags: [benchmark, dataset:nemotron-math, cohort:50k]
+```
+
+Optuna appends the trial number. A paired training run shows its noise scheme, α, tying loss and λ (or the target gradient ratio for an older ratio-based trial). The run ID identifies a record across reconnects. Checkpoint paths use the pipeline ID.
+
+### Measuring plain SFT batch size
+
+Use the frozen benchmark plan and its tokenized training file. For a timing comparison, reuse the same example count, divisible by each global batch. For example, 576 examples allow 6, 8, 12 or 18 per GPU on eight GPUs with one accumulation step. The first optimizer update warms up the model. Compare `useful_tokens_s` on the measured examples. The probe excludes checkpoint writes and generative evaluation. To test capacity, repeat with `--mode capacity` and `--capacity-data` pointing to prepared data with an intact maximum-length example. This executes two full-length updates.
+
+```sh
+torchrun --standalone --nproc-per-node=8 research/nemotron_4b/batch_probe.py \
+  --plain-plan "$RUN/plan.json" --data "$PREPARED_TRAIN/documents.parquet" \
+  --output "$MEASUREMENTS" --mode speed --micro 12 --examples 576 \
+  --bucket-updates 8 --trial-file speed-12.json
+```
+
+`peak_device_gb_per_rank` reports decimal GB for each rank. It combines peak PyTorch reservations with the observed non-PyTorch usage at the end of the measurement. Compare the busiest rank with whole-device telemetry during the production fit. Changing the global batch changes the number of optimizer updates per epoch, so record it with the benchmark score.
+
 Each membership row records the UUID, source, length, group and zero-based physical row index in the SHA-256-pinned length-eligible Parquet. Train in file order for the registered comparison. A consumer can select the corresponding source row by index and verify the UUID before rendering. The tuning file contains the first 50,000 distinct demonstrations in the seeded tuning-pool order. Grade one demonstration per development group. The primary development denominator is the 287 parseable references among its 512 problems.
 
 | Membership | Problems | Demonstrations |
