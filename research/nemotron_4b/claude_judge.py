@@ -65,6 +65,7 @@ def run_nemo(python, work, pending, model, max_tokens, concurrency, key, *, endp
     if actual_revision != REVISION:
         raise ValueError("NeMo Skills revision differs from the judge protocol. Rerun setup_claude_judge.sh.")
     work.mkdir()
+    write_json(work / "settings.json", {"max_output_tokens": max_tokens})
     fields = ("sample_id", "problem", "expected_answer", "predicted_answer")
     requests = [{k: row[k] for k in fields} for row in pending]
     write_bytes(work / "input.jsonl", b"".join(encoded(row) + b"\n" for row in requests))
@@ -92,6 +93,8 @@ def run_nemo(python, work, pending, model, max_tokens, concurrency, key, *, endp
 def collect(work, panel):
     # NeMo flushes each completed answer to -async before writing its ordered output.
     scores = {}
+    protocol = work / "protocol.json"
+    initial_cap = json.loads(protocol.read_bytes())["max_output_tokens"] if protocol.exists() else None
     for attempt in sorted(work.glob("attempt-*")):
         final = attempt / "output.jsonl"
         async_file = attempt / "output.jsonl-async"
@@ -99,6 +102,8 @@ def collect(work, panel):
         source = async_file if async_file.exists() else final
         if not source.exists():
             continue
+        settings = attempt / "settings.json"
+        cap = json.loads(settings.read_bytes())["max_output_tokens"] if settings.exists() else initial_cap
         for line in source.read_bytes().splitlines(keepends=True):
             if not line.endswith(b"\n") and source == async_file:
                 continue
@@ -115,6 +120,7 @@ def collect(work, panel):
                 valid = False
             record = {**expected, "judgement": text, "judge_finish_reason": row.get("finish_reason"),
                       "correct": match[1].lower() == "yes" if valid else None,
+                      "judge_max_output_tokens": cap if expected["route"] == "judge" else None,
                       "judge_input_tokens": row.get("num_input_tokens"),
                       "judge_output_tokens": row.get("num_generated_tokens")}
             scores[sid] = record
@@ -150,6 +156,9 @@ def main():
     parser.add_argument("--model", help="Claude model ID, overriding the panel config")
     parser.add_argument("--limit", type=int, help="Judge the first N rows as a separate pilot")
     parser.add_argument("--dry-run", action="store_true", help="Read and count rows locally without contacting services")
+    parser.add_argument("--prompt-for-key", action="store_true", help="Use a hidden terminal prompt in place of the environment key")
+    parser.add_argument("--retry-capped-at", type=int, metavar="TOKENS",
+                        help="Allow this many output tokens when retrying an unfinished, length-limited judge verdict")
     args = parser.parse_args()
     cfg = yaml.safe_load(args.config.read_bytes())
     model = args.model or cfg["model"]
@@ -157,6 +166,8 @@ def main():
         parser.error("--limit must be positive")
     if min(cfg["concurrency"], cfg["max_output_tokens"]) < 1:
         parser.error("concurrency and max_output_tokens must be positive")
+    if args.retry_capped_at is not None and args.retry_capped_at <= cfg["max_output_tokens"]:
+        parser.error("--retry-capped-at must exceed the original output token limit")
     panel = load_panel(cfg, args.variant, args.limit)
     panel_id = digest(encoded(list(panel)))
     protocol = {"revision": REVISION, "prompt": "judge/math", "endpoint": ENDPOINT, "model": model,
@@ -167,6 +178,8 @@ def main():
     print(json.dumps({"samples": len(panel), "routes": dict(Counter(r["route"] for r in panel.values())),
                       "model": model, "workspace": str(work)}), flush=True)
     if args.dry_run:
+        _, summary = summarize(panel, collect(work, panel))
+        print(f"{summary['judge_unresolved']} of {len(panel)} rows still need a verdict.")
         return
     work.mkdir(exist_ok=True, parents=True)
     with (work / "judge.lock").open("a") as lock:
@@ -177,19 +190,39 @@ def main():
         if pending:
             if not RUNTIME.is_file():
                 parser.exit(1, "Install the CPU judge with bash research/nemotron_4b/setup_claude_judge.sh\n")
-            key = os.getenv("ANTHROPIC_API_KEY")
-            if any(r["route"] == "judge" for r in pending) and not key:
-                if sys.stdin.isatty():
-                    key = getpass.getpass("Anthropic API key (hidden): ")
-                if not key:
-                    parser.exit(1, "Set ANTHROPIC_API_KEY in your shell or run interactively.\n")
-            attempt = work / f"attempt-{len(list(work.glob('attempt-*'))) + 1:05d}"
-            print(f"NeMo log: {attempt/'nemo.log'}", flush=True)
-            rc = run_nemo(RUNTIME, attempt, pending, model, cfg["max_output_tokens"], cfg["concurrency"], key)
+            key = None
+            if any(r["route"] == "judge" for r in pending):
+                if not args.prompt_for_key:
+                    key = os.getenv("ANTHROPIC_API_KEY")
+                if key:
+                    print("Using ANTHROPIC_API_KEY from the environment.", flush=True)
+                else:
+                    if not sys.stdin.isatty():
+                        parser.exit(1, "Open an interactive terminal for the hidden key prompt.\n")
+                    key = getpass.getpass("Anthropic API key (hidden): ").strip()
+                    if not key:
+                        parser.exit(1, "No key entered.\n")
+            batches = {}
+            for sample in pending:
+                cap = cfg["max_output_tokens"]
+                previous = scores.get(sample["sample_id"], {})
+                if args.retry_capped_at and previous.get("judge_finish_reason") == "length":
+                    cap = args.retry_capped_at
+                batches.setdefault(cap, []).append(sample)
+            for cap, batch in batches.items():
+                attempt = work / f"attempt-{len(list(work.glob('attempt-*'))) + 1:05d}"
+                print(f"Processing {len(batch)} rows with a {cap}-token judge cap. NeMo log: {attempt/'nemo.log'}", flush=True)
+                rc = run_nemo(RUNTIME, attempt, batch, model, cap, cfg["concurrency"], key)
+                if rc:
+                    break
             scores = collect(work, panel)
         else:
             rc = 0
         rows, summary = summarize(panel, scores)
+        extended = [row["judge_max_output_tokens"] for row in rows
+                    if (row.get("judge_max_output_tokens") or 0) > cfg["max_output_tokens"]]
+        if extended:
+            summary.update(extended_cap_rows=len(extended), largest_judge_cap=max(extended))
         write_bytes(work / "scores.jsonl", b"".join(encoded(r) + b"\n" for r in rows))
         write_json(work / "summary.json", summary)
         print(json.dumps(summary), flush=True)

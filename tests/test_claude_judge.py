@@ -57,6 +57,48 @@ class ClaudeJudgeTest(unittest.TestCase):
             self.assertEqual(counts["judge_unresolved"], 4)
             self.assertNotIn("panel_accuracy", counts)
 
+    def test_explicit_prompt_and_larger_cap_for_one_unfinished_verdict(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cfg = {**predictions(root / "panel"), "model": "claude-test", "concurrency": 1,
+                   "max_output_tokens": 100, "tracking": {"base_url": "https://local.invalid",
+                   "run": "e/p/r", "group": "g", "step": 224, "checkpoint": "abc"}}
+            cfgpath = root / "config.json"
+            cfgpath.write_text(json.dumps(cfg))
+            calls = []
+
+            def simulate(python, work, pending, model, cap, concurrency, key):
+                work.mkdir()
+                calls.append(([r["sample_id"] for r in pending], cap, key))
+                if len(calls) > 1:  # First attempt emulates a legacy run without a per-attempt limit receipt.
+                    judge.write_json(work / "settings.json", {"max_output_tokens": cap})
+                rows = []
+                for row in pending:
+                    capped = row["sample_id"] == "cut" and cap == 100
+                    rows.append({**row, "judgement": "Still thinking" if capped else "Judgement: No",
+                                 "finish_reason": "length" if capped else "stop"})
+                (work / "output.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+                return 0
+
+            argv = ["judge", "--config", str(cfgpath)]
+            with patch.object(judge, "ARTIFACTS", root/"runs"), patch.object(judge, "RUNTIME", cfgpath), \
+                 patch.object(judge, "publish_run") as publish, patch.object(judge, "run_nemo", side_effect=simulate), \
+                 patch.dict(os.environ, {"ANTHROPIC_API_KEY": "from-environment"}), \
+                 patch("sys.stdin.isatty", return_value=True), patch("getpass.getpass", return_value="from-terminal") as prompt, \
+                 contextlib.redirect_stdout(io.StringIO()):
+                with patch("sys.argv", argv), self.assertRaises(SystemExit):
+                    judge.main()
+                prompt.assert_not_called()
+                self.assertEqual(calls[0][2], "from-environment")
+                with patch("sys.argv", argv + ["--prompt-for-key", "--retry-capped-at", "4096"]):
+                    judge.main()
+                prompt.assert_called_once()
+                self.assertEqual(calls[1:], [(["cut"], 4096, "from-terminal")])
+                publish.assert_called_once()
+            summary = json.loads(next(root.rglob("summary.json")).read_text())
+            self.assertEqual((summary["judge_unresolved"], summary["extended_cap_rows"], summary["largest_judge_cap"]),
+                             (0, 1, 4096))
+
     @unittest.skipUnless(judge.RUNTIME.is_file(), "install the optional NeMo judge runtime")
     def test_pinned_nemo_cli_and_resume(self):
         calls = []
