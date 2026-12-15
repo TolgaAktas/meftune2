@@ -15,6 +15,15 @@ tracking:
 
 Optuna appends the trial number. A paired training run shows its noise scheme, α, tying loss and λ (or the target gradient ratio for an older ratio-based trial). The run ID identifies a record across reconnects. Checkpoint paths use the pipeline ID.
 
+After scoring, the controller appends one history row per evaluated checkpoint to its original W&B training run. In that run, plot `eval/<score-stage>/<source>/<decoding-profile>/accuracy` against `eval/checkpoint_step`. Each point includes the eligible denominator, correct count, draw count and model digest. The separate x-axis preserves the optimizer step even when evaluations finish later. The plain benchmark evaluates its final checkpoint. A decode stage consuming `stage://fit/checkpoint_index` evaluates each exported portable checkpoint.
+
+An evaluation-only job can set `tracking.evaluation_training_workspaces` to the paths of the originating run directories. The publisher matches scored checkpoint digests against their committed checkpoint indexes. It verifies the W&B run ID and group, appends missing points, then reads them back. The controller records a pending receipt if tracking is offline or publication fails. To replay a completed score stage, run the following with online credentials. Older training workspaces may require `--entity`.
+
+```sh
+python -m meftune.orchestration.eval_history "$EVAL_RUN" --stage score \
+  --training-workspace "$TRAIN_RUN" --entity tolgaaktas
+```
+
 ### Measuring plain SFT batch size
 
 Use the frozen benchmark plan and its tokenized training file. For a timing comparison, reuse the same example count, divisible by each global batch. For example, 576 examples allow 6, 8, 12 or 18 per GPU on eight GPUs with one accumulation step. The first optimizer update warms up the model. Compare `useful_tokens_s` on the measured examples. The probe excludes checkpoint writes and generative evaluation. To test capacity, repeat with `--mode capacity` and `--capacity-data` pointing to prepared data with an intact maximum-length example. This executes two full-length updates.

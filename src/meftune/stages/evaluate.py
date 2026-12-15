@@ -107,7 +107,8 @@ class Evaluate:
             for (s, c, p), row in sorted(summaries.items())
         ]
         write_json(
-            out / "metrics/metrics.json", {"endpoints": summary, "draws": len(seen)}
+            out / "metrics/metrics.json",
+            {"endpoints": summary, "draws": len(seen), "prompt_digest": manifest["prompt_digest"]},
         )
         return StageResult(
             {"scores": "scores", "metrics": "metrics"}, {"draws": len(seen)}

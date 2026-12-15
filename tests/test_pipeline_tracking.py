@@ -14,6 +14,27 @@ from meftune.orchestration.run_labels import experiment_labels, pipeline_labels
 
 
 class PipelineTrackingTests(unittest.TestCase):
+    def test_committed_score_replays_failed_training_history_publication(self):
+        plan = {"tracking": {"project": "meftune2"}, "stages": [
+            {"id": "fit", "kind": "sft"}, {"id": "score", "kind": "evaluate"}]}
+        ledger = dict(run_id="trial", plan_fingerprint="p", code_fingerprint="c", status="running")
+        sdk = MagicMock(entity="owner", offline=False)
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, {"WANDB_MODE": "online"}), \
+                patch("meftune.orchestration.tracking.open_run", return_value=sdk), \
+                patch("meftune.orchestration.tracking.subprocess.run") as publish:
+            root = Path(tmp)
+            pending = root / "tracking/eval-history-score-pending.json"
+            with pipeline_run(root, plan, ledger) as update:
+                update("stage/score", {"status": "running"})
+                publish.assert_not_called()
+                publish.return_value.returncode = 1
+                update("stage/score", {"status": "succeeded"})
+                command = json.loads(pending.read_bytes())["command"]
+                self.assertEqual(command[-4:], ["--stage", "score", "--entity", "owner"])
+                publish.return_value.returncode = 0
+                update("stage/score", {"status": "succeeded"})
+                self.assertFalse(pending.exists())
+
     def test_benchmark_labels_compose_through_hydra_and_distinguish_stage(self):
         from dataclasses import asdict
 

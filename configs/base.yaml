@@ -10,4 +10,5 @@ tracking:
   name_prefix: ""
   name_suffixes: []
   tags: []
+  evaluation_training_workspaces: []
 artifacts: {}

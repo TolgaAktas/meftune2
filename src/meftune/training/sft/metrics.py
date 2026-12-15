@@ -77,6 +77,13 @@ class Metrics:
                     id=f"{context.run_id}-{context.stage_id}-{context.attempt_id}",
                     **labels,
                 )
+                from meftune.artifacts.store import write_json
+
+                if isinstance(self.wandb.entity, str) and self.wandb.entity:
+                    write_json(Path(context.workspace) / "tracking/identity.json", {
+                        "entity": self.wandb.entity, "project": self.wandb.project,
+                        "id": self.wandb.id, "group": context.run_id,
+                    })
 
     def add(self, stats, inputs, views):
         if not self.trainer.model.training:

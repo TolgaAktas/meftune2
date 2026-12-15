@@ -3,6 +3,8 @@
 import json
 import logging
 import os
+import subprocess
+import sys
 from contextlib import contextmanager
 from pathlib import Path
 from threading import Event, Thread
@@ -93,6 +95,8 @@ def pipeline_run(workspace, plan, ledger):
         },
     )
     summary = {}
+    score_stages = {s["id"] for s in plan["stages"] if s["kind"] == "evaluate"}
+    has_training = any(s["kind"] == "sft" for s in plan["stages"]) or plan["tracking"].get("evaluation_training_workspaces")
 
     def update(key, value):
         summary[key] = value
@@ -104,6 +108,24 @@ def pipeline_run(workspace, plan, ledger):
             write_json(directory / "wandb-pending.json", {"error": type(exc).__name__})
         else:
             (directory / "wandb-pending.json").unlink(missing_ok=True)
+        stage = key.removeprefix("stage/")
+        if has_training and stage in score_stages and isinstance(value, dict) and value.get("status") == "succeeded":
+            pending = directory / f"eval-history-{stage}-pending.json"
+            command = [sys.executable, "-m", "meftune.orchestration.eval_history", str(workspace), "--stage", stage]
+            if isinstance(run.entity, str) and run.entity:
+                command += ["--entity", run.entity]
+            # The active pipeline SDK session and the resumed training session need separate processes.
+            if run.offline:
+                write_json(pending, {"reason": "offline", "command": command})
+            else:
+                log = directory / f"eval-history-{stage}.log"
+                with log.open("ab") as stream:
+                    sent = subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT)
+                if sent.returncode:
+                    write_json(pending, {"returncode": sent.returncode, "command": command})
+                    logging.getLogger(__name__).warning("W&B evaluation history pending; see %s", log)
+                else:
+                    pending.unlink(missing_ok=True)
 
     # Long GPU stages can leave the CPU controller's summary unchanged for hours.
     # The backend needs file-stream activity to distinguish that from a dead run.

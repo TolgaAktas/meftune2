@@ -337,6 +337,8 @@ def build_plan(config: ExperimentConfig) -> RunPlan:
         "stages": stages,
     }
     deployment = config.deployment
+    if config.tracking.evaluation_training_workspaces:
+        payload["tracking"]["evaluation_training_workspaces"] = config.tracking.evaluation_training_workspaces
     if deployment.backend not in {"local", "slurm", "ec2_single"}:
         raise ConfigError("deployment.backend: expected local, slurm or ec2_single")
     if deployment.backend == "ec2_single":
