@@ -1,0 +1,124 @@
+import contextlib
+import io
+import json
+import os
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import tempfile
+import threading
+import unittest
+from unittest.mock import patch
+
+from research.nemotron_4b import claude_judge as judge
+
+
+def predictions(path):
+    items = []
+    for sid, response, ref, finish in [
+        ("prose", "PRIVATE WORK</think>The maximum is 300, attained at (50, 75).", "300", "stop"),
+        ("empty", "unfinished private work", "3", "length"),
+        ("exact", "scratch</think>3", "3", "stop"),
+        ("cut", "scratch</think>I think it is four", "2", "length"),
+    ]:
+        data = {"completion": response, "grade": "invalid_reference" if sid == "prose" else "incorrect",
+                "finish_reason": finish}
+        items.append({"sample_id": sid, "problem_id": sid, "question": "What is the answer?",
+                      "reference": ref, "16k": data, "32k": data})
+    path.write_text("".join(json.dumps(r) + "\n" for r in items))
+    return {"predictions": str(path), "predictions_sha256": judge.digest(path.read_bytes())}
+
+
+class ClaudeJudgeTest(unittest.TestCase):
+    def test_dry_run_panel_and_lineage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "panel.jsonl"
+            cfg = predictions(path)
+            panel = judge.load_panel(cfg, "16k", None)
+            self.assertEqual(panel["empty"]["route"], "no_final_answer")
+            self.assertEqual(panel["exact"]["route"], "exact_match")
+            self.assertEqual(panel["prose"]["predicted_answer"], "The maximum is 300, attained at (50, 75).")
+            path.write_bytes(path.read_bytes() + b"\n")
+            with self.assertRaisesRegex(ValueError, "registered checkpoint"):
+                judge.load_panel(cfg, "16k", None)
+
+    def test_truncated_or_malformed_judge_output_cannot_create_accuracy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            panel = judge.load_panel(predictions(root / "panel"), "16k", None)
+            attempt = root / "attempt-00001"
+            attempt.mkdir()
+            rows = [
+                {**panel["prose"], "judgement": "Judgement: Yes", "finish_reason": "length"},
+                {**panel["cut"], "judgement": "Probably no", "finish_reason": "stop"},
+            ]
+            # Simulate interruption while upstream is writing a record.
+            (attempt / "output.jsonl-async").write_bytes(b"".join(judge.encoded(r) + b"\n" for r in rows) + b'{"unfinished"')
+            _, counts = judge.summarize(panel, judge.collect(root, panel))
+            self.assertEqual(counts["judge_unresolved"], 4)
+            self.assertNotIn("panel_accuracy", counts)
+
+    @unittest.skipUnless(judge.RUNTIME.is_file(), "install the optional NeMo judge runtime")
+    def test_pinned_nemo_cli_and_resume(self):
+        calls = []
+        class Endpoint(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                calls.append((self.path, self.headers["Authorization"], self.headers["anthropic-workspace-id"], body))
+                yes = "maximum is 300" in body["messages"][-1]["content"]
+                reply = {"id": "test", "object": "chat.completion", "created": 100, "model": "claude-test",
+                         "choices": [{"index": 0, "message": {"role": "assistant",
+                                      "content": "Reasoning: Compared the answers.\nJudgement: " + ("Yes" if yes else "No")},
+                                      "finish_reason": "stop"}],
+                         "usage": {"prompt_tokens": 100, "completion_tokens": 12, "total_tokens": 112}}
+                raw = json.dumps(reply).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+
+        with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(("127.0.0.1", 0), Endpoint) as server:
+            root = Path(tmp)
+            cfg = {**predictions(root / "panel"), "model": "claude-test", "concurrency": 2, "max_output_tokens": 100,
+                   "tracking": {"base_url": "https://local.invalid", "run": "e/p/r", "group": "g",
+                                "step": 224, "checkpoint": "abc"}}
+            cfgpath = root / "config.json"
+            cfgpath.write_text(json.dumps(cfg))
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            real_worker = judge.run_nemo
+            def loopback(*args):
+                return real_worker(*args, endpoint=f"http://127.0.0.1:{server.server_port}/v1")
+            try:
+                with patch.object(judge, "ARTIFACTS", root/"runs"), patch.object(judge, "publish_run") as publish, \
+                     patch.object(judge, "run_nemo", side_effect=loopback) as worker, \
+                     patch.dict(os.environ, {"ANTHROPIC_API_KEY": "judge-fixture-credential-123",
+                                             "ANTHROPIC_WORKSPACE_ID": "wrkspc_demo"}), \
+                     patch("sys.argv", ["judge", "--config", str(cfgpath)]), contextlib.redirect_stdout(io.StringIO()):
+                    try:
+                        judge.main()
+                    except SystemExit:
+                        self.fail(next(root.rglob("nemo.log")).read_text()[-4500:])
+                    judge.main()
+                    self.assertEqual(worker.call_count, 1)
+                    self.assertEqual(publish.call_count, 2)
+                    self.assertEqual(publish.call_args.args[2][0]["eval/checkpoint_step"], 224)
+            finally:
+                server.shutdown()
+                thread.join()
+            self.assertEqual(len(calls), 2, calls)
+            self.assertNotIn("judge-fixture-credential-123", next(root.rglob("nemo.log")).read_text())
+            for path, auth, workspace, body in calls:
+                self.assertEqual((path, auth, workspace), ("/v1/chat/completions", "Bearer judge-fixture-credential-123", "wrkspc_demo"))
+                self.assertEqual(body["model"], "claude-test")
+                self.assertNotIn("PRIVATE WORK", str(body))
+                self.assertNotIn("temperature", body)
+                self.assertNotIn("top_p", body)
+                self.assertFalse(body.get("tools"))
+            summary = json.loads(next(root.rglob("summary.json")).read_text())
+            self.assertEqual(summary["panel_accuracy"], 0.5)
+            self.assertEqual(summary["accuracy_on_symbolic_eligible"], 1/3)
+            self.assertEqual(summary["length_limited_with_final"], 1)

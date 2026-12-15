@@ -94,3 +94,19 @@ If CPU preparation has already published the tokenized train and validation arti
 In each 50,000-example tuning trial and the full-data refit, score the same 64 development examples with clean teacher-forced next-token loss at step zero, every 100 optimizer updates, and at the last update. This is a forward-only measurement. `metrics/convergence.json` records the panel IDs, whether they occur in training, and the unique examples and original input tokens consumed from the one-pass sequential roster at each observation. With the registered batch, each interval covers 2,400 examples. Both views of an example count once.
 
 At completion, `earliest_sustained` is the first measured point whose loss and every subsequent measurement stay within 0.01 nats/token of the best observed panel loss, with at least two later checks. A null value means the trace did not establish an early plateau at this resolution. The full refit's development panel is included in its training data. Use the disjoint tuning-trial curves to estimate a smaller future screening budget, then check that the reduced budget preserves recipe rankings on the scored endpoint. The rule does not stop training.
+
+### Claude judging of the saved Nemotron panel
+
+From the repository root, run the CPU environment setup once on a new machine with `uv` installed, then preview or run the judge. The project Python environment supplies the controller and W&B. The isolated environment supplies the pinned NeMo Skills math judge.
+
+```sh
+bash research/nemotron_4b/setup_claude_judge.sh
+.venv/bin/python research/nemotron_4b/claude_judge.py --dry-run
+.venv/bin/python research/nemotron_4b/claude_judge.py
+```
+
+The live command accepts a hidden API key prompt or an exported `ANTHROPIC_API_KEY`. Organization-scoped Anthropic keys can also supply `ANTHROPIC_WORKSPACE_ID`. Use `--variant 32k` for the longer generations, `--model MODEL_ID` for another Claude model, or `--limit N` for a separately recorded pilot. The default is the 16k-output panel with Sonnet 4.6. The script checks the saved prediction file against the digest in [the panel config](claude_judge.yaml).
+
+Each Claude request contains the question, reference answer and the student's final section following the closing reasoning marker. A response that reached the token cap after starting a final section is graded and flagged. NeMo prefills an empty answer as incorrect and an exact text match as correct. The original symbolic score stays available alongside the semantic verdict. The summary reports accuracy across all 512 and on the subset eligible for the original symbolic grader.
+
+The script prints its directory under `run_artifacts/claude-judge/`. It stores sample IDs, final answers and verdicts in `scores.jsonl`, counts and accuracies in `summary.json`, and the scoring configuration in `protocol.json`. Each attempt retains the upstream raw output and log. Rerun the same command after an interruption, malformed verdict, or W&B failure to pick up from the saved results. Completed metrics are appended under the original SFT run's checkpoint step. [Upstream judge](https://github.com/NVIDIA-NeMo/Skills/blob/b123c1ac994f105a0624c099725229bfd1fd19d8/nemo_skills/inference/llm_math_judge.py)

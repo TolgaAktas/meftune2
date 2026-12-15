@@ -1,0 +1,12 @@
+# Saved step-224 generations of plain SFT. Paths are relative to the repository.
+predictions: run_artifacts/plain-4b-50k/nemotron-32k/paired-predictions.jsonl
+predictions_sha256: 8ac8e5ba99260541aced66e3749967ec7327e96b266911c5213c7522266fde56
+model: claude-sonnet-4-6
+max_output_tokens: 1024
+concurrency: 4
+tracking:
+  base_url: https://api.forge.coreweave.com
+  run: tolgaaktas/meftune2/plain-sft-qwen35-4b-nemotron-50k-b224-v1-fit-1a6ebea51bd345f795ff05ffd6293716-r0
+  group: plain-sft-qwen35-4b-nemotron-50k-b224-v1
+  step: 224
+  checkpoint: 603b4718eeabd594fb38f33fb5f4a7b4d6dd4fe67f7d39f002626bfee75c7cb1

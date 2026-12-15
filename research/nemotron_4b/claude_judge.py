@@ -1,0 +1,208 @@
+"""Grade saved Qwen final sections with the pinned NeMo Skills math judge and Claude."""
+import argparse
+from collections import Counter
+import fcntl
+import getpass
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+import yaml
+
+from meftune.artifacts.store import digest, encoded, write_bytes, write_json
+from meftune.orchestration.eval_history import history_row, publish_run
+
+ROOT = Path(__file__).resolve().parents[2]
+ARTIFACTS = ROOT / "run_artifacts/claude-judge"
+RUNTIME = ARTIFACTS / "runtime/bin/python"
+REVISION = "b123c1ac994f105a0624c099725229bfd1fd19d8"
+ENDPOINT = "https://api.anthropic.com/v1/"
+VERDICT = re.compile(r"\s*Judge?ment:\s*(Yes|No)[.!]?\s*", re.IGNORECASE)
+
+
+def load_panel(cfg, variant, limit):
+    path = ROOT / cfg["predictions"]
+    raw = path.read_bytes()
+    if digest(raw) != cfg["predictions_sha256"]:
+        raise ValueError(f"Predictions differ from the registered checkpoint export: {path}")
+    panel = {}
+    for line in raw.splitlines()[:limit]:
+        item = json.loads(line)
+        sample_id = item["sample_id"]
+        if sample_id in panel:
+            raise ValueError(f"Duplicate sample ID: {sample_id}")
+        view = item[variant]
+        answer = view["completion"].partition("</think>")[2].strip()
+        if not item["reference"].strip() or not item["question"].strip():
+            raise ValueError(f"Missing reference or question: {sample_id}")
+        if view["finish_reason"] not in ("length", "stop"):
+            raise ValueError(f"Unknown finish reason: {view['finish_reason']}")
+        status = "judge"
+        if not answer:
+            status = "no_final_answer"
+        elif answer == item["reference"].strip():
+            status = "exact_match"
+        panel[sample_id] = {
+            "sample_id": sample_id, "problem": item["question"], "expected_answer": item["reference"],
+            "predicted_answer": answer, "problem_id": item["problem_id"],
+            "candidate_finish_reason": view["finish_reason"], "symbolic_grade": view["grade"],
+            "route": status,
+        }
+    if not panel:
+        raise ValueError("Empty prediction panel")
+    return panel
+
+
+def run_nemo(python, work, pending, model, max_tokens, concurrency, key, *, endpoint=ENDPOINT):
+    version_check = (
+        "from importlib.metadata import distribution; import json; "
+        "print(json.loads(distribution('nemo-skills').read_text('direct_url.json'))['vcs_info']['commit_id'])"
+    )
+    actual_revision = subprocess.check_output([str(python), "-c", version_check], text=True).strip()
+    if actual_revision != REVISION:
+        raise ValueError("NeMo Skills revision differs from the judge protocol. Rerun setup_claude_judge.sh.")
+    work.mkdir()
+    fields = ("sample_id", "problem", "expected_answer", "predicted_answer")
+    requests = [{k: row[k] for k in fields} for row in pending]
+    write_bytes(work / "input.jsonl", b"".join(encoded(row) + b"\n" for row in requests))
+    command = [
+        str(python), "-m", "nemo_skills.inference.llm_math_judge",
+        f"++input_file={json.dumps(str(work/'input.jsonl'))}",
+        f"++output_file={json.dumps(str(work/'output.jsonl'))}",
+        "++server.server_type=openai", f"++server.base_url={endpoint}",
+        f"++server.model={json.dumps(model)}", "++server.api_key_env_var=ANTHROPIC_API_KEY",
+        "++inference.temperature=null", "++inference.top_p=null", "++inference.endpoint_type=chat",
+        f"++inference.tokens_to_generate={max_tokens}", f"++max_concurrent_requests={concurrency}",
+        "++add_generation_stats=true",
+    ]
+    env = {**os.environ, "ANTHROPIC_API_KEY": key or "", "LITELLM_LOCAL_MODEL_COST_MAP": "True"}
+    env.pop("OPENAI_CUSTOM_HEADERS", None)
+    workspace_id = env.get("ANTHROPIC_WORKSPACE_ID")
+    if workspace_id:
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", workspace_id):
+            raise ValueError("Invalid ANTHROPIC_WORKSPACE_ID")
+        env["OPENAI_CUSTOM_HEADERS"] = f"anthropic-workspace-id: {workspace_id}"
+    with (work / "nemo.log").open("a") as log:
+        return subprocess.run(command, cwd=work, env=env, stdout=log, stderr=log).returncode
+
+
+def collect(work, panel):
+    # NeMo flushes each completed answer to -async before writing its ordered output.
+    scores = {}
+    for attempt in sorted(work.glob("attempt-*")):
+        final = attempt / "output.jsonl"
+        async_file = attempt / "output.jsonl-async"
+        # The async file still exists if ordered output was interrupted during the final rewrite.
+        source = async_file if async_file.exists() else final
+        if not source.exists():
+            continue
+        for line in source.read_bytes().splitlines(keepends=True):
+            if not line.endswith(b"\n") and source == async_file:
+                continue
+            row = json.loads(line)
+            sid = row["sample_id"]
+            expected = panel[sid]
+            for field in ("problem", "predicted_answer", "expected_answer"):
+                if row[field] != expected[field]:
+                    raise ValueError(f"Judged text disagrees with the source: {sid}")
+            text = (row.get("judgement") or "").strip()
+            match = VERDICT.fullmatch(text.splitlines()[-1].replace("**", "")) if text else None
+            valid = bool(match) and row.get("finish_reason") in ("stop", None)
+            if expected["route"] == "judge" and not row.get("finish_reason"):
+                valid = False
+            record = {**expected, "judgement": text, "judge_finish_reason": row.get("finish_reason"),
+                      "correct": match[1].lower() == "yes" if valid else None,
+                      "judge_input_tokens": row.get("num_input_tokens"),
+                      "judge_output_tokens": row.get("num_generated_tokens")}
+            scores[sid] = record
+    return scores
+
+
+def summarize(panel, scores):
+    rows = []
+    for sid, sample in panel.items():
+        rows.append(scores.get(sid, {**sample, "correct": None, "judgement": None}))
+    eligible = [r for r in rows if r["symbolic_grade"] != "invalid_reference"]
+    resolved = sum(r["correct"] is not None for r in rows)
+    summary = {
+        "samples": len(rows), "judge_unresolved": len(rows) - resolved,
+        "correct": sum(r["correct"] is True for r in rows),
+        "no_final_answer": sum(r["route"] == "no_final_answer" for r in rows),
+        "length_limited_with_final": sum(r["candidate_finish_reason"] == "length" and bool(r["predicted_answer"]) for r in rows),
+        "exact_match": sum(r["route"] == "exact_match" for r in rows),
+        "symbolic_eligible": len(eligible),
+        "symbolic_correct": sum(r["symbolic_grade"] == "correct" for r in eligible),
+    }
+    if resolved == len(rows):
+        summary["panel_accuracy"] = summary["correct"] / len(rows)
+        if eligible:
+            summary["accuracy_on_symbolic_eligible"] = sum(r["correct"] for r in eligible) / len(eligible)
+    return rows, summary
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, default=Path(__file__).with_suffix(".yaml"))
+    parser.add_argument("--variant", choices=["16k", "32k"], default="16k")
+    parser.add_argument("--model", help="Claude model ID, overriding the panel config")
+    parser.add_argument("--limit", type=int, help="Judge the first N rows as a separate pilot")
+    parser.add_argument("--dry-run", action="store_true", help="Read and count rows locally without contacting services")
+    args = parser.parse_args()
+    cfg = yaml.safe_load(args.config.read_bytes())
+    model = args.model or cfg["model"]
+    if args.limit is not None and args.limit < 1:
+        parser.error("--limit must be positive")
+    if min(cfg["concurrency"], cfg["max_output_tokens"]) < 1:
+        parser.error("concurrency and max_output_tokens must be positive")
+    panel = load_panel(cfg, args.variant, args.limit)
+    panel_id = digest(encoded(list(panel)))
+    protocol = {"revision": REVISION, "prompt": "judge/math", "endpoint": ENDPOINT, "model": model,
+                "variant": args.variant, "max_output_tokens": cfg["max_output_tokens"],
+                "policy": "after-first-think-close-v1", "panel": panel_id,
+                "predictions_sha256": cfg["predictions_sha256"], "tracking": cfg["tracking"]}
+    work = ARTIFACTS / (args.variant + "-" + digest(encoded(protocol))[:20])
+    print(json.dumps({"samples": len(panel), "routes": dict(Counter(r["route"] for r in panel.values())),
+                      "model": model, "workspace": str(work)}), flush=True)
+    if args.dry_run:
+        return
+    work.mkdir(exist_ok=True, parents=True)
+    with (work / "judge.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        write_json(work / "protocol.json", protocol)
+        scores = collect(work, panel)
+        pending = [r for sid, r in panel.items() if scores.get(sid, {}).get("correct") is None]
+        if pending:
+            if not RUNTIME.is_file():
+                parser.exit(1, "Install the CPU judge with bash research/nemotron_4b/setup_claude_judge.sh\n")
+            key = os.getenv("ANTHROPIC_API_KEY")
+            if any(r["route"] == "judge" for r in pending) and not key:
+                if sys.stdin.isatty():
+                    key = getpass.getpass("Anthropic API key (hidden): ")
+                if not key:
+                    parser.exit(1, "Set ANTHROPIC_API_KEY in your shell or run interactively.\n")
+            attempt = work / f"attempt-{len(list(work.glob('attempt-*'))) + 1:05d}"
+            print(f"NeMo log: {attempt/'nemo.log'}", flush=True)
+            rc = run_nemo(RUNTIME, attempt, pending, model, cfg["max_output_tokens"], cfg["concurrency"], key)
+            scores = collect(work, panel)
+        else:
+            rc = 0
+        rows, summary = summarize(panel, scores)
+        write_bytes(work / "scores.jsonl", b"".join(encoded(r) + b"\n" for r in rows))
+        write_json(work / "summary.json", summary)
+        print(json.dumps(summary), flush=True)
+        if rc or summary["judge_unresolved"]:
+            parser.exit(1, "Incomplete judge output. Inspect the latest NeMo log and rerun to retry unfinished verdicts.\n")
+        tracking = cfg["tracking"]
+        os.environ["WANDB_BASE_URL"] = tracking["base_url"]
+        stage = f"claude_judge_{args.variant}" + (f"_pilot_{len(panel)}" if args.limit else "")
+        endpoint = {"source_id": "nemotron", "decoding_profile": model, **summary}
+        point = history_row(stage, tracking["step"], tracking["checkpoint"], [endpoint], panel_id)
+        publish_run(tracking["run"], tracking["group"], [point], work / "tracking")
+        print(f"Published checkpoint {tracking['step']} to {tracking['run']}", flush=True)
+
+
+if __name__ == "__main__":
+    main()
